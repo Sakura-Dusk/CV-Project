@@ -15,6 +15,8 @@ __pycache__/
 *.egg-info/
 *.egg
 outputs/
+train/
+training_example/
 
 # Nested upstream repository metadata
 **/.git/
