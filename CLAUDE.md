@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 仓库性质
 
-这是**研究课题的文档与写作仓库，不是代码库**。截至 2026-11-26，目录中没有回放、训练、评测代码，也没有依赖/构建/测试配置。因此不存在 build/lint/test 命令，不要虚构。
+这是**研究课题的文档与写作仓库**。截至 2026-12-10，根目录已加入 Flow → Contact 训练代码（`train_contact.py`、`contact_dataset.py`、`models/`）以及 PushT 可视化与 Feedback baseline 代码；仓库仍没有构建/测试配置，也没有数据生成脚本，训练数据 `train/` 被 `.gitignore` 排除。因此不存在 build/lint/test 命令，不要虚构。
 
 课题：把物体的**期望运动（flow）**映射为物体表面的**接触可供性（contact affordance）**，再交给独立控制器执行；基础实验为 LeRobot PushT 二维推动，跨本体迁移（ALOHA、更换执行器）是后续目标。
 
@@ -13,6 +13,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 文件 | 作用 |
 |---|---|
 | `related-work.md`（根目录） | 28 篇论文的一句话索引（问题 + 方法），是专题综述的入口 |
+| `REMOTE_TRAINING.md`（根目录） | 远程主机 clone、环境配置、数据搬迁与 `train_contact.py` 训练/评估全流程（2026-12-10）；命令未在远程实机验证 |
+| `TRAINING.md`、`data_format.md`、`model_architecture.md`（根目录） | Flow → Contact 的训练用法、NPZ 数据契约、模型结构 |
 | `Project/project.md` | 课题定义：输入 `X ∈ R^(N×T×d)`、输出 `A ∈ [0,1]^(N×T)`，方法链路、PushT 基础实验四步、三条对照路线、进阶方向。`proposal-pre.md` 按行号引用此文件 |
 | `Project/proposal-pre.md` | 开题汇报稿：研究背景、已有工作、当前挑战、五阶段方法、实验一~五、预期贡献、风险与备选方案 |
 | `Project/flow-contact-review.md` | 合并后的专题综述（2026-11-26）：问题定义、三种 Flow、五类相关工作、当前完成度、Sim-to-Real、社区资源、PushT A–D 路线、数据构建与“倒置因果”分析；来源表 R1–R66。取代此前的三份综述，旧文件在 `Project/archive/` |

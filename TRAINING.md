@@ -1,5 +1,7 @@
 # Flow → Contact 训练
 
+远程主机从 clone、配置环境到训练与评估的完整流程见 [`REMOTE_TRAINING.md`](REMOTE_TRAINING.md)。
+
 训练脚本读取 `data_format.md` 规定的 NPZ 样本，只训练 Contact score。Action 生成不在训练脚本中。
 
 ## 数据格式

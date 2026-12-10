@@ -2,6 +2,8 @@
 
 这个仓库提供一个基于 `gym-pusht` 的交互式 PushT 环境。程序使用 RHP contact predictor 根据物体的短时目标运动预测接触点、推动方向和推动距离，并把预测结果叠加到 pygame 窗口中。按键后，程序会规划推杆到接触位置，执行一次推动，并检查实际接触是否符合预测。
 
+远程主机的 clone、环境配置与 Flow → Contact 训练流程见 [`REMOTE_TRAINING.md`](REMOTE_TRAINING.md)；训练参数与产物说明见 [`TRAINING.md`](TRAINING.md)。
+
 ## 环境要求
 
 - Linux、macOS 或 Windows
