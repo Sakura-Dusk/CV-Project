@@ -1,0 +1,3 @@
+# Preserve the bundled upstream font license byte for byte.
+pushany/fonts/LICENSE.txt whitespace=-blank-at-eol
+data/pushany/mixed-v1/fonts/LICENSE.txt whitespace=-blank-at-eol

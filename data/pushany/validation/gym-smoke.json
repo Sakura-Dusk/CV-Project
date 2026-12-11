@@ -1,0 +1,508 @@
+{
+  "dataset_version": "pushany_mixed_static_v1",
+  "shape_count": 30,
+  "split_shape_counts": {
+    "validation": 5,
+    "train": 20,
+    "test": 5
+  },
+  "ordinary_query_count": 3840,
+  "valid_score_count": 983040,
+  "independent_peak_checks": 1200,
+  "max_peak_area_error": 1.6653345369377348e-15,
+  "strict_equivariance_failed_shapes": [
+    "upper-C",
+    "upper-G",
+    "upper-O",
+    "upper-Q",
+    "upper-S",
+    "upper-U"
+  ],
+  "label_consistency_checks_passed": true,
+  "gym_checker_passed": true,
+  "physical_executions": 60,
+  "max_reward_score_error": 2.9182476657396705e-08,
+  "render_passed": true,
+  "rows": [
+    {
+      "shape_id": "upper-A",
+      "query_index": 0,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7794915085768647,
+      "score_error": 2.441167301636682e-08
+    },
+    {
+      "shape_id": "upper-A",
+      "query_index": 127,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8103701743137134,
+      "score_error": 2.7085472420473877e-08
+    },
+    {
+      "shape_id": "upper-B",
+      "query_index": 128,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.8444104051266622,
+      "score_error": 1.4337449116830214e-08
+    },
+    {
+      "shape_id": "upper-B",
+      "query_index": 255,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8618082789856529,
+      "score_error": 2.103265761554951e-08
+    },
+    {
+      "shape_id": "upper-C",
+      "query_index": 256,
+      "action": 0,
+      "status": "contact_mismatch",
+      "reward": 0.7589620967453385,
+      "score_error": 1.961555584628627e-09
+    },
+    {
+      "shape_id": "upper-C",
+      "query_index": 383,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8338772339688284,
+      "score_error": 2.8120134554221465e-08
+    },
+    {
+      "shape_id": "upper-D",
+      "query_index": 384,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.9297905397957484,
+      "score_error": 1.6635068211812154e-08
+    },
+    {
+      "shape_id": "upper-D",
+      "query_index": 511,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.9068685248305409,
+      "score_error": 7.431706694482898e-09
+    },
+    {
+      "shape_id": "upper-E",
+      "query_index": 512,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7955128189049124,
+      "score_error": 2.345660921054815e-08
+    },
+    {
+      "shape_id": "upper-E",
+      "query_index": 639,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8024426909015606,
+      "score_error": 2.103309137968523e-08
+    },
+    {
+      "shape_id": "upper-F",
+      "query_index": 640,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.859324352935395,
+      "score_error": 1.6883454079241744e-08
+    },
+    {
+      "shape_id": "upper-F",
+      "query_index": 767,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7777069092467338,
+      "score_error": 1.1853882653234393e-08
+    },
+    {
+      "shape_id": "upper-G",
+      "query_index": 768,
+      "action": 0,
+      "status": "contact_mismatch",
+      "reward": 0.6908247010886293,
+      "score_error": 1.360770274239087e-08
+    },
+    {
+      "shape_id": "upper-G",
+      "query_index": 895,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8832958728814844,
+      "score_error": 2.078764405055722e-08
+    },
+    {
+      "shape_id": "upper-H",
+      "query_index": 896,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7348956799905525,
+      "score_error": 2.61862053152484e-08
+    },
+    {
+      "shape_id": "upper-H",
+      "query_index": 1023,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8319399024418518,
+      "score_error": 2.636229246011368e-08
+    },
+    {
+      "shape_id": "upper-I",
+      "query_index": 1024,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.8781972608546954,
+      "score_error": 8.104298676592236e-09
+    },
+    {
+      "shape_id": "upper-I",
+      "query_index": 1151,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.786653311554447,
+      "score_error": 2.8308376531782642e-08
+    },
+    {
+      "shape_id": "upper-J",
+      "query_index": 1152,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.8261841643238096,
+      "score_error": 1.0766985858445821e-08
+    },
+    {
+      "shape_id": "upper-J",
+      "query_index": 1279,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8472258982952899,
+      "score_error": 6.169431743252574e-09
+    },
+    {
+      "shape_id": "upper-K",
+      "query_index": 1280,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7200210600920621,
+      "score_error": 8.957773078854814e-09
+    },
+    {
+      "shape_id": "upper-K",
+      "query_index": 1407,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.887892468091973,
+      "score_error": 1.6572944017134716e-08
+    },
+    {
+      "shape_id": "upper-L",
+      "query_index": 1408,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7925255425873399,
+      "score_error": 1.2725889675380131e-08
+    },
+    {
+      "shape_id": "upper-L",
+      "query_index": 1535,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8449620413529534,
+      "score_error": 1.9098554182583882e-08
+    },
+    {
+      "shape_id": "upper-M",
+      "query_index": 1536,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.8359806049831243,
+      "score_error": 1.0824951712784525e-08
+    },
+    {
+      "shape_id": "upper-M",
+      "query_index": 1663,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7781328640573384,
+      "score_error": 8.165156994976996e-09
+    },
+    {
+      "shape_id": "upper-N",
+      "query_index": 1664,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.8301512978782392,
+      "score_error": 2.1625545021386472e-08
+    },
+    {
+      "shape_id": "upper-N",
+      "query_index": 1791,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7837996733555642,
+      "score_error": 2.507065210988202e-08
+    },
+    {
+      "shape_id": "upper-O",
+      "query_index": 1792,
+      "action": 0,
+      "status": "initial_multi_contact",
+      "reward": 0.7896515983687842,
+      "score_error": 2.5664468994435197e-08
+    },
+    {
+      "shape_id": "upper-O",
+      "query_index": 1919,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.96674854528645,
+      "score_error": 9.653362886830053e-09
+    },
+    {
+      "shape_id": "upper-P",
+      "query_index": 1920,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.9590377113176646,
+      "score_error": 9.839409398360033e-09
+    },
+    {
+      "shape_id": "upper-P",
+      "query_index": 2047,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8513562125090977,
+      "score_error": 4.184665280959621e-09
+    },
+    {
+      "shape_id": "upper-Q",
+      "query_index": 2048,
+      "action": 0,
+      "status": "initial_multi_contact",
+      "reward": 0.8364789547941728,
+      "score_error": 6.201033131425504e-09
+    },
+    {
+      "shape_id": "upper-Q",
+      "query_index": 2175,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.9139797618239777,
+      "score_error": 6.929074092276721e-09
+    },
+    {
+      "shape_id": "upper-R",
+      "query_index": 2176,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.9335608912993546,
+      "score_error": 1.6541374159295685e-08
+    },
+    {
+      "shape_id": "upper-R",
+      "query_index": 2303,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7933979299949303,
+      "score_error": 2.6552547494063106e-08
+    },
+    {
+      "shape_id": "upper-S",
+      "query_index": 2304,
+      "action": 0,
+      "status": "contact_mismatch",
+      "reward": 0.6347137461992887,
+      "score_error": 2.2759756745927007e-08
+    },
+    {
+      "shape_id": "upper-S",
+      "query_index": 2431,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8539989814620023,
+      "score_error": 2.239751861754513e-08
+    },
+    {
+      "shape_id": "upper-T",
+      "query_index": 2432,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7139771245534076,
+      "score_error": 2.608844174023517e-08
+    },
+    {
+      "shape_id": "upper-T",
+      "query_index": 2559,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7478465381384191,
+      "score_error": 5.650490852993073e-09
+    },
+    {
+      "shape_id": "upper-U",
+      "query_index": 2560,
+      "action": 0,
+      "status": "initial_multi_contact",
+      "reward": 0.9446483519529937,
+      "score_error": 2.6509725858936406e-08
+    },
+    {
+      "shape_id": "upper-U",
+      "query_index": 2687,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8421404075871864,
+      "score_error": 2.8585298905703382e-08
+    },
+    {
+      "shape_id": "upper-V",
+      "query_index": 2688,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7765791878002816,
+      "score_error": 1.3421184497097727e-08
+    },
+    {
+      "shape_id": "upper-V",
+      "query_index": 2815,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7933706123658316,
+      "score_error": 7.850755934235565e-09
+    },
+    {
+      "shape_id": "upper-W",
+      "query_index": 2816,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7384795875259944,
+      "score_error": 2.6731818092429194e-08
+    },
+    {
+      "shape_id": "upper-W",
+      "query_index": 2943,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7573693188854275,
+      "score_error": 2.0580667503544703e-08
+    },
+    {
+      "shape_id": "upper-X",
+      "query_index": 2944,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7684101468368798,
+      "score_error": 6.004601260656273e-10
+    },
+    {
+      "shape_id": "upper-X",
+      "query_index": 3071,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8373070567145643,
+      "score_error": 2.079156014023198e-08
+    },
+    {
+      "shape_id": "upper-Y",
+      "query_index": 3072,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7557234344806849,
+      "score_error": 1.7675417574025687e-08
+    },
+    {
+      "shape_id": "upper-Y",
+      "query_index": 3199,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7203699247776754,
+      "score_error": 1.0258030203047497e-08
+    },
+    {
+      "shape_id": "upper-Z",
+      "query_index": 3200,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7667113885799379,
+      "score_error": 2.528038312021863e-08
+    },
+    {
+      "shape_id": "upper-Z",
+      "query_index": 3327,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8523115964467844,
+      "score_error": 1.4728752661952171e-08
+    },
+    {
+      "shape_id": "geo-ring",
+      "query_index": 3328,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.8475344986845789,
+      "score_error": 2.0973854986117146e-08
+    },
+    {
+      "shape_id": "geo-ring",
+      "query_index": 3455,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8571764216425057,
+      "score_error": 1.4303092044087862e-09
+    },
+    {
+      "shape_id": "geo-c-shape",
+      "query_index": 3456,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.758258539558669,
+      "score_error": 1.8001814705570496e-08
+    },
+    {
+      "shape_id": "geo-c-shape",
+      "query_index": 3583,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.819550430976141,
+      "score_error": 2.3640405633074124e-08
+    },
+    {
+      "shape_id": "geo-star",
+      "query_index": 3584,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.7677930500556307,
+      "score_error": 9.293429359402694e-09
+    },
+    {
+      "shape_id": "geo-star",
+      "query_index": 3711,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.7868855303763918,
+      "score_error": 2.9182476657396705e-08
+    },
+    {
+      "shape_id": "geo-arrow",
+      "query_index": 3712,
+      "action": 0,
+      "status": "ok",
+      "reward": 0.8708155390262711,
+      "score_error": 2.350808259166115e-08
+    },
+    {
+      "shape_id": "geo-arrow",
+      "query_index": 3839,
+      "action": 128,
+      "status": "ok",
+      "reward": 0.8564815045425852,
+      "score_error": 1.202320654147826e-08
+    }
+  ]
+}

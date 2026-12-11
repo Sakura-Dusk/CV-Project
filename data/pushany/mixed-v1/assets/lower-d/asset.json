@@ -1,0 +1,123 @@
+{
+  "schema_version": 3,
+  "geometry_hash": "b8d77f9cfe35557c58d9ba1775253610ccabc34e433216662f7130cb2f717bd3",
+  "sampling_hash": "268bc89b87f29713dc04f61a3c8bd555fe1260096e14d3728b8a58509c35a747",
+  "config": {
+    "length_scale": 169.7056274847714,
+    "mass": 1.0,
+    "candidate_count": 256,
+    "boundary_point_count": 512,
+    "outer_min_points": 256,
+    "hole_min_points": 8,
+    "pusher_radius": 15.0,
+    "precontact_gap": 2.0,
+    "corner_margin": 2.0,
+    "sharp_corner_degrees": 30.0,
+    "clearance_tolerance": 1e-07,
+    "decomposition_tolerance": 1e-08,
+    "sample_boundary_tolerance": 0.01,
+    "sample_area_tolerance": 0.01,
+    "max_vertices": 8192
+  },
+  "source_centroid": [
+    784.9995130223667,
+    666.2810601789788
+  ],
+  "source_to_local_scale": 0.08531229542959838,
+  "source_area": 1142714.828125,
+  "area": 8316.893065479177,
+  "centroid_local": [
+    1.1664544370755712e-15,
+    5.832272185377856e-16
+  ],
+  "mass": 1.0,
+  "moment": 2227.4509234676857,
+  "report": {
+    "decomposition_relative_difference": 0.0,
+    "decomposition_relative_overlap": 0.0,
+    "convex_part_count": 117,
+    "clearance_scope": "整段局部接近路径及外部自由空间连通性；不包含真实工具转移规划",
+    "configuration_buffer_excess_bound": 0.0005648521532692323,
+    "candidate_count": 256,
+    "candidate_probe_total": 8193,
+    "region_candidate_probe_counts": [
+      4857,
+      800
+    ],
+    "region_candidate_available_mask": [
+      true,
+      true
+    ],
+    "region_candidate_unavailable_reasons": [
+      "ok",
+      "ok"
+    ],
+    "material_component_count": 1,
+    "hole_count": 1,
+    "boundary_vertex_count": 117,
+    "point_count": 256,
+    "boundary_point_count": 512,
+    "valid_contact_count": 256,
+    "boundary_invalid_reason_counts": {
+      "ok": 305,
+      "precontact_overlap": 63,
+      "sharp_corner_margin": 18,
+      "inner_hole": 126
+    },
+    "boundary_ring_sample_counts": [
+      386,
+      126
+    ],
+    "active_candidate_available": true,
+    "sampled_polygon_valid": true,
+    "sampled_relative_boundary_error": 0.0027066081007626874,
+    "sampled_relative_area_error": 0.00024168691643768558,
+    "sample_fit_ok": true,
+    "recommended_for_training": true,
+    "active_contact_policy": "exterior_only",
+    "active_pusher_region_id": 0,
+    "free_space_regions": [
+      {
+        "region_id": 0,
+        "kind": "exterior",
+        "source_ring_id": -1,
+        "boundary_semantics": "outside",
+        "boundary_local_valid_count": 305,
+        "candidate_count": 256,
+        "candidate_set_available": true
+      },
+      {
+        "region_id": 1,
+        "kind": "hole",
+        "source_ring_id": 1,
+        "boundary_semantics": "inside",
+        "boundary_local_valid_count": 56,
+        "candidate_count": 256,
+        "candidate_set_available": true
+      }
+    ]
+  },
+  "source_metadata": {
+    "character": "d",
+    "glyph_name": "d",
+    "tolerance_px": 0.15,
+    "contour_count": 2,
+    "components": 1,
+    "source_bounds": [
+      92,
+      -29,
+      1294,
+      1556
+    ],
+    "font_sha256": "ffb048a8bb648885d09c12a5dc782044a744f0195532bbf0542af0b4965d9588",
+    "font_file": "fonts/DejaVuSans-Bold.ttf",
+    "approximation_area_error": 0.000761888541782003,
+    "approximation_boundary_error_px": 0.07111809734445629
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "shapely": "2.1.1",
+    "geos": "3.13.1"
+  },
+  "geometry_file_sha256": "c54429c908d42788359d1bb82058f1133cc28edf48203d39bec775f65f165338"
+}

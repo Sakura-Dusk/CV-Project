@@ -1,0 +1,59 @@
+{
+  "all_candidates_observed": true,
+  "candidate_count": 256,
+  "contact_success_count": 240,
+  "execution_attempts": 260,
+  "execution_commits": 260,
+  "hold_max_object_pose_drift": 0.0,
+  "hold_status": "ok",
+  "labels_generated": false,
+  "numeric_valid_count": 256,
+  "observed_count": 256,
+  "qc": [
+    {
+      "candidate_id": 0,
+      "comparison": {
+        "max_contact_local_error": 0.0,
+        "max_flow_abs_error": 0.0,
+        "max_state_abs_error": 0.0,
+        "passed": true,
+        "same_trace_shapes": true,
+        "tolerance": 1e-06
+      },
+      "kind": "repeat",
+      "state": "completed"
+    },
+    {
+      "candidate_id": 128,
+      "comparison": {
+        "max_contact_local_error": 1.7053025658242404e-13,
+        "max_flow_abs_error": 1.4210854715202004e-13,
+        "max_state_abs_error": 5.684341886080802e-14,
+        "passed": true,
+        "same_trace_shapes": true,
+        "tolerance": 1e-06
+      },
+      "kind": "translation",
+      "state": "completed"
+    },
+    {
+      "candidate_id": 255,
+      "comparison": {
+        "max_contact_local_error": 0.03850733868372913,
+        "max_flow_abs_error": 0.0,
+        "max_state_abs_error": 0.02004910581232503,
+        "passed": false,
+        "same_trace_shapes": true,
+        "tolerance": 1e-06
+      },
+      "kind": "rotation",
+      "state": "completed"
+    }
+  ],
+  "status_counts": {
+    "contact_mismatch": 9,
+    "initial_multi_contact": 7,
+    "ok": 240
+  },
+  "unknown_count": 0
+}

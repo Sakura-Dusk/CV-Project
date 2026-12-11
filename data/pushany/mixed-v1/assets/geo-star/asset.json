@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "geometry_hash": "cb1f3a56ec438b76c057267c5c54ed332b42b3c8c7d1f7f96769eeb380c665f8",
+  "sampling_hash": "b96fff71ca8d763f1b19f7e95664ad97993a95bc971e43d211d2ed07865ab2f9",
+  "config": {
+    "length_scale": 169.7056274847714,
+    "mass": 1.0,
+    "candidate_count": 256,
+    "boundary_point_count": 512,
+    "outer_min_points": 256,
+    "hole_min_points": 8,
+    "pusher_radius": 15.0,
+    "precontact_gap": 2.0,
+    "corner_margin": 2.0,
+    "sharp_corner_degrees": 30.0,
+    "clearance_tolerance": 1e-07,
+    "decomposition_tolerance": 1e-08,
+    "sample_boundary_tolerance": 0.01,
+    "sample_area_tolerance": 0.01,
+    "max_vertices": 8192
+  },
+  "source_centroid": [
+    0.0,
+    -0.00014903595517168355
+  ],
+  "source_to_local_scale": 0.8621137928055941,
+  "source_area": 6611.38,
+  "area": 4913.843338903335,
+  "centroid_local": [
+    9.87137373927386e-16,
+    -2.344451263077542e-15
+  ],
+  "mass": 1.0,
+  "moment": 1033.7282241062178,
+  "report": {
+    "decomposition_relative_difference": 0.0,
+    "decomposition_relative_overlap": 1.8508825761138493e-16,
+    "convex_part_count": 8,
+    "clearance_scope": "整段局部接近路径及外部自由空间连通性；不包含真实工具转移规划",
+    "configuration_buffer_excess_bound": 0.0005648521532692323,
+    "candidate_count": 256,
+    "candidate_probe_total": 8192,
+    "region_candidate_probe_counts": [
+      5990
+    ],
+    "region_candidate_available_mask": [
+      true
+    ],
+    "region_candidate_unavailable_reasons": [
+      "ok"
+    ],
+    "material_component_count": 1,
+    "hole_count": 0,
+    "boundary_vertex_count": 10,
+    "point_count": 256,
+    "boundary_point_count": 512,
+    "valid_contact_count": 256,
+    "boundary_invalid_reason_counts": {
+      "sharp_corner_margin": 45,
+      "ok": 374,
+      "precontact_overlap": 85,
+      "contact_overlap": 8
+    },
+    "boundary_ring_sample_counts": [
+      512
+    ],
+    "active_candidate_available": true,
+    "sampled_polygon_valid": true,
+    "sampled_relative_boundary_error": 0.002516631825602682,
+    "sampled_relative_area_error": 0.00010498695143121353,
+    "sample_fit_ok": true,
+    "recommended_for_training": true,
+    "active_contact_policy": "exterior_only",
+    "active_pusher_region_id": 0,
+    "free_space_regions": [
+      {
+        "region_id": 0,
+        "kind": "exterior",
+        "source_ring_id": -1,
+        "boundary_semantics": "outside",
+        "boundary_local_valid_count": 374,
+        "candidate_count": 256,
+        "candidate_set_available": true
+      }
+    ]
+  },
+  "source_metadata": {
+    "input_file": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/examples/pushany_inputs/star.json"
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "shapely": "2.1.1",
+    "geos": "3.13.1"
+  },
+  "source_file": "source.json",
+  "source_file_sha256": "cec3e91b336b0e5ef0d7785a7663d96ebe258eb262b71df206cff5f8b3608b76",
+  "geometry_file_sha256": "d0a3619b97b33e85c418c0087c54dba4b2d9d0dfef413a6aac6ebd9cf69a2e69"
+}

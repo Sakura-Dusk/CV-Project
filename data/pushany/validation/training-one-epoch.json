@@ -1,0 +1,7 @@
+[
+  {
+    "epoch": 1,
+    "train_masked_mse": 0.026932876912178473,
+    "validation_masked_mse": 0.014709526905789971
+  }
+]

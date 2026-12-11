@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pushany-contact-gym"
+version = "0.1.0"
+description = "Reproducible shape-conditioned contact selection with Gymnasium and Pymunk"
+readme = "PUSHANY_README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "numpy==1.26.4", "shapely==2.1.1", "pymunk==6.11.1",
+  "gymnasium==1.4.0", "pygame==2.6.1", "opencv-python-headless==4.11.0.86",
+  "fonttools==4.61.1",
+]
+
+[project.optional-dependencies]
+train = ["torch>=2.5,<3"]
+
+[project.scripts]
+pushany-alphabet = "pushany_alphabet:main"
+pushany-collect = "pushany_bank:main"
+pushany-labels = "pushany_labels:main"
+pushany-import = "flow_contact_pushany_import:main"
+pushany-evaluate = "pushany.evaluate:main"
+pushany-verify = "pushany.verify:main"
+
+[tool.setuptools]
+packages = ["pushany"]
+py-modules = ["pushany_alphabet", "pushany_bank", "pushany_labels", "pushany_env", "flow_contact_pushany_geometry", "flow_contact_pushany_import"]
+
+[tool.setuptools.package-data]
+pushany = ["fonts/*.ttf", "fonts/*.txt"]

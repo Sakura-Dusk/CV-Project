@@ -1,0 +1,1177 @@
+{
+  "dataset_version": "pushany_mixed_static_v1",
+  "files_sha256": {
+    "assets/geo-arrow/asset.json": "33d5fe451d1aca60f7bf703bf317953d261d82bb9378707cfeb90f2a125b4ac8",
+    "assets/geo-arrow/geometry.npz": "d72756b71e5d045ba93927a81b5f0a402d36787cf57c524ea06f85c8cec0bf38",
+    "assets/geo-arrow/source.json": "8ba054736dac3b217c296ba1690cd82353fefa96b459a679e9d99298c7d6d3e7",
+    "assets/geo-c-shape/asset.json": "c85cd2e61d3dddd5e11ddc4749699c13546f0549c5869dc9a602b2b82a16f105",
+    "assets/geo-c-shape/geometry.npz": "ece20fb1d993ab962c40bae9d6229074b746bec12c57951f3debba6673acd61b",
+    "assets/geo-c-shape/source.json": "03a0ea1e16c00ad85d886ca090c737fab8413dbc2e3d181cc946284c5e5714ec",
+    "assets/geo-ring/asset.json": "476db3172031b04c1d75689a496863ed9fa05bd5efabfd646ddc1618b55faa1f",
+    "assets/geo-ring/geometry.npz": "16c810601b77892585b4753158fcd7c52c5da2b2487e0eee5b60839e3f956119",
+    "assets/geo-ring/import_preview.png": "19c81628d03f2838e91b78ba3fe7f3892e10d6c8aaa147b406ec5418c3855026",
+    "assets/geo-ring/import_report.json": "934dadd69ba4208cb9aa6978798b026a0e6f93e04a49486b585de7fc5b75fd7b",
+    "assets/geo-ring/ring.svg": "bec7f23fe5d0fb842eb69244726a54db9700a085c61331729c0ae7ec8618230c",
+    "assets/geo-star/asset.json": "97a9aaca1b3caa22a7c443c940534d30019b510377b5c36a6c3459477f0f4918",
+    "assets/geo-star/geometry.npz": "d0a3619b97b33e85c418c0087c54dba4b2d9d0dfef413a6aac6ebd9cf69a2e69",
+    "assets/geo-star/source.json": "cec3e91b336b0e5ef0d7785a7663d96ebe258eb262b71df206cff5f8b3608b76",
+    "assets/lower-a/asset.json": "b45937d9d223c84870b8d3b81f97f475b1d0d38492fdd27a5c3e61aecb9e68de",
+    "assets/lower-a/geometry.npz": "62247c7a4af9ed696afffd1b42a7c82f83bc7348f855bd364999188853bf30ec",
+    "assets/lower-b/asset.json": "645aa6530207b107a3ac4a2af5d289163f169d6e7d3269ffc05c433818c628d5",
+    "assets/lower-b/geometry.npz": "a51831b1c448e7b8ec9442a9f042be2fc741a5ab264e154f5e8ed46ac12a16f8",
+    "assets/lower-c/asset.json": "aa3020918f74ec8618de7e7512799e2027a37f033660e9c2460455c2206173b1",
+    "assets/lower-c/geometry.npz": "5b685288b38293612e6b84b22fd912b3cdc85aa0f85459f0230824564cd88c53",
+    "assets/lower-d/asset.json": "1991c74227ab74d6f638b7ad7a2d89e8918996415e98721f8153b50e13d1e5da",
+    "assets/lower-d/geometry.npz": "c54429c908d42788359d1bb82058f1133cc28edf48203d39bec775f65f165338",
+    "assets/lower-e/asset.json": "d2a76adcdf01c7fa0a02c7e296893660ec0c7ef61f9a9f2f5ce3a7820c75276b",
+    "assets/lower-e/geometry.npz": "eb6f358196cb55b7167d014d7528e5dcab616a1803f110bcf8160bc03293c818",
+    "assets/lower-f/asset.json": "d71fa0700ab278d1915ccf7ea456fe857b39092a6b1a49445a208cf1918c35f6",
+    "assets/lower-f/geometry.npz": "3b66f5fd5804dff21e0a683b2ea33e24b6b9f619db1cac2f7746354a98982654",
+    "assets/lower-g/asset.json": "b362c880d9f737a98eed5767e3e874b3d19e5342c407cc1dfce1188e4548748c",
+    "assets/lower-g/geometry.npz": "38f56dae9133e91077d8be6f5832c26d4ab5e2ed1e4ac19c5619bb82b73b2b26",
+    "assets/lower-h/asset.json": "28866a8f17e6a23b0e437c357d59e660f36fabed4d524dcce35080846bf54ee5",
+    "assets/lower-h/geometry.npz": "fb7e6346e0148648f3184c49574f09df157d8c2eec892b4d0dba7e0a69b6059d",
+    "assets/lower-k/asset.json": "4272715613b9787fcf3a928411fca8c4533f1a66bbeb0cb31f7d10ffc7746555",
+    "assets/lower-k/geometry.npz": "6a468946696214aeaf5376e439aeb85b1c147002eef06293002c0419f7cf1336",
+    "assets/lower-l/asset.json": "2183050b965b9d300ecbecbf9f76f98e45a6cfa261984caecc6bc74c07889a5e",
+    "assets/lower-l/geometry.npz": "2de3643b7bbe26c76c5b8b2682edfe36d29ab59452e8bf86601dbdb17b26404f",
+    "assets/lower-m/asset.json": "2e648cafabaa153761f0375ccad649b3751cc51901c45ec132f8e3b304cd2e60",
+    "assets/lower-m/geometry.npz": "fcc852447fbc65a4c8c29a61244060146fd3beead326d5784f1e57249a9bbb24",
+    "assets/lower-n/asset.json": "bad35b417cf77308becc13ddcb9d5d6eb49af75e363fcae99650cc8374adc9af",
+    "assets/lower-n/geometry.npz": "bb5171fc160d90edcf137b3f6c9748349bbc8f27fce2e74fa4fd5bf96fcffbd5",
+    "assets/lower-o/asset.json": "2364aba78200ff95c77ce230fb2975673bd7696f7f98a6eb704141d45dd16d16",
+    "assets/lower-o/geometry.npz": "deebaffff5c4ed9e34de9e74c9941894f48a1af11d048627cf649222b6bb6224",
+    "assets/lower-p/asset.json": "f7303f26fa5a228b26ae45e770551a80fc2d5440e302fa87e9cf535788fa779e",
+    "assets/lower-p/geometry.npz": "4476b0040c574109093d2e8cac4c089541066d6ffdec0e811854d5fccad091e1",
+    "assets/lower-q/asset.json": "00526da8ef72fe5c40a5acf9d37895264ba1b081f3f7aa8a2b42d6d1330b2306",
+    "assets/lower-q/geometry.npz": "dd1b6c187ad6e43f244ad91d846993a443c2555862609211e719acf3d6ef11e4",
+    "assets/lower-r/asset.json": "dbec41304b81d513ef718944b6efb8f55e6f822366aecb2a544d4d07438e7b21",
+    "assets/lower-r/geometry.npz": "47de291966707982b424784f4c50b67111a0cc9dddb19393e01cd83d9c66d8e9",
+    "assets/lower-s/asset.json": "d08ac1a0ffef3cd82fdfa59b35ceb372c60c2673fab72c0be2bd446f9eda74f1",
+    "assets/lower-s/geometry.npz": "36e25765005ba190876e6164b8b79c5d5b01eb2e44b7fcc948cfbf023b2f4722",
+    "assets/lower-t/asset.json": "6774217020a92c033195320148056791c3f6c1f01e353875001f83328a7c3fbd",
+    "assets/lower-t/geometry.npz": "784414a8ca7e5ffa464272b619cd422b395cf397399c8d1ca782bc5572318f21",
+    "assets/lower-u/asset.json": "cb17e420c4c065a697170130f13997a00556a7be30d072f9cea4a1de70314ebf",
+    "assets/lower-u/geometry.npz": "d1f34737f12a2fa508d88825178e6f9cc9bc8319ece488bbcf6eb47f4b73dbc9",
+    "assets/lower-v/asset.json": "5f65cc4e4cbd48e66ed4a92772d0234be5e44b424305f8b53ed48f1d64e3e6ec",
+    "assets/lower-v/geometry.npz": "ab0f42060317a089300311deac792c81ec08e8c3ecbbb924d92701f60648e89a",
+    "assets/lower-w/asset.json": "bb6adc52282492e4901a82c2e41aaede936c2176498d18fe61d78c17b5f712dc",
+    "assets/lower-w/geometry.npz": "f9efaaf687f5c05a991fda503c49de0d5573e1d5fbe03e0c1c9b10138577d4c2",
+    "assets/lower-x/asset.json": "7b9ac57fa06f524ac0c164c2382acd030678621041d8e797175e9f2bc79980ea",
+    "assets/lower-x/geometry.npz": "bb21c4db08b73f12d269dfde40808797cae6cf44fc745c420dd22fb261470a02",
+    "assets/lower-y/asset.json": "351c9a1fbd86bfdc4b9a13d0eedbb41b97470ea6d3e453bbafa81acc2a508d29",
+    "assets/lower-y/geometry.npz": "e67aa9b58ac5547f5374185fa3bed56f3a11059bee0a92bbdea882a9bbcd22f8",
+    "assets/lower-z/asset.json": "dddb3086ad52fa5e0a75254872ca7b804f7b4f31df455572168ef5a19bf79234",
+    "assets/lower-z/geometry.npz": "51bc1040afecd7558fe611c1c21658f1082bf1be5263ae94967eed1ba238bcbd",
+    "assets/upper-A/asset.json": "0ad6459fa02fd37782630760409e20b8dab93f9397bff1e46488f6b7ba4a2a94",
+    "assets/upper-A/geometry.npz": "f16c206f2246454c9fc4c624c5d7a662cf3be048bb0aa9dae608330c8c4b4d4e",
+    "assets/upper-B/asset.json": "bcf3a8eed85a22381c7788479c56793f993f6325f93fa893d795bde96fc2467e",
+    "assets/upper-B/geometry.npz": "d5cef9eacf81701d3490c13a8e35a5d9f875003cb49e0e2468c7dac9ba618d5a",
+    "assets/upper-C/asset.json": "0edc841a83f3c2938ba164717ca89321f505e4ab80e0d79ed67777984bc384e3",
+    "assets/upper-C/geometry.npz": "83f9f778cd19d78e262f81d4c0f60d4a4ee3d73bf2cc2b43ae25060349dee9db",
+    "assets/upper-D/asset.json": "ee2f2b69951213badcae73e386cfb9da75c5e707ee22bf0bd7e1cadd4c2b4eb3",
+    "assets/upper-D/geometry.npz": "f19fee51e3a3eb1991cd912ba565d6de83f1df3b8bdeac818c5f8359782b0d4d",
+    "assets/upper-E/asset.json": "8f92debea0c4671f3a96bebbb4cdfcaca88741db7cd837a6dd5ded7f1dbea67c",
+    "assets/upper-E/geometry.npz": "9d897ccd908d38b0054b38e12753068d764e2957300a7c042d7e2e5a6bb4c6ec",
+    "assets/upper-F/asset.json": "2e8bbe450273eed3c8fe86a8156822964e460503195b7a2a3d3c146a4166dd9d",
+    "assets/upper-F/geometry.npz": "834d8bb15b8a6587e3d251002f9e1cff40e9179935be1df9673a2af30094af8f",
+    "assets/upper-G/asset.json": "3e5fc6733a4a70579da2fe72c54aac40593d44f12a78103ece73dfe608800420",
+    "assets/upper-G/geometry.npz": "265789ca2069c564259648528cc1c217d2ec09a8310ad28679d176fa9e7cdaad",
+    "assets/upper-H/asset.json": "734fd829f9e7c802f95fff92a9422e56c0f525125383a9bff31f8c3e7576eadc",
+    "assets/upper-H/geometry.npz": "9d52e7182998624de164c8fa4c3081799ad6ccf0f7107ad1b8332ba488468b46",
+    "assets/upper-I/asset.json": "1e4f70bf4a09c01ed0e50ef0eddc16199325fea1618642a348658c88a1803dbc",
+    "assets/upper-I/geometry.npz": "593eae266b6648a28b0d1118b8dc3289c86c7e544a04f769871ebad6a6aac0a1",
+    "assets/upper-J/asset.json": "dabc55e3c3081b0b0a3e910cfa67975fd4fa095dbaf3da78276ecdd4f78a78e6",
+    "assets/upper-J/geometry.npz": "2673311dbd5a32dabaec1120baabb6ac60c0a56cdad4ed14bda096b6e2936e7f",
+    "assets/upper-K/asset.json": "f0a3b2e8a4e2fbea11c14627afda2a5544622f31cdca4f0e838fadf097e4380b",
+    "assets/upper-K/geometry.npz": "34511b66a26ae7884eed0773c25172848aa775255430bd5aeca5f58b65e30baa",
+    "assets/upper-L/asset.json": "172a4331b882ffc037ec4af9dc52dbbda15b20f6a0b2d23d259516961c60f989",
+    "assets/upper-L/geometry.npz": "989ad3795afaaa1fe5e491e7c643dddb0c0a48d04b0eca003fba6eacce048e02",
+    "assets/upper-M/asset.json": "f939eb6b117060eade6a992011340cf3090c5ea08373f66a60eae9f45998acc9",
+    "assets/upper-M/geometry.npz": "fa240110dc7a46c33158b4fb93b8a96c18bfcc0dd31201c2831d73b576aa43f0",
+    "assets/upper-N/asset.json": "12bc6aa67bcbeb921b92f5aaff414ad4778328599b7b756be1abc1ff2959b2be",
+    "assets/upper-N/geometry.npz": "7c00639901517e8587aa8af17c0fcbc719026fff694a515594895d924b06282c",
+    "assets/upper-O/asset.json": "9879f13924ddae3c9b5661bb0733b3f89af6e1e81becfc319da4d6251537a650",
+    "assets/upper-O/geometry.npz": "feaff5f6db8342ed80ccdd38d1b75ed725f8ac9c66d71eb8488084601098a60f",
+    "assets/upper-P/asset.json": "00ca2462e0c6d1775a99834b379b853002898f3e31ad250bdcd0d8b90ca01fd5",
+    "assets/upper-P/geometry.npz": "a8fa6c0cc87edd6d0092c5ae5ee91ed6c7c89545de34c6dc542443a73e760533",
+    "assets/upper-Q/asset.json": "5c02a05e30f76bbc72cd8ca9476b924d7ff9ec4e3893304cb8b9d7131d0b50a7",
+    "assets/upper-Q/geometry.npz": "0e2180de6a3689e3860e6c503145c66c654d4d57a1a28933d65d3f236b34e649",
+    "assets/upper-R/asset.json": "667ecacec2758fe67e24efbfbf00ebf3857ff4c443384f33661fc06b97544490",
+    "assets/upper-R/geometry.npz": "4d7406aadcc1ec737e980f8c7bdc16dc7d6006fe3dfe3fd2e06ec021f9537ebc",
+    "assets/upper-S/asset.json": "af0ed971d620d1e238576721d4e63e11fc5fb16e15c330c3c1df5cedb9f4f845",
+    "assets/upper-S/geometry.npz": "8bfe78e95b12565bf1b28f5719de8cbade1ad36e4752ead4f587f749116563c2",
+    "assets/upper-T/asset.json": "482c2e00ab6d1c27c8d6b9513c85c55d1f625b04ecad43651994eea2f2fde665",
+    "assets/upper-T/geometry.npz": "9b8df3da4ce7dbcd5cc202ae26c2bfaf7bfac4c75ab606bd1034be7859389b41",
+    "assets/upper-U/asset.json": "1fa105bbaa6ea01798f29b9560090d46021dd6721af06707a50f2e88aa3a947b",
+    "assets/upper-U/geometry.npz": "69465cdf0b36752ed5e9ca933b2e71074cb6b2890d82904d5d590dd4f03180f2",
+    "assets/upper-V/asset.json": "8948a99ede333e89603f69a96b356a5bb57c50a9f0c42f063d16aac925fbfbac",
+    "assets/upper-V/geometry.npz": "17e5e12b4b7f6cda698da45df9516c41d1225354c9ace015f5a17a2f67143a4c",
+    "assets/upper-W/asset.json": "2b673c8cfc8a1782fde04721e295b5eb4cf3091357875e30ffaeb84974ff0de3",
+    "assets/upper-W/geometry.npz": "be6ed1db8cb0905fc1349b24ff99778a10f5695e1c85a85fd61df01fa780ea66",
+    "assets/upper-X/asset.json": "fcf06055815453aceeb196d0891cd3def2fdb025adc59c87f804773a8e299a2f",
+    "assets/upper-X/geometry.npz": "3298f863551b636bc17b8d01bb416d15e60187e1ea713dde89ff7711f0f4ae1c",
+    "assets/upper-Y/asset.json": "729cb1055cb722d93240c23d1815aa3771829207ffb3009a2bba7f0ec63f0417",
+    "assets/upper-Y/geometry.npz": "79834c72e596bbc9e64732f17ea473a04a255e76171917ccceddd63bcff5704d",
+    "assets/upper-Z/asset.json": "c5fc5038334b2bd8cd114a813d57fd23fad5741cf9f8ebc94453877bcd45ad7f",
+    "assets/upper-Z/geometry.npz": "18fe3a6f7faba6140b8d9420ee8f3b70d1e1b90466ad4ae0d996a6929f70d842",
+    "catalog.json": "f1799329710a4eb279ff7a1b2cb25190cdd548eb1ce536858ebdfabba474c058",
+    "datasets/geo-arrow/calibration_labels.npz": "76ca97e2365dde5067b409c2a3b49677c0a8164ddb69813e6a4e09b1eaf6b71c",
+    "datasets/geo-arrow/calibration_references.npz": "0ba5b4341e1ac7659a39b74865cf4e590aeeb9d0714acdff8fe99a223f7ea7bb",
+    "datasets/geo-arrow/geometry.npz": "1d57c28915140fd0caf7b33eb6b00866f62df26e968906fce3bcbf6f1922e10e",
+    "datasets/geo-arrow/labels.npz": "d4b63b71038d84ad0a87995bf6b662853bdcae30063de53da16ef80780d8ae57",
+    "datasets/geo-arrow/manifest.json": "c299316139350791bd51705993517f98347ca17c07bb2ea8e3093ce298f2988f",
+    "datasets/geo-arrow/qc.json": "fea95601b79d9e235f6e0415ab4be3f62c7820af673e88ac417046706b7aa7d2",
+    "datasets/geo-arrow/references.npz": "4c6aa11957c62775b683ddd12fe382e50860f3f1ba7516d4f1086ec2884afe67",
+    "datasets/geo-arrow/training.npz": "c573f68e3eae9c8cedcaa1926d66ef30ca3f5f5a8fd102a2a565bc7755626d76",
+    "datasets/geo-c-shape/calibration_labels.npz": "4750d9194380b9cbf2cd5ec1d44e08698ea496ae473f53c0a54be73b07aca05d",
+    "datasets/geo-c-shape/calibration_references.npz": "d9b5af36bb19dad44df4720ca4ed7c16073e19d9244b31bbcc064f2a5b24158e",
+    "datasets/geo-c-shape/geometry.npz": "ddaa6ebdc0c378c2902d0eae326f556faeaabb894e7aa98b2b6fdd2b8aabf77d",
+    "datasets/geo-c-shape/labels.npz": "b689d832bb9fb07f163b4855206ecc37bbf6377e2cd31a3056bc9f21665fc04b",
+    "datasets/geo-c-shape/manifest.json": "84990aaa8a7ee628963029c9782dc7168195df5b530728d1e7b5a12439e2f7e1",
+    "datasets/geo-c-shape/qc.json": "f6006c7a32149160dd3089dd0940f3dfdef58e54534bf10ae7d0e27de441235b",
+    "datasets/geo-c-shape/references.npz": "b438dee457ff2da9d175b7d6fad79f9dc6e40d5578a32ccf89b5e1e49236cefa",
+    "datasets/geo-c-shape/training.npz": "daa1bd345a377d5026ff5922ee953aa51b9959a8a7b8ccae3e07f769df6a2f45",
+    "datasets/geo-ring/calibration_labels.npz": "03774d2e8439fe486bb92c7b6cbdb22468f5c99594101a7a19767ceb50b87d5f",
+    "datasets/geo-ring/calibration_references.npz": "fac9e1691d9aa8bae016bf5c47ca7da6e2182503f1a9fcdde48c823f6e0f3ef6",
+    "datasets/geo-ring/geometry.npz": "6901b951766f9cad7cf5fa4e234a2486a33725b5fd72c02aba3bcdc755bf2c27",
+    "datasets/geo-ring/labels.npz": "f3346c13dade296142e8fd0c020a212a575fbf9d4e0eb211c36755c463d8d40e",
+    "datasets/geo-ring/manifest.json": "05221ce0f2caa5569139f0e8b52b3dac9963be1e6d75a236426bc5a3b447057e",
+    "datasets/geo-ring/qc.json": "b45924db4456855de2002213c6e1f8ca992bdbd28c3a4f9e8c2d6e6136b06976",
+    "datasets/geo-ring/references.npz": "f812f1dba7459cebc95a6e43830c8f53ecce3af83bd996dc91fff4d8c5cc19bd",
+    "datasets/geo-ring/training.npz": "f80ab501678412d08128302af8d20ff52f1465827d8aec82a793e935c24aa37e",
+    "datasets/geo-star/calibration_labels.npz": "453afeb6b5df68fd137456276d53635df1cdf2451816b8bd01e482b56ceaad69",
+    "datasets/geo-star/calibration_references.npz": "045521d3779ef21af7d0a4c2adcf9090e45d71abaca33a4ff7dcf631edb192e3",
+    "datasets/geo-star/geometry.npz": "0041cfe2953a571b895047f4ea7d7ce30101e34d11fc15ced7627b94a0bc4aa8",
+    "datasets/geo-star/labels.npz": "9828dec13d6e825494c7176d3f40afdc40692ca87218ebe0d268be36d914bb94",
+    "datasets/geo-star/manifest.json": "e0fee5a305ce26ca7096800eb9058436cef6cd1537353b824227147797a8e6c3",
+    "datasets/geo-star/qc.json": "59154d81ca70cbdebb36d433797337d7a1a035fb16a92474601a4a426ecc65cd",
+    "datasets/geo-star/references.npz": "0acd285e20018c47ebeabedcff1858aad6cf4de36285857f2f0a7429b39e8ffa",
+    "datasets/geo-star/training.npz": "a2df343ada7d54823eac63b58f750e0b7d8d754308dbe0eeb0d8bab4b9282026",
+    "datasets/upper-A/calibration_labels.npz": "1b4e03a1522f15762523bcdedd0fe5fce00695e164288d85947a92e7bd916b74",
+    "datasets/upper-A/calibration_references.npz": "98cd88ee69824a3f93021925982deb72d7bc947a70c0fced576d133659dbf9fb",
+    "datasets/upper-A/geometry.npz": "6c77d5ff67cd48a880f317d1333ff1060f066e0bb715148aadca9f0937726dda",
+    "datasets/upper-A/labels.npz": "0d61c9cfd45adef708384631c98d3b041f839a14f9123d401b6e4c806b0ba731",
+    "datasets/upper-A/manifest.json": "42dad2ae87d97894c382eb52959ad231e5850f2ac0360b6625904abff356cb38",
+    "datasets/upper-A/qc.json": "c2ca4429da68fa8dc33a1393e9e64bc5b3eb05b0ef931def927accaee72dc215",
+    "datasets/upper-A/references.npz": "543b09a515daa9b4ad780e7dcb28a8f03a5af1ec9e48cc3e2f7082819d63aaf8",
+    "datasets/upper-A/training.npz": "acd0b41ae849105c9c6e681354f0489343273f4bf8216ba3c448a9f5395e6de7",
+    "datasets/upper-B/calibration_labels.npz": "8831fb6762bcfd55cd6b749a51442df93628063a46c5f24743f781068cc7ff36",
+    "datasets/upper-B/calibration_references.npz": "3b3096cca27588b5efa5e897422bf8931ee7d55115f5661987c9e5dc789b0565",
+    "datasets/upper-B/geometry.npz": "ac32860b43a3117780599560b2ac4117dcbfec3f5e622ea5e2aa32e2c0522b54",
+    "datasets/upper-B/labels.npz": "11bc9423f7fc561f37f460c45525f6c408c28456a481d24e7df03fa679d9351b",
+    "datasets/upper-B/manifest.json": "7099eb4db563e7878cdf68e41b74c63db002f5a807c4c4fadd20c908d1e089b2",
+    "datasets/upper-B/qc.json": "11a35607d544a0c83bf981528b4fcc69ebb8b92df7afbb9ea67fc6bd14d9b2e8",
+    "datasets/upper-B/references.npz": "f0a1e030f104103cb42e711c29477a48998ab07bf84ef35335bac9e7e30ca752",
+    "datasets/upper-B/training.npz": "36303edff405f6004e8fd9fa4fe71b3753a1b4e7ca7741d73c89fcb7739f1068",
+    "datasets/upper-C/calibration_labels.npz": "c8de1fa20846d03013b22f9170218231ddcf27281d9277e707bc482215000d3f",
+    "datasets/upper-C/calibration_references.npz": "8c10bb9b97e7dc1ba6f25279b20466645c48e6581bf7ab8a0d9e8c86dd0c1a0a",
+    "datasets/upper-C/geometry.npz": "1c4aff3422037c3dc4e08fb8aeaf30895ec2843c58386a44896e719487b2bd85",
+    "datasets/upper-C/labels.npz": "66f858152c01b74874e35cad00a56ebd1ab091e39b5fcf3cdc4113657a2191ce",
+    "datasets/upper-C/manifest.json": "99f9e912c160836cc6064d70118e802287b9e4a3b29b3de6ddc9f4cdecbebbf2",
+    "datasets/upper-C/qc.json": "5a0c0e9ef451343b727c74c45175abe063fa90797825089d58d66ac5b1f4b289",
+    "datasets/upper-C/references.npz": "a301ad7791f0175a9ee0e4f702114fd64ade36d765a72931e33df97ace15c489",
+    "datasets/upper-C/training.npz": "cdf45ea3b64224bd6645baea68413ae98304906429308215907bb1cc108df46e",
+    "datasets/upper-D/calibration_labels.npz": "3f7af385157defa9fae9883b58138c18a910079e5cbabba6923e66f59750a96b",
+    "datasets/upper-D/calibration_references.npz": "cf8a58a6ecfb75970e7e4a5437a8e4ac42fda61e2fbd6e980bbdf57fc6566c41",
+    "datasets/upper-D/geometry.npz": "333cca8e42f14106873031362be6e9d2af172a5520f91172aa72a9d78cf6db50",
+    "datasets/upper-D/labels.npz": "1ef3fa4caa9f4f9c7b626c11de4952258dc8cf7efa3909098642740095cfebb1",
+    "datasets/upper-D/manifest.json": "b4f6988b64534afd2ede52ba7cf51dfa4457627eeb6cc8f41d91cc4efa9a3e5e",
+    "datasets/upper-D/qc.json": "796e788289574dde47fa516b387823915f7a332fe4bd0029fad053e5b97009f6",
+    "datasets/upper-D/references.npz": "ce1ab0ec1e3262feb6b7dc7c941319b8b13b75198b2358cd145154756f5ec5cb",
+    "datasets/upper-D/training.npz": "d8944ebfbb3fcbdf6c85938ed8bb69f9bb7dd1cedd20a658717a5150e2ba8539",
+    "datasets/upper-E/calibration_labels.npz": "c96cbfc86df0a5ea7afd29f003d413377fe2814863dbd49ec5fce43dd0a406c4",
+    "datasets/upper-E/calibration_references.npz": "71dada33736f7bffc9c4f59ac966099c0f2791b7d55a8a7267dd9a729ac5a47a",
+    "datasets/upper-E/geometry.npz": "537471395ea60f11262f2bddc258d7a45f929bfac77c3f758f8741eba7f0fbc9",
+    "datasets/upper-E/labels.npz": "2bf024ee9f31aedc0a473a4ac6c37c9ab26f81a25426f096d9acbd5e0b729d0f",
+    "datasets/upper-E/manifest.json": "09e6d2f947dfc07975d28a07db1ad3c9fb9497e7fc42e5506d0695b4e151d8d1",
+    "datasets/upper-E/qc.json": "26f37b7c8cfc78522b2891cb12b1b1b17f56c84478252acd3375b0219aad765f",
+    "datasets/upper-E/references.npz": "37f213be7b4a50403250aa3fe6fffd878d029a12e6d6c8965d697d1a2fffdbef",
+    "datasets/upper-E/training.npz": "9e8d12ebb78c79d5b4b71184cbdb9ea3142e41f648e039c4503a10a35f10ad0e",
+    "datasets/upper-F/calibration_labels.npz": "872378cea71e0951cef9f05e5220b53c569b4034ccded0111e55485e98f27d59",
+    "datasets/upper-F/calibration_references.npz": "e83e1d475b47b5e07291debab4c8e0ee1b6b2911370d0c6983a5600660f81de9",
+    "datasets/upper-F/geometry.npz": "b2ae170aec4c2e5c404f4c82b70324f3e30717abdd62e5139e406a4c8bca920c",
+    "datasets/upper-F/labels.npz": "1313e0db872be05d42e3c70cac166b9ef485b53e61beeccc26361bf79e48fa14",
+    "datasets/upper-F/manifest.json": "b2a5a6f8c2f6d0c6a753929bddb96df0c7aab4e3131226b5354538d7d38ca76d",
+    "datasets/upper-F/qc.json": "2c14c36595405b09ab2cf3782874ed6b6fec29ecb40d4d72d3ffc5d1d42c2d85",
+    "datasets/upper-F/references.npz": "50ae5deeaa8e230418c94dca1f55fb1bd146d0ccc88f3b38fe239fd59a73ac92",
+    "datasets/upper-F/training.npz": "fbcfb820f1efd889f25823d82b5497415859321f69fedf10c4de7b4256c659be",
+    "datasets/upper-G/calibration_labels.npz": "d8185310957aed5be6a2be5e32aa65a40255222e3a7a684e1f3ca5e2ac6e6a05",
+    "datasets/upper-G/calibration_references.npz": "e45f47a163d08d55c9ac3efe09b6e1fca4f0d79f4065622b069acf9cafb480c3",
+    "datasets/upper-G/geometry.npz": "aa545844654619c33d204808fa25652b4d492af63714d0bc4f7052a0205f75ae",
+    "datasets/upper-G/labels.npz": "739665c04f76f3506eb8fe686daa8a3f3ec44e2a13b1ea39d3fb4771e2ecf3ba",
+    "datasets/upper-G/manifest.json": "cc39669f25eb40a9b718a22ac9d1a84cf5ec48b3a51b088ff499a4db22412cd5",
+    "datasets/upper-G/qc.json": "2760e797e4198b66e5655ae27db480c52acdd9492333c86f2e1021c01521ec72",
+    "datasets/upper-G/references.npz": "a732b4bd053416cf62f26a94a65d5ff23557f57f8f005ea1f2e2cea3f3dd98e7",
+    "datasets/upper-G/training.npz": "abac8a0b30e5ceab03f3d2f41abe38ad1e2319e37e5c07dd2485ef290493616f",
+    "datasets/upper-H/calibration_labels.npz": "add096bf5b1d99b74ee90096790c00e5bb3fe10b35117a925c499a1a57faf467",
+    "datasets/upper-H/calibration_references.npz": "edc539650c1c97cc2001bbf6fe27ca84258d60557672b40f418c2ef2c9e7abcd",
+    "datasets/upper-H/geometry.npz": "59f2266928c8fac5ed799a6596691e2d17b117c096908c8e1ff4bd5378342ccf",
+    "datasets/upper-H/labels.npz": "93a1fbff2f1bae23e30fc128ea2a30884cd8c711ec569ddc22ccb50dab23dea1",
+    "datasets/upper-H/manifest.json": "1475e4df101053b3a066923ff30972b2728fbad99be4cf88ff299ee89eabbc6a",
+    "datasets/upper-H/qc.json": "58d7f1b42b3b3d7c8a48f74cf7d4360abdd5879ca64ee0ecb94e1e3910da383d",
+    "datasets/upper-H/references.npz": "c04b7ca8f07e9d7061e2fe67d4f33aba2b4a2a013fbde43b416ffc08bbfdc049",
+    "datasets/upper-H/training.npz": "1a8457b23fcce7ca09560c4f02f798fb64321ad5de960d5e9a176a905c04ac4a",
+    "datasets/upper-I/calibration_labels.npz": "554ff3969c072e7f15d380fe4d2721901dabc38bc4e84576f14d66cf0b1e7eb6",
+    "datasets/upper-I/calibration_references.npz": "5e7178c7922077b716c9fd3fd01e2d465b7bef1a8b9489555b4e7ca6af8d9dcb",
+    "datasets/upper-I/geometry.npz": "8b82ec6544da4ab259f4064781fb20825a47a7cfdd6baa12468a4f75509c2ca1",
+    "datasets/upper-I/labels.npz": "0e13fb4a60cc6d4c960ba6843b28e1e4acc07e6fa41b72a93010da8a34da2e0f",
+    "datasets/upper-I/manifest.json": "ad8a3f6b9cc4459a808450166c3982f9fedb865311e9b36872e638c71f3b2d14",
+    "datasets/upper-I/qc.json": "02ec865ee8ab232c6316fd58c1fe12a204e025762144b9c90478dd382dcb9e56",
+    "datasets/upper-I/references.npz": "9fb0e1c08f29317cf5d91bdee905d7a57cf7280123960c6be2b7fd75febc146e",
+    "datasets/upper-I/training.npz": "c94265a87971ce73a5b83960aa07264679a8aca0e6d7fe0e9f299b13d73da7fc",
+    "datasets/upper-J/calibration_labels.npz": "219003bcbfc409e636ba47ea951b2cf628a6b2388f5004c81b9b4e61afb0d81a",
+    "datasets/upper-J/calibration_references.npz": "de78b4fd253d37018c81cddcf7e444b40db4c7f002484ead8c4fe55def5c2f26",
+    "datasets/upper-J/geometry.npz": "49e0a22b9b8b3d627fd996889e1a09e04bf9c45ea2330c6925981d7b1bc46d2e",
+    "datasets/upper-J/labels.npz": "b33e2828ad9fbed6fdcd758c2bb255cdf5cb3e8ca0b598431a346a19046d601e",
+    "datasets/upper-J/manifest.json": "74f73e1407cb721942b1ce0747857984901ca3b26fa19a94534e44360541927b",
+    "datasets/upper-J/qc.json": "81a53939dbafc3bcb322862f704f84979e6e599c5f96bf5ef50a62bc0a7305f6",
+    "datasets/upper-J/references.npz": "ad54e6a1c0d83daedac7855f297768f12fa47acc0a2ffaf340708d1375c72cf7",
+    "datasets/upper-J/training.npz": "c3e617cb21c9067142451c9c0ed496a716dca18629fcda377d597f6ce93d08a5",
+    "datasets/upper-K/calibration_labels.npz": "15b60ff38400940c3db951657cac037f4cbc11c70ef7b0147f80136387cac018",
+    "datasets/upper-K/calibration_references.npz": "4fbc7c90cb59387c8d3677e0f480928859b8fc1717b4545a590bd269c1baee2e",
+    "datasets/upper-K/geometry.npz": "3cc59655a2b518c536e932f9aa8cfb6f8b5a9b219104503765d0050a81fc0d66",
+    "datasets/upper-K/labels.npz": "e8f29644b12d924554f47df478c5a987b767568195f0ce3940e5fcd1b2bb9991",
+    "datasets/upper-K/manifest.json": "7064d24412eb77beb1a344ff075ff6bedd6618ad235c2d40f1c9a2d699e6bf66",
+    "datasets/upper-K/qc.json": "164ef3bb50800cdda8bbea8c58fd82b5931e8acb402bd26b61b487a38cfbd415",
+    "datasets/upper-K/references.npz": "b1eefe0516a5d2ffb0308bda9af0ecc8bc769c819930a46466041c990211cf5f",
+    "datasets/upper-K/training.npz": "1efdce2afd86894345be3ab4b9790ce5091b757c0af6ae32f2c7a22c9e76fd0b",
+    "datasets/upper-L/calibration_labels.npz": "43fdd8572c20d8ca09275f557f3f4645a18d8b1547ea188c9ef18acc7d384516",
+    "datasets/upper-L/calibration_references.npz": "2d885fe187e9a9476471b66adb18cabe6d81c5a9788769bce884b82117f0f71e",
+    "datasets/upper-L/geometry.npz": "8cff77dd44402040c13646e9854fb498ed61b8803504f55f4d1f3bffeba592b5",
+    "datasets/upper-L/labels.npz": "ff39693fbfa9c190867a53fbab1572c84d60407e570dcab1c43a29516cbc8fb2",
+    "datasets/upper-L/manifest.json": "79c9aae869069eb089792efd6b2217188eb5115e079b95a83a93dd9b9d6419b2",
+    "datasets/upper-L/qc.json": "2f730126be242b83857174b66dbe4a0003b3e62e87639035cbba7e1763ed3664",
+    "datasets/upper-L/references.npz": "73257e7b8844b5d72f55b8dc85e11a4e40b88f0862a6ca8415210942cd144d5f",
+    "datasets/upper-L/training.npz": "7092ca0d9477ca49871db2de63188642bd5d70d56e045f57d204a40792528dd9",
+    "datasets/upper-M/calibration_labels.npz": "45c7213b8a7f36f18a848ff6580962c0a89530af817d4bd7c234c59853a6a164",
+    "datasets/upper-M/calibration_references.npz": "9c0f2c64914328342652e754658090197b875098ad10ab02505f8d0480c2204a",
+    "datasets/upper-M/geometry.npz": "d5203ed14c893f7ad190415dcd6b1c50e3d2318fb4af50fd86d978620db02d79",
+    "datasets/upper-M/labels.npz": "6c33c1c341f70d8346b62d8f3fc4e4ee5bcc04939d8af591ea3eb4473d0a620c",
+    "datasets/upper-M/manifest.json": "94ee67b9705e1171c2b4fc5ff211bcc484412ffdcf5f5ef1d7e1a0b6962ca61e",
+    "datasets/upper-M/qc.json": "b3f44e0e2608cdfd706eb3c323e3da4a7d46ff57da9be7cc324b0940dad139fe",
+    "datasets/upper-M/references.npz": "88195019d7ffc5e67d809fffa04c297fd15be6c01024b1dfa4dc6a5b36372877",
+    "datasets/upper-M/training.npz": "6b7d5118378e35a3ce970cb2d7f9310d82e59fc31053a962b38de55fd542c4de",
+    "datasets/upper-N/calibration_labels.npz": "e92b121ea0363ec9b9267b8ab3913aab744b8e2c8174018d14c2940b56aa0fad",
+    "datasets/upper-N/calibration_references.npz": "c29f98d9bb0f39f0182beff24f253a8b6909f789eec0b7d58f33441055e8241c",
+    "datasets/upper-N/geometry.npz": "96e01260487c9a885b43742bc5b7049f99871dde9921bff687f46c94d2f55ff9",
+    "datasets/upper-N/labels.npz": "8046aaf0d731807df497b3885759966c4f98c709e6a94c6db0b16d2f40c3cbc8",
+    "datasets/upper-N/manifest.json": "c7bca7581f46e86c86a30f63f983dacf29de60b6c210ceb347b45a7cdcdea25d",
+    "datasets/upper-N/qc.json": "7c6607f5289c8c94f8aaa2affe0558bd1ff0cbbd5038cd6b2d3a5f1662776c76",
+    "datasets/upper-N/references.npz": "6e40d09e1933bf49527d7564642be6f3018d68e67a8a041e82d5e3949fabc4b6",
+    "datasets/upper-N/training.npz": "f42307825d25f5b31574935fb77f1f94f4bc641301f146775d129ae228ba2ed6",
+    "datasets/upper-O/calibration_labels.npz": "6b5e17bac10085a93eaf8bf0a1d1d96ca34e9b2ef91d6bd619991c23422cd180",
+    "datasets/upper-O/calibration_references.npz": "f31762d268e392c74f7eb1ff41d5480b0768a18afcec45008164d3841c39f9b3",
+    "datasets/upper-O/geometry.npz": "5cc7170e540f24f38062a8497fb368ce1375ca6c5c324d8360940f591da78bba",
+    "datasets/upper-O/labels.npz": "6d9824d275f6251b3d94bb4122fae2e233c9552617b7216887ac8919a805852d",
+    "datasets/upper-O/manifest.json": "5dcda1519b453333c6d294f87e29af985670642f44b42c62177ad7c7e3cd484d",
+    "datasets/upper-O/qc.json": "f886c09cc226c3648840236ecf7cb0e2b6fd8491d5ae8b1a42fe525065d1b038",
+    "datasets/upper-O/references.npz": "e9e62738b6a4cdf449fcd53c015a7d5ec73836bd2212c4314ddf9b142d750c9a",
+    "datasets/upper-O/training.npz": "ef8acf8164699eb8d97bf9e4e978ac2fda7af2b4002d40e731d782f66a8400fe",
+    "datasets/upper-P/calibration_labels.npz": "bffe5d39ab8c0adf249e8f0ae157a935302fd3c70763a848e768d4d2499d1234",
+    "datasets/upper-P/calibration_references.npz": "b29d1a419a8682fa767e2b8d476c2def74c59f1bd2a48ec23acc5f3ba4db3386",
+    "datasets/upper-P/geometry.npz": "b3cdd6c000ca6579c75b66a76bbccf0ec7e71cf5f1e17b1ab911e2c4c27fa640",
+    "datasets/upper-P/labels.npz": "4b13bcb4b5708b68a5663f5fe09e1f3fc453e45810ac4639d05e76968a5beafb",
+    "datasets/upper-P/manifest.json": "1cd5c518f01f81474f0f35926e7f72811699fae7af558fa0d0323305c36faed5",
+    "datasets/upper-P/qc.json": "cf9114ac914e88ed2676884b585193c8e6315b1a4c011ba17097abdcd23c5e7a",
+    "datasets/upper-P/references.npz": "edebf498074d24153e07e2ea40606c57741c768c87f7f3c7a66d33229bc34a8e",
+    "datasets/upper-P/training.npz": "c4ed698dc7408ea3b7e56e2f0c5e1535ec7f6a5692ae5548b3191895396116b9",
+    "datasets/upper-Q/calibration_labels.npz": "9f0c49b9c9df779ab661f7921fafde96ef97732375b9fdb76d33bf342a555c44",
+    "datasets/upper-Q/calibration_references.npz": "57af0fb0a5e6e14c26f75369a5adff7bae35e67e831c4576b3f4614d7d3b42dc",
+    "datasets/upper-Q/geometry.npz": "55876fc57874f06ffae884d856e36170617ddb47c934b1ba79da85e480ee6cbf",
+    "datasets/upper-Q/labels.npz": "90614886e1544db5da619cb851042b74195f1ef79157637f38509d20870b6960",
+    "datasets/upper-Q/manifest.json": "e03c9a65a4ca288d4c8a567955a47d772fda5e4edcab72064b724bdb8d1751e3",
+    "datasets/upper-Q/qc.json": "7df27c53b0de16c43d57144fc053e82814f6b9beea601938acd68d47f8bb7e5c",
+    "datasets/upper-Q/references.npz": "04cc38ec9526f8491fd78acbbae06b1a4586c6b7f9cb84e1f5cc3b3ff495e816",
+    "datasets/upper-Q/training.npz": "b7548aeaa2bd0a3dba999ca13a179058325ad54a0ec72ea06e9f7dae676f24e0",
+    "datasets/upper-R/calibration_labels.npz": "7619191460f2b967352f9babc23d4ac672a2b719d93f01c0a460594bc0b7bc09",
+    "datasets/upper-R/calibration_references.npz": "ed3d00a76020f68af86b1d69be43908c5cdfc8bdd22e80207903b1d62e1afcca",
+    "datasets/upper-R/geometry.npz": "1f184fd6260fe99d348747724ac6e1e8f3bae91790d7409789c1e94cba6413da",
+    "datasets/upper-R/labels.npz": "493a0b19d5a50263ef3c859855e6391740d0296ee6f1185f701cf2a17b65474c",
+    "datasets/upper-R/manifest.json": "d304ba53ab51a02ee1d303df1c6944bcba6f43fab9d3fe024881dbbb471975f9",
+    "datasets/upper-R/qc.json": "6d0e8ebbf2389748f11385d0325a6f32a2a8726550526888bbd625a3c5284dec",
+    "datasets/upper-R/references.npz": "da01b9e4293edd8810c5ec94a3f21b14a1c4d847460cd544d6781f8c5e07c0df",
+    "datasets/upper-R/training.npz": "de7e42534bdec55c37e6918cc9754dc1309323834de1155b26af189717ce4bea",
+    "datasets/upper-S/calibration_labels.npz": "b25065bb9d3cd0ea01e69d0b74b0359eff3646d15a1fece6e802eda982a014c6",
+    "datasets/upper-S/calibration_references.npz": "dded5b6929ddd75c60b56990a1e345ee56b6f552a87744804ac5bd3d2db229a9",
+    "datasets/upper-S/geometry.npz": "77d107ef1c2057b52baea8d1e7bfc5036976207d986db25a7fca8b9fc207b1ac",
+    "datasets/upper-S/labels.npz": "2b08fd2158a8f0cadae496f4166ac04a65793105e58ab0416c73383e496a1dd5",
+    "datasets/upper-S/manifest.json": "a4d24ab657f206a31686c93ce1c0015e3c9b99f00b323559f2711d9f755c8ceb",
+    "datasets/upper-S/qc.json": "24957b1852585bed35a9d70f045b4ea6d14e9c87ade69608f88d8116534e1160",
+    "datasets/upper-S/references.npz": "c3bc322cab55daa7cac4b10e1b06fdf84890af018a9d597309360954bca7f5cd",
+    "datasets/upper-S/training.npz": "890dcbb488e64349d28ede567ebba550713fce751fc817ca9b9ec2da04df23cb",
+    "datasets/upper-T/calibration_labels.npz": "d5435ed3ce70f6f49ff136044f37e30edeeae6c498f6ef7e04abf11d4af8e86d",
+    "datasets/upper-T/calibration_references.npz": "6b9395e84323dd064488fc6f053ed5d3325790ba16368686ef1e92bd9e23e84b",
+    "datasets/upper-T/geometry.npz": "0144f100ee2c3960a263fb342e91df7976761fd2ee76b3fb69597db86ca4d21f",
+    "datasets/upper-T/labels.npz": "97b2dd48d35af428a2727b61536c02f6b15202e22b45628c0860d2a8c6640e2f",
+    "datasets/upper-T/manifest.json": "ee58e09396160916c9d468d5638d7b7aa7f6c660876213ec352448e30f3d3072",
+    "datasets/upper-T/qc.json": "c9a2512d0e2ea0e6847086735a7015e860a99d09d38bf430d58e1a722caf3b86",
+    "datasets/upper-T/references.npz": "ac6bbc250ccb61ccdae6ab46fac85e5af9f338c3b5dcdf359de1f97b0d3e799d",
+    "datasets/upper-T/training.npz": "87d48b50a8eacaa9980045ad08d46d20aa63a80c47b1c6e3435b458fdd40cd50",
+    "datasets/upper-U/calibration_labels.npz": "2a2340f6b09e851ccc64fbdee0ba762674b8e3c21d3f43f970208b9f3ed7ddb6",
+    "datasets/upper-U/calibration_references.npz": "72554781a8723f2b9ba78db76cb201526eaa663773a2e4d9a886f068faac72e1",
+    "datasets/upper-U/geometry.npz": "969f6bf09d203c35243fe62d10a1795bac93a8785bf82433a1c22920b8d57071",
+    "datasets/upper-U/labels.npz": "f30583cb4bf8664e1646ac132ac53f41b5464b4177726987526a64da01e9aa12",
+    "datasets/upper-U/manifest.json": "5c12a43bb8b9c78148d66dae22be986da1d1cea1e3995d486db65c108c75c198",
+    "datasets/upper-U/qc.json": "3e3eb3e60d0e5040f8220bf29ff5425bd4da3152a09237958e9470a113f656ac",
+    "datasets/upper-U/references.npz": "a451590e644f7ee3966e91bfad85b38b013fc281fc44e93aa45b55a2c404977d",
+    "datasets/upper-U/training.npz": "71c3ccc937673e25f3f0aa2cae18c1f8769a869a4657ab4b58fe9f76d6c50a2c",
+    "datasets/upper-V/calibration_labels.npz": "366408ecfade285d398ca28536b67ec6875da672b1cfed9b6e55771393a9ec01",
+    "datasets/upper-V/calibration_references.npz": "e7406e82c81cb5ed8318c0477bba0efccf1adcd89032979dd1591860f10e9ea9",
+    "datasets/upper-V/geometry.npz": "f0a1134b828e2219365679bff5553c233e5b684127a244b252c24fc8a42536ac",
+    "datasets/upper-V/labels.npz": "687858b2b31b2e7c8d9285d696abdecfa81a835664e5074f4da51e1d0b5d5e6a",
+    "datasets/upper-V/manifest.json": "f36f16f47b6978ad8abcb4bfec12ebe5ba1dfcddd0ed04d130819a812631dc2d",
+    "datasets/upper-V/qc.json": "98b55e65fc3b83ff21bc77af2e8f18773ce4beecabb2ae9353140575d607d2bc",
+    "datasets/upper-V/references.npz": "9fdf7ff31ed8f3dd47f7ced3808e1aec5eaca8f902d34522f5414a295a3fcedb",
+    "datasets/upper-V/training.npz": "202af00d355a943c27f2338bd8039c631f7d9ea2930af3475ecff7c1e7cbadb0",
+    "datasets/upper-W/calibration_labels.npz": "c8384970a9151ce5d5f708311642b2109bb53befc9b67ef8e9cbedbf58a58c68",
+    "datasets/upper-W/calibration_references.npz": "45e5f3032626df911be20a9da284f6488de5c6576e6ad62cc7d5832f5c13de86",
+    "datasets/upper-W/geometry.npz": "23aa0a663f09b5c04a780d7f59d83665f6ca9cf8a08d0e93e74b63538089d472",
+    "datasets/upper-W/labels.npz": "eeb33b99581e17a557ae8c5de5ea212770787ac3f694ab279c10786c85da3f55",
+    "datasets/upper-W/manifest.json": "f5c87753317a7e02c00db4acd05aa309fa7ca1a1855fef968b768cf0e3420fe8",
+    "datasets/upper-W/qc.json": "3b1a7e398855067c1eed426792d163c3676a0577f8942f38a9a954277f09bcd3",
+    "datasets/upper-W/references.npz": "f7ec144ca0489cff231aaaa35a7857b10380ea42398b2ed127ff123579a1d48e",
+    "datasets/upper-W/training.npz": "4fbda565474516fcbe3ca76144af50d914978145b5a880227263933c901e6983",
+    "datasets/upper-X/calibration_labels.npz": "f2ef98e275b6235667b8faa5f947c1aedc47e8a9cd605e9db8ed1d4ef0446a3f",
+    "datasets/upper-X/calibration_references.npz": "6ef4c5fef0f0057f2a74a98fa382800690b26af31e5c5b4b8fbdefdb42e70504",
+    "datasets/upper-X/geometry.npz": "de95fb8154883ee5a30c6b9c790556040b0a48dc789df1f597ca626913aad1f3",
+    "datasets/upper-X/labels.npz": "778a2aea37918fe37640a3cea5517bb51a7aee2e6e62efa2a039c5e1979f23c5",
+    "datasets/upper-X/manifest.json": "990af401a2a505e97ffdbe5cb35cbefed379ed4e138d2e8590c3852b9347ac69",
+    "datasets/upper-X/qc.json": "a4ebcae4db4c1987295f96ed9e38070f09e1725551ca380664e903036a30cdd2",
+    "datasets/upper-X/references.npz": "545d2e0ef49ba58c202207b2277c55024a183697fdf6111d4d681ff27569c081",
+    "datasets/upper-X/training.npz": "afaea4a48029661a223df00c36e08cbb4f6016b428a5402328738af316b2db0a",
+    "datasets/upper-Y/calibration_labels.npz": "70c20d934b1f695181fdca59cd44d80789bd88b901be9acb826e5d84ae83f848",
+    "datasets/upper-Y/calibration_references.npz": "c82e61960a950bd4a62117e8fb1bb9f2173c80a6ff98039f5744539120a236bd",
+    "datasets/upper-Y/geometry.npz": "6e9e4a6d8e599f98959d2b6131e403d558757406bdfa15a8ebc087cf626209e7",
+    "datasets/upper-Y/labels.npz": "147ffd6543cfaea39272c9a2fa1fcdc23e1ef5639a543c863818c93665aaa9df",
+    "datasets/upper-Y/manifest.json": "e5a0aab3c61457113f51a130fcc8a953acd7ab24542701185a7cf96600cbabaa",
+    "datasets/upper-Y/qc.json": "790037b86e5abea1f5f63794b8ff20e154dbd22520b49f238af5964f24797859",
+    "datasets/upper-Y/references.npz": "50beed74b90c45705c8c954297b1f2a7011d284dec9ac6d3f73d0a7d12aff25a",
+    "datasets/upper-Y/training.npz": "faf0e777758171faf1aca78c3dd5f7e9ba53468f936d06c424c5ab1b852b7cb1",
+    "datasets/upper-Z/calibration_labels.npz": "392ded32593152c05267143dd1c7461e8f1265e1208c0720f14f50e15212c61b",
+    "datasets/upper-Z/calibration_references.npz": "bd0ff11ba756fe298852e561ff3f103954c38695a424f0f94ddc666ffa5baeee",
+    "datasets/upper-Z/geometry.npz": "0b4f097fc80e25c5c4cbc7c077c1a29dd874bc6d04016c531507cd9898483c7a",
+    "datasets/upper-Z/labels.npz": "82b8e6d80ae3fcd5eae8336a216097780332df57cab4110858c89270434def49",
+    "datasets/upper-Z/manifest.json": "99e719f7d81dfb069af469548e27d51c65f68f75fddf10fbda03e9ae80ef4acf",
+    "datasets/upper-Z/qc.json": "fc5429db8afe80d8d001978bda74dd7896f09349ccb5ad22bbbb3e28bb458ed3",
+    "datasets/upper-Z/references.npz": "2d5f50e5674c3e4e575fbb527c81d09142bcaf12fe33c8b71246454c880ab7e8",
+    "datasets/upper-Z/training.npz": "3c47964509c0ed2794ca5c711f5b44179d0c95031ece03290372a0a2f1b08576",
+    "fonts/DejaVuSans-Bold.ttf": "ffb048a8bb648885d09c12a5dc782044a744f0195532bbf0542af0b4965d9588",
+    "fonts/LICENSE.txt": "d75938dec098f06f0ac3c00853065d94f020be1c3c62ef1dc2975ba15b4d9b0e",
+    "geometric-plan.json": "55846e0d58f94ac3d694e0e3d1bb2016aaba70d54ac4aa7270d76cbad3771028",
+    "quality/geo-arrow.json": "2a2dc4602d711aafdcdf7a73fe2dbbb9a1171bad7883c3c0e0b56018f1387c4a",
+    "quality/geo-c-shape.json": "0514f97fea4617d9b2b52966cc44d0b22800069e9cbcb0c180eb6aeca36a9c2e",
+    "quality/geo-ring.json": "fe25be68c4dffeca216b111c318dbd1309692232113c0b0cdf8306bf32604718",
+    "quality/geo-star.json": "0aa54245399820ddcebc4a2898ad3a3d9d789dd9cb1470a7a6bc2c643664ba80",
+    "quality/upper-A.json": "5a6d4741c9b1530337f8fb2d994ebd439cda284b149aff3e7c7ad89659aaa66c",
+    "quality/upper-B.json": "5bc78d1caf3b00d385fe27b7fe528a7e8f0b35459ea5ae75179cfc89c17d103b",
+    "quality/upper-C.json": "718683a9ad55c53cf51e510a5e4d192011cbf13833778d5fa0977beebfe25e6c",
+    "quality/upper-D.json": "6b7f9204e5f53f0bb2adea73626f5bd8418129d26a744b3b8dfcf0599be2fdcc",
+    "quality/upper-E.json": "ab00889672770d69241a55f3beb120885682301d4935dba4cdbdc7778b6426d1",
+    "quality/upper-F.json": "8cc543dd5601132bbb7e0c41567aaef91541cc41f811779f98e5859b5728bdeb",
+    "quality/upper-G.json": "79b5bef0d5c6a53b9d5ad6c93b1f3e81dc03f06fac09d333f4b50bad4419bd24",
+    "quality/upper-H.json": "659879afc7c615d6e36b9e6779f55b1584f4fe0874a5f16a35c081e073a8f17d",
+    "quality/upper-I.json": "deb581430c2780eedcd700885b593e06dc0f4c8cfb1608968c4d53412937e5b8",
+    "quality/upper-J.json": "79dabdb960ebd1836ef477d7c92ed60a8d9aa4c0d0fc3d09f3c984552b0bc431",
+    "quality/upper-K.json": "2f76e51454fd015b5c6d5fa521dbf34bbeb845dd3a75ed4d46fd104715de13a9",
+    "quality/upper-L.json": "eaa6d3e58f08352750efcc1fc15d9fe5be8749ce82f7b5dec57728cd84dbf244",
+    "quality/upper-M.json": "5fc3be447eba8a6e87be44b92e1663fe35dcffcccff695f7cb66eaaed7baf755",
+    "quality/upper-N.json": "8b596def9b2070d97bc71624eaebd286293a1c8c04005911543dfc47699af0c6",
+    "quality/upper-O.json": "242a05b230f502ee748b6d077c66ec7bf6405c83da0cd433fd5ed9c58067d796",
+    "quality/upper-P.json": "6b5df6e2354d5dcfb17b9a683ba82a8739a33085fef5d79c4e07684ad2f38b23",
+    "quality/upper-Q.json": "833af3fec4204d3d020bd348b03a389690a1ffbf7350158b16f6c2f74513dcda",
+    "quality/upper-R.json": "e4e2c4a12c7631baca5dcaa07ad2e158db0194d0c5285302070c621f1befa8ba",
+    "quality/upper-S.json": "e4a3950fc5796ec6029e8418a1ccd00fa99aac56844de7c3b076c4fa9c74d601",
+    "quality/upper-T.json": "ca2e406d32c7e0983e449039277cf91df76a070dad7a266c9c5d323b4e0dbe65",
+    "quality/upper-U.json": "a394e02aacc318fc7d0eb0d1465bd89ac63fd77a3d41c1d4f94745120a26dcd5",
+    "quality/upper-V.json": "8cac6b4f8f273580cf381febccfb37ad854ce1b4a92a2e8a20dd05d14ae26347",
+    "quality/upper-W.json": "650bc00d93273bc6fa525455d13b20db8cb18bd3aae94a2a74d595db241572e9",
+    "quality/upper-X.json": "98931e6d455d9c671c1b397c205166641c3d611f0551a3a5d232d5223868541b",
+    "quality/upper-Y.json": "330964f796b91d7bc54d961932bf3e7c65de018de26dc20a2bea259ed30a7268",
+    "quality/upper-Z.json": "dcf7144779862e18a3f50919a0696d860c4cb6c382cb3301a48f303aa91bf7c8"
+  },
+  "grouping": {
+    "area_difference_limit": 0.02,
+    "boundary_distance_over_L_limit": 0.015,
+    "groups": {
+      "075f0ab8ef4c5809": [
+        "upper-R"
+      ],
+      "08b981499be3d72b": [
+        "lower-w"
+      ],
+      "0a05da29c820f9d0": [
+        "upper-I"
+      ],
+      "0bacb9430f061d21": [
+        "lower-f"
+      ],
+      "0bdc4520e8f805e1": [
+        "upper-C"
+      ],
+      "0e5b64451ee2ccb4": [
+        "lower-g"
+      ],
+      "0f7fc5bb5d286322": [
+        "upper-S"
+      ],
+      "13b44dabf7b58107": [
+        "upper-H"
+      ],
+      "162156272988a430": [
+        "upper-T"
+      ],
+      "20b0a1bde0c613fc": [
+        "lower-m"
+      ],
+      "235ad0b7fdeb15d6": [
+        "lower-e"
+      ],
+      "2eea54178474897b": [
+        "upper-V"
+      ],
+      "352fc1d55c778fe8": [
+        "lower-t"
+      ],
+      "3e0049f8afafd665": [
+        "upper-F"
+      ],
+      "3f59d768ad0235a4": [
+        "upper-M"
+      ],
+      "4744cee741e745d3": [
+        "upper-Y"
+      ],
+      "4862b054fb94f12e": [
+        "upper-D"
+      ],
+      "57170a9d04a5bcf0": [
+        "upper-X"
+      ],
+      "5a33ec55b462c661": [
+        "lower-y"
+      ],
+      "5bab85fce00e1527": [
+        "lower-r"
+      ],
+      "5e3217fbbdfca938": [
+        "upper-B"
+      ],
+      "61b1a21c23301f6e": [
+        "upper-K"
+      ],
+      "6c1cb91ea6d1ad91": [
+        "upper-O"
+      ],
+      "6ec5aa8d970db446": [
+        "upper-P"
+      ],
+      "6f9932e9a27754d2": [
+        "lower-l"
+      ],
+      "8f36454b229d23db": [
+        "upper-E"
+      ],
+      "906411fc3ce368d2": [
+        "upper-G"
+      ],
+      "a3f0070ed8c0c373": [
+        "lower-a"
+      ],
+      "a99f50495b7fb38c": [
+        "lower-v"
+      ],
+      "aaf2ea4c15646ba0": [
+        "lower-s"
+      ],
+      "b4f0c2d97c49d1d6": [
+        "lower-c"
+      ],
+      "b653cb9fba296523": [
+        "upper-Z"
+      ],
+      "bca918d972a138f5": [
+        "lower-h"
+      ],
+      "bea4f7eb28ec1f35": [
+        "lower-b",
+        "lower-d",
+        "lower-p",
+        "lower-q"
+      ],
+      "c0fcf490afd6c947": [
+        "upper-J"
+      ],
+      "c73003003a599b6c": [
+        "upper-A"
+      ],
+      "cf08ffdfe892f704": [
+        "lower-o"
+      ],
+      "d2780528b703b1b9": [
+        "upper-N"
+      ],
+      "d2fa874900636f62": [
+        "upper-Q"
+      ],
+      "dad6c3d72abfcdbb": [
+        "lower-n",
+        "lower-u"
+      ],
+      "f24d167f789058ab": [
+        "upper-U"
+      ],
+      "f372a7325a82b805": [
+        "lower-z"
+      ],
+      "f38c232634efa4b2": [
+        "upper-W"
+      ],
+      "f89c57c118aaed81": [
+        "lower-x"
+      ],
+      "fa81950f6770e09a": [
+        "lower-k"
+      ],
+      "fc9274aa28bd8eb5": [
+        "upper-L"
+      ]
+    },
+    "near_duplicate_matches": [
+      {
+        "angle": 0.0,
+        "area_difference": 0.0039032335270580074,
+        "boundary_distance_over_L": 0.0010680427377076746,
+        "left": "lower-b",
+        "reflected": true,
+        "right": "lower-d"
+      },
+      {
+        "angle": 3.141592653589793,
+        "area_difference": 0.01689792294413118,
+        "boundary_distance_over_L": 0.003066210329740194,
+        "left": "lower-b",
+        "reflected": true,
+        "right": "lower-p"
+      },
+      {
+        "angle": 3.141592653589793,
+        "area_difference": 0.015712258517801208,
+        "boundary_distance_over_L": 0.0027315091976842253,
+        "left": "lower-b",
+        "reflected": false,
+        "right": "lower-q"
+      },
+      {
+        "angle": 3.141592653589793,
+        "area_difference": 0.019997039659981876,
+        "boundary_distance_over_L": 0.003382930421098231,
+        "left": "lower-d",
+        "reflected": false,
+        "right": "lower-p"
+      },
+      {
+        "angle": 3.141592653589793,
+        "area_difference": 0.017716473634107468,
+        "boundary_distance_over_L": 0.0029671146051028427,
+        "left": "lower-d",
+        "reflected": true,
+        "right": "lower-q"
+      },
+      {
+        "angle": 3.141592653589793,
+        "area_difference": 0.003340175032858791,
+        "boundary_distance_over_L": 0.0011291694780802925,
+        "left": "lower-n",
+        "reflected": false,
+        "right": "lower-u"
+      },
+      {
+        "angle": 0.0,
+        "area_difference": 0.005528491033339492,
+        "boundary_distance_over_L": 0.00139933494366498,
+        "left": "lower-p",
+        "reflected": true,
+        "right": "lower-q"
+      }
+    ],
+    "seed": 20261211,
+    "supplemental_geometries": [
+      {
+        "family": "geometric",
+        "geometry_hash": "8e1695dc458808418c2c514f3c901e21d313e2509d43acece85fb6a25d3810dc",
+        "name": "ring",
+        "near_duplicate_matches": [],
+        "sampling_hash": "0ca7152e6c666da5b845f5c781040387f9d52b5dc7aa7045c2fb8bca019dca16",
+        "shape_group_id": "geometric-8e1695dc45880841",
+        "shape_id": "geo-ring",
+        "split": "train"
+      },
+      {
+        "family": "geometric",
+        "geometry_hash": "0f4b5db046844a50e2e4480d9a414ea21da3e46e59d02831fb933fe103ccdc1e",
+        "name": "c-shape",
+        "near_duplicate_matches": [],
+        "sampling_hash": "58ac66d27eacddd16fb04dad74fb3a5dd1bdc71112f76d571f127ad994901910",
+        "shape_group_id": "geometric-0f4b5db046844a50",
+        "shape_id": "geo-c-shape",
+        "split": "train"
+      },
+      {
+        "family": "geometric",
+        "geometry_hash": "cb1f3a56ec438b76c057267c5c54ed332b42b3c8c7d1f7f96769eeb380c665f8",
+        "name": "star",
+        "near_duplicate_matches": [],
+        "sampling_hash": "b96fff71ca8d763f1b19f7e95664ad97993a95bc971e43d211d2ed07865ab2f9",
+        "shape_group_id": "geometric-cb1f3a56ec438b76",
+        "shape_id": "geo-star",
+        "split": "train"
+      },
+      {
+        "family": "geometric",
+        "geometry_hash": "6b8fdb6ea86f9b4926f0fef7156b5af76a9e293769659b818d54124ffee3b812",
+        "name": "arrow",
+        "near_duplicate_matches": [],
+        "sampling_hash": "e37cf79af724517e9bc9fdfc74e5b1cc97009bf21c3ca8dcde8f1d912e45d94a",
+        "shape_group_id": "geometric-6b8fdb6ea86f9b49",
+        "shape_id": "geo-arrow",
+        "split": "train"
+      }
+    ],
+    "transform_search": "quarter turns + principal-axis alignment, with and without reflection",
+    "version": "area_hausdorff_pca_reflection_v1"
+  },
+  "schema_version": 1,
+  "score": "Full-substep peak target-area coverage; final coverage reported separately",
+  "shapes": [
+    {
+      "asset": "assets/upper-A",
+      "character": "A",
+      "dataset": "datasets/upper-A",
+      "family": "letter",
+      "geometry_hash": "40ee61a4b64c4aa56ce78dff1ec042073c02d2f4843ea7f0cbfe945fc5374bcd",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "5d1cdeb03269f5626fec850c06c42cb161b3aec70d4b9fa8c8a71751c1c805e0",
+      "shape_group_id": "c73003003a599b6c",
+      "shape_id": "upper-A",
+      "split": "validation",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-B",
+      "character": "B",
+      "dataset": "datasets/upper-B",
+      "family": "letter",
+      "geometry_hash": "719c7567cf0e829253cb33b325c4bd9f96c80c7a7990853af07c1fd65bd3f7d1",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 21,
+        "initial_multi_contact": 13,
+        "ok": 222
+      },
+      "sampling_hash": "1e4b567e5ff8f220af4b8b7039777d730613404c21a2616dceb7f093054b006d",
+      "shape_group_id": "5e3217fbbdfca938",
+      "shape_id": "upper-B",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-C",
+      "character": "C",
+      "dataset": "datasets/upper-C",
+      "family": "letter",
+      "geometry_hash": "4817d05702e3e0fb89145f38090d2662a1a8765466a226c39e33f394e21b6146",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 30,
+        "initial_multi_contact": 17,
+        "ok": 209
+      },
+      "sampling_hash": "82f0464399f74aeff404e7c33a866c8dce76ac37a66bdf438e78795a0e5a75b8",
+      "shape_group_id": "0bdc4520e8f805e1",
+      "shape_id": "upper-C",
+      "split": "validation",
+      "strict_equivariance_passed": false
+    },
+    {
+      "asset": "assets/upper-D",
+      "character": "D",
+      "dataset": "datasets/upper-D",
+      "family": "letter",
+      "geometry_hash": "dbd03865866645bc252f439dce82a5cded110683ec49f1961fae4bb305734208",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 13,
+        "initial_multi_contact": 28,
+        "ok": 215
+      },
+      "sampling_hash": "1fdcc70a214313115f7d8ecc80f973d6464ed7d4747f132fc543029544366c8a",
+      "shape_group_id": "4862b054fb94f12e",
+      "shape_id": "upper-D",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-E",
+      "character": "E",
+      "dataset": "datasets/upper-E",
+      "family": "letter",
+      "geometry_hash": "ebf51997a18aea871ed5004e7e792b89776cc84e0bbc7449a77acd9341e683b4",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "d2361c64676236eead4313bcda3e68f79737ba135532967c103c8bf86a96fb37",
+      "shape_group_id": "8f36454b229d23db",
+      "shape_id": "upper-E",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-F",
+      "character": "F",
+      "dataset": "datasets/upper-F",
+      "family": "letter",
+      "geometry_hash": "d97a518ea40202d2ed85d054ac54920ae4f9ce1d5af9573bd97e862616c5ab20",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "d07cbd7220a1a8c6134c76a5e17c614b71a1b9510b5f9005067297b13bdfb2f8",
+      "shape_group_id": "3e0049f8afafd665",
+      "shape_id": "upper-F",
+      "split": "validation",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-G",
+      "character": "G",
+      "dataset": "datasets/upper-G",
+      "family": "letter",
+      "geometry_hash": "1849cd30297b81880d37ee082b00d06b0b3a0c24be34fe17c8820a181687e7ee",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 25,
+        "initial_multi_contact": 27,
+        "ok": 204
+      },
+      "sampling_hash": "c9aec6d3eb1f4f22a6438bb3152d636ff13aa9d1d39dcd9752daa9784256bc00",
+      "shape_group_id": "906411fc3ce368d2",
+      "shape_id": "upper-G",
+      "split": "train",
+      "strict_equivariance_passed": false
+    },
+    {
+      "asset": "assets/upper-H",
+      "character": "H",
+      "dataset": "datasets/upper-H",
+      "family": "letter",
+      "geometry_hash": "00fda14dadd11fc335ff6606d60f80ce5b0ec8227f40194de3f560ad05f2e5fa",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "969f97772b4d1aed13b87e0a2b50455afdff56e393a929b3de52156e46874243",
+      "shape_group_id": "13b44dabf7b58107",
+      "shape_id": "upper-H",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-I",
+      "character": "I",
+      "dataset": "datasets/upper-I",
+      "family": "letter",
+      "geometry_hash": "766e54e1a6aebd917f1b79acdfd153fa44ebb2fb9f6385215319c60160d32fff",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "24c73e073c97d6c7ac3b2d41c0a9960aca875d4d1cab3e6355b560f9669bbfd3",
+      "shape_group_id": "0a05da29c820f9d0",
+      "shape_id": "upper-I",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-J",
+      "character": "J",
+      "dataset": "datasets/upper-J",
+      "family": "letter",
+      "geometry_hash": "834e2cd08f526354d79ba10e5adb8a09137717c06dc53a1dbda35b2ddd7cda05",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 6,
+        "initial_multi_contact": 5,
+        "ok": 245
+      },
+      "sampling_hash": "3ab9f8d87623c8ab21c87b8569a712bae54f02a99f543b0d1e3696e75159e509",
+      "shape_group_id": "c0fcf490afd6c947",
+      "shape_id": "upper-J",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-K",
+      "character": "K",
+      "dataset": "datasets/upper-K",
+      "family": "letter",
+      "geometry_hash": "bba8869103343c14847504e0d41c7e64f8dc06d028e1c072c8a54472c8a02e4a",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "55c0a3fc9fd01f549d6a9f6bc61b836d77868e294cadf2254db89cbe470526e9",
+      "shape_group_id": "61b1a21c23301f6e",
+      "shape_id": "upper-K",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-L",
+      "character": "L",
+      "dataset": "datasets/upper-L",
+      "family": "letter",
+      "geometry_hash": "7e667e21f2664a59dcef2d9509f98cfe103dd201fc80ceb1d574d18f8ad12a3c",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "ea1adf8ee86ed7fb282f403be20cbf4949ee74e8034b2abe96374329209f00d5",
+      "shape_group_id": "fc9274aa28bd8eb5",
+      "shape_id": "upper-L",
+      "split": "test",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-M",
+      "character": "M",
+      "dataset": "datasets/upper-M",
+      "family": "letter",
+      "geometry_hash": "8317c2765edecdce096ce0bfcd9ca71b2f494dfa470abe6cd0c8ab62caa5ec6a",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "e8822350d62668c96eced2556393f1d1b6e6b81b3f8e1018213e2f5b64e4aea6",
+      "shape_group_id": "3f59d768ad0235a4",
+      "shape_id": "upper-M",
+      "split": "validation",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-N",
+      "character": "N",
+      "dataset": "datasets/upper-N",
+      "family": "letter",
+      "geometry_hash": "f0752baac97cc6cdf4dc538a1b32084a1632f3b1ccf536ac4d21946a8411a3a1",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "2fe0d36b506cf940d9b488ca76b6882350975d42032af139fe000fec99c69ad0",
+      "shape_group_id": "d2780528b703b1b9",
+      "shape_id": "upper-N",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-O",
+      "character": "O",
+      "dataset": "datasets/upper-O",
+      "family": "letter",
+      "geometry_hash": "4e8d05dd6fffc8e4aadadcaddfc5d5a331402891320caf74be132864e645b1f7",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 30,
+        "initial_multi_contact": 34,
+        "ok": 192
+      },
+      "sampling_hash": "fc768fa3377b83d6b5fe61f4642ef4ddb29d63718d302883a3b9b5e380f6f7fc",
+      "shape_group_id": "6c1cb91ea6d1ad91",
+      "shape_id": "upper-O",
+      "split": "train",
+      "strict_equivariance_passed": false
+    },
+    {
+      "asset": "assets/upper-P",
+      "character": "P",
+      "dataset": "datasets/upper-P",
+      "family": "letter",
+      "geometry_hash": "e10b0139434a76c1c6071fbc46d8ab1cfe1cb978db9b2bff6387de954b32a3ac",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 12,
+        "initial_multi_contact": 10,
+        "ok": 234
+      },
+      "sampling_hash": "e2957974429ffd73ac40944816da1a8c079b044623e37317af9b6b11dc856676",
+      "shape_group_id": "6ec5aa8d970db446",
+      "shape_id": "upper-P",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-Q",
+      "character": "Q",
+      "dataset": "datasets/upper-Q",
+      "family": "letter",
+      "geometry_hash": "c16b3dd6cc85d012425063202b2441be6ce6f2e222729ec9f74b94b7e19e63d4",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 22,
+        "initial_multi_contact": 26,
+        "ok": 208
+      },
+      "sampling_hash": "447cebd05fe553ab01355fe6074effb140d6d3daa9b2536c328e7dd7c65f875b",
+      "shape_group_id": "d2fa874900636f62",
+      "shape_id": "upper-Q",
+      "split": "train",
+      "strict_equivariance_passed": false
+    },
+    {
+      "asset": "assets/upper-R",
+      "character": "R",
+      "dataset": "datasets/upper-R",
+      "family": "letter",
+      "geometry_hash": "8e6f0b6b85645d0f4d11c1f4d505cae63f79448cecf8f3aebcf686616aded18b",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 11,
+        "initial_multi_contact": 10,
+        "ok": 235
+      },
+      "sampling_hash": "0d56020f683e4f31d098a6d61ad6be8ce7c5578ac7afd973666f48ba0839e367",
+      "shape_group_id": "075f0ab8ef4c5809",
+      "shape_id": "upper-R",
+      "split": "test",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-S",
+      "character": "S",
+      "dataset": "datasets/upper-S",
+      "family": "letter",
+      "geometry_hash": "5e3beaccf050f18daa3aed93a8a362ba519531ce1f51e65034566055a3d58dc3",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 23,
+        "initial_multi_contact": 28,
+        "ok": 205
+      },
+      "sampling_hash": "f9903c03a6b3b35ebdd16e39a9bad6ff7bb777f5a53438730f726fadcfbb190b",
+      "shape_group_id": "0f7fc5bb5d286322",
+      "shape_id": "upper-S",
+      "split": "train",
+      "strict_equivariance_passed": false
+    },
+    {
+      "asset": "assets/upper-T",
+      "character": "T",
+      "dataset": "datasets/upper-T",
+      "family": "letter",
+      "geometry_hash": "cad31728a0e9c1efb8708104fa9e572e247f8a2ea8d25d4517c5548c2536a1e1",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "7ec78d89746ea4ebbf5e054d3c6844b1798e62f38d51d92997447c01b39f0f89",
+      "shape_group_id": "162156272988a430",
+      "shape_id": "upper-T",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-U",
+      "character": "U",
+      "dataset": "datasets/upper-U",
+      "family": "letter",
+      "geometry_hash": "2158b5acecd383f834a801ea77bc2407da404e1ab3b1ca48b3a6aec30ceb35d4",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "contact_mismatch": 9,
+        "initial_multi_contact": 7,
+        "ok": 240
+      },
+      "sampling_hash": "73b47b96955b72273a938a3115a365a260f6b4cbb5672776419128591acd5ff4",
+      "shape_group_id": "f24d167f789058ab",
+      "shape_id": "upper-U",
+      "split": "test",
+      "strict_equivariance_passed": false
+    },
+    {
+      "asset": "assets/upper-V",
+      "character": "V",
+      "dataset": "datasets/upper-V",
+      "family": "letter",
+      "geometry_hash": "297fdae5bca3fc423fc6ae1a8df444163ec75ce476f49d54ffb40e73fe9c98cd",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "671a8ba610672d4c1021f33bde0fc83079af527ed473ed38c7eabb24cec63e98",
+      "shape_group_id": "2eea54178474897b",
+      "shape_id": "upper-V",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-W",
+      "character": "W",
+      "dataset": "datasets/upper-W",
+      "family": "letter",
+      "geometry_hash": "3d6d44035620a39d3ec21044b3e40544031e5a1e3a84b9f18a691ce5a529916b",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "daa08ebb8c04e6d6b42337761148c4f2618e3cc298cb967796715c27dd3999de",
+      "shape_group_id": "f38c232634efa4b2",
+      "shape_id": "upper-W",
+      "split": "test",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-X",
+      "character": "X",
+      "dataset": "datasets/upper-X",
+      "family": "letter",
+      "geometry_hash": "a108c95d4068b91b9881747a9ab8f551e5ed958285ad9242e795067b482ce2f4",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "040e7856c9112082d3f74b1c2155a4bff5047a1148d19dc8c4d5f9bd8494fd88",
+      "shape_group_id": "57170a9d04a5bcf0",
+      "shape_id": "upper-X",
+      "split": "validation",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-Y",
+      "character": "Y",
+      "dataset": "datasets/upper-Y",
+      "family": "letter",
+      "geometry_hash": "a059b97f5a2efbb290a1141000a1c6f02ff97a4baf66988576a754f16369deb7",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "9407f4c18d4772d151312d85f0e517d6453126f85bcbabd4d597434d01c45101",
+      "shape_group_id": "4744cee741e745d3",
+      "shape_id": "upper-Y",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/upper-Z",
+      "character": "Z",
+      "dataset": "datasets/upper-Z",
+      "family": "letter",
+      "geometry_hash": "df6e6c006f19e9c6cea4e7e73be39a5fc3c9d5022c50d81f5d895b4f52999346",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "2f6c93485af87470e025f2a8d6da932be5c776cff62a83a50ba206542e9822c4",
+      "shape_group_id": "b653cb9fba296523",
+      "shape_id": "upper-Z",
+      "split": "test",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/geo-ring",
+      "dataset": "datasets/geo-ring",
+      "family": "geometric",
+      "geometry_hash": "8e1695dc458808418c2c514f3c901e21d313e2509d43acece85fb6a25d3810dc",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "0ca7152e6c666da5b845f5c781040387f9d52b5dc7aa7045c2fb8bca019dca16",
+      "shape_group_id": "geometric-8e1695dc45880841",
+      "shape_id": "geo-ring",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/geo-c-shape",
+      "dataset": "datasets/geo-c-shape",
+      "family": "geometric",
+      "geometry_hash": "0f4b5db046844a50e2e4480d9a414ea21da3e46e59d02831fb933fe103ccdc1e",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "58ac66d27eacddd16fb04dad74fb3a5dd1bdc71112f76d571f127ad994901910",
+      "shape_group_id": "geometric-0f4b5db046844a50",
+      "shape_id": "geo-c-shape",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/geo-star",
+      "dataset": "datasets/geo-star",
+      "family": "geometric",
+      "geometry_hash": "cb1f3a56ec438b76c057267c5c54ed332b42b3c8c7d1f7f96769eeb380c665f8",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "b96fff71ca8d763f1b19f7e95664ad97993a95bc971e43d211d2ed07865ab2f9",
+      "shape_group_id": "geometric-cb1f3a56ec438b76",
+      "shape_id": "geo-star",
+      "split": "train",
+      "strict_equivariance_passed": true
+    },
+    {
+      "asset": "assets/geo-arrow",
+      "dataset": "datasets/geo-arrow",
+      "family": "geometric",
+      "geometry_hash": "6b8fdb6ea86f9b4926f0fef7156b5af76a9e293769659b818d54124ffee3b812",
+      "labeled_candidates": 256,
+      "query_count": 128,
+      "rollout_status_counts": {
+        "ok": 256
+      },
+      "sampling_hash": "e37cf79af724517e9bc9fdfc74e5b1cc97009bf21c3ca8dcde8f1d912e45d94a",
+      "shape_group_id": "geometric-6b8fdb6ea86f9b49",
+      "shape_id": "geo-arrow",
+      "split": "train",
+      "strict_equivariance_passed": true
+    }
+  ],
+  "task": "Single contact selection, fixed initial-normal push, exterior only"
+}

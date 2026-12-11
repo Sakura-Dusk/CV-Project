@@ -11,6 +11,16 @@
 
 依赖清单位于 [`requirement_list.txt`](requirement_list.txt)。默认安装 CPU 版 PyTorch，不要求 CUDA。
 
+## PushAny：多形状接触训练与评测
+
+PushAny 扩展的 [阶段目标与进度](Project/flow-contact-5.3-goals.md) 单独记录。目前已实现 [ShapeAsset 几何核心](Project/flow-contact-pushany-candidate-contract.md)、[PNG/JPEG/SVG 导入](Project/flow-contact-pushany-import-implementation.md)、[通用 PushAny gym](Project/flow-contact-pushany-env-implementation.md) 和 [PushAny 浏览器入口](Project/flow-contact-pushany-web-implementation.md)：导入结果保留孔洞并生成每区域 256 个合法候选，且可以在无墙 Pymunk 环境中实际推动。
+
+[逐点响应采集](Project/flow-contact-pushany-bank-implementation.md) 支持外部 256 候选的真实短推、完整物理子步、失败状态、hold、重放质检和断点续采，入口为 `pushany_bank.py`。[短 flow 与覆盖率标签](Project/flow-contact-pushany-labels-implementation.md) 已支持复用这些响应生成全子步峰值、独立校准集与带掩码的训练样本，入口为 `pushany_labels.py`。
+
+给训练／评测使用者的独立安装、数据加载、Gym 接口和示例见 [PushAny 使用手册](PUSHANY_README.md)。`pushany-contact-gym` 提供 `PushAnyContact-v0` 接触选择任务和 `PushAnyRaw-v0` 工具控制环境，不依赖 RHP 检查点；实现记录见 [多形状数据和 Gym](Project/flow-contact-pushany-release-implementation.md)。
+
+当前 [PushAny 正式数据](Project/flow-contact-pushany-data.md) 有 26 个大写字母及五角星、箭头、C 形和圆环，共 30 个完整采集形状，位于 `data/pushany/mixed-v1/`；代码、数据和文档随 PR 提交，克隆后执行 `pip install .` 即可训练评测。
+
 ## 安装
 
 ```bash

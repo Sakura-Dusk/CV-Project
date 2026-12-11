@@ -1,0 +1,140 @@
+{
+  "schema_version": 3,
+  "geometry_hash": "8e1695dc458808418c2c514f3c901e21d313e2509d43acece85fb6a25d3810dc",
+  "sampling_hash": "0ca7152e6c666da5b845f5c781040387f9d52b5dc7aa7045c2fb8bca019dca16",
+  "config": {
+    "length_scale": 169.7056274847714,
+    "mass": 1.0,
+    "candidate_count": 256,
+    "boundary_point_count": 512,
+    "outer_min_points": 256,
+    "hole_min_points": 8,
+    "pusher_radius": 15.0,
+    "precontact_gap": 2.0,
+    "corner_margin": 2.0,
+    "sharp_corner_degrees": 30.0,
+    "clearance_tolerance": 1e-07,
+    "decomposition_tolerance": 1e-08,
+    "sample_boundary_tolerance": 0.01,
+    "sample_area_tolerance": 0.01,
+    "max_vertices": 8192
+  },
+  "source_centroid": [
+    79.99999999999997,
+    79.99999999999999
+  ],
+  "source_to_local_scale": 0.8571428571428571,
+  "source_area": 14738.220679012345,
+  "area": 10828.080498866213,
+  "centroid_local": [
+    2.399780971763636e-14,
+    7.860446350563112e-15
+  ],
+  "mass": 1.0,
+  "moment": 2994.8847462426406,
+  "report": {
+    "decomposition_relative_difference": 0.0,
+    "decomposition_relative_overlap": 0.0,
+    "convex_part_count": 54,
+    "clearance_scope": "整段局部接近路径及外部自由空间连通性；不包含真实工具转移规划",
+    "configuration_buffer_excess_bound": 0.0005648521532692323,
+    "candidate_count": 256,
+    "candidate_probe_total": 8193,
+    "region_candidate_probe_counts": [
+      5376,
+      1417
+    ],
+    "region_candidate_available_mask": [
+      true,
+      true
+    ],
+    "region_candidate_unavailable_reasons": [
+      "ok",
+      "ok"
+    ],
+    "material_component_count": 1,
+    "hole_count": 1,
+    "boundary_vertex_count": 54,
+    "point_count": 256,
+    "boundary_point_count": 512,
+    "valid_contact_count": 256,
+    "boundary_invalid_reason_counts": {
+      "sharp_corner_margin": 8,
+      "ok": 340,
+      "inner_hole": 164
+    },
+    "boundary_ring_sample_counts": [
+      348,
+      164
+    ],
+    "active_candidate_available": true,
+    "sampled_polygon_valid": true,
+    "sampled_relative_boundary_error": 0.002873563218390777,
+    "sampled_relative_area_error": 0.00017421794630844144,
+    "sample_fit_ok": true,
+    "recommended_for_training": true,
+    "active_contact_policy": "exterior_only",
+    "active_pusher_region_id": 0,
+    "free_space_regions": [
+      {
+        "region_id": 0,
+        "kind": "exterior",
+        "source_ring_id": -1,
+        "boundary_semantics": "outside",
+        "boundary_local_valid_count": 340,
+        "candidate_count": 256,
+        "candidate_set_available": true
+      },
+      {
+        "region_id": 1,
+        "kind": "hole",
+        "source_ring_id": 1,
+        "boundary_semantics": "inside",
+        "boundary_local_valid_count": 90,
+        "candidate_count": 256,
+        "candidate_set_available": true
+      }
+    ]
+  },
+  "source_metadata": {
+    "source_type": "svg",
+    "source_metadata": {
+      "source_file": "ring.svg",
+      "source_sha256": "bec7f23fe5d0fb842eb69244726a54db9700a085c61331729c0ae7ec8618230c"
+    },
+    "import_config": {
+      "threshold": 127,
+      "foreground": "auto",
+      "component_index": null,
+      "min_component_area_px": 4.0,
+      "min_hole_area_px": 4.0,
+      "approx_epsilon_px": 0.0,
+      "close_iterations": 0,
+      "open_iterations": 0,
+      "svg_curve_steps": 24,
+      "svg_arc_steps": 32,
+      "allow_svg_elements": [
+        "svg",
+        "g",
+        "polygon",
+        "rect",
+        "circle",
+        "ellipse",
+        "path"
+      ]
+    },
+    "svg_ring_count": 2,
+    "svg_group_count": 1,
+    "source_file": "ring.svg",
+    "source_sha256": "bec7f23fe5d0fb842eb69244726a54db9700a085c61331729c0ae7ec8618230c",
+    "source_format": "svg"
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "shapely": "2.1.1",
+    "geos": "3.13.1"
+  },
+  "source_file": "ring.svg",
+  "source_file_sha256": "bec7f23fe5d0fb842eb69244726a54db9700a085c61331729c0ae7ec8618230c",
+  "geometry_file_sha256": "16c810601b77892585b4753158fcd7c52c5da2b2487e0eee5b60839e3f956119"
+}

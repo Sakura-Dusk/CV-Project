@@ -1,0 +1,32 @@
+{
+  "source_type": "svg",
+  "source_metadata": {
+    "source_file": "ring.svg",
+    "source_sha256": "bec7f23fe5d0fb842eb69244726a54db9700a085c61331729c0ae7ec8618230c"
+  },
+  "import_config": {
+    "threshold": 127,
+    "foreground": "auto",
+    "component_index": null,
+    "min_component_area_px": 4.0,
+    "min_hole_area_px": 4.0,
+    "approx_epsilon_px": 0.0,
+    "close_iterations": 0,
+    "open_iterations": 0,
+    "svg_curve_steps": 24,
+    "svg_arc_steps": 32,
+    "allow_svg_elements": [
+      "svg",
+      "g",
+      "polygon",
+      "rect",
+      "circle",
+      "ellipse",
+      "path"
+    ]
+  },
+  "svg_ring_count": 2,
+  "svg_group_count": 1,
+  "source_file": "ring.svg",
+  "source_sha256": "bec7f23fe5d0fb842eb69244726a54db9700a085c61331729c0ae7ec8618230c"
+}
