@@ -1,0 +1,1194 @@
+{
+  "method": "rhp",
+  "label": "原 RHP · 原执行器",
+  "seed": 3,
+  "environment": "legacy_walled_native_demo",
+  "initial_pose": [
+    195.684814453125,
+    230.24803161621094,
+    1.8929632902145386
+  ],
+  "initial_tool": [
+    374.0,
+    84.0
+  ],
+  "goal_pose": [
+    256.0,
+    256.0,
+    0.7853981633974483
+  ],
+  "final_pose": [
+    201.77813720703125,
+    186.66903686523438,
+    1.548425555229187
+  ],
+  "initial_coverage": 0.0005848365926479893,
+  "final_coverage": 0.01748994203306818,
+  "best_coverage_at_replan_end": 0.01748994203306818,
+  "task_success": false,
+  "success_threshold": 0.95,
+  "replans": 30,
+  "actual_pushes": null,
+  "confirmed_pushes": 1,
+  "reason": "replan_budget_exhausted",
+  "last_eight_candidate_indices": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "two_contact_cycle_detected": false,
+  "final_body_origin_distance_px": 88.01586705778543,
+  "final_angle_error_deg": 43.718249204833576,
+  "control_steps_logged": 133,
+  "frame_count": 165,
+  "wall_clock_seconds": 1.2772042388096452,
+  "flow_source": "ShortFlowPlanner (unchanged)",
+  "pushes": [
+    {
+      "replan": 1,
+      "observation_pose": [
+        195.684814453125,
+        230.24803161621094,
+        1.8929632902145386
+      ],
+      "short_target": [
+        205.18943786621094,
+        234.30609130859375,
+        1.7184303998947144
+      ],
+      "contact": [
+        176.68743896484375,
+        287.1611328125
+      ],
+      "direction": [
+        0.4681694209575653,
+        -0.8836387991905212
+      ],
+      "command_distance_px": 46.92791869310895,
+      "contact_confirmed": true,
+      "coverage_before": 0.0005848365926479893,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 41.47949981689453,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "retraction clearance insufficient",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 1,
+      "frame_end": 126
+    },
+    {
+      "replan": 2,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 127,
+      "frame_end": 136
+    },
+    {
+      "replan": 3,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 137,
+      "frame_end": 137
+    },
+    {
+      "replan": 4,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 138,
+      "frame_end": 138
+    },
+    {
+      "replan": 5,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 139,
+      "frame_end": 139
+    },
+    {
+      "replan": 6,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 140,
+      "frame_end": 140
+    },
+    {
+      "replan": 7,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 141,
+      "frame_end": 141
+    },
+    {
+      "replan": 8,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 142,
+      "frame_end": 142
+    },
+    {
+      "replan": 9,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 143,
+      "frame_end": 143
+    },
+    {
+      "replan": 10,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 144,
+      "frame_end": 144
+    },
+    {
+      "replan": 11,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 145,
+      "frame_end": 145
+    },
+    {
+      "replan": 12,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 146,
+      "frame_end": 146
+    },
+    {
+      "replan": 13,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 147,
+      "frame_end": 147
+    },
+    {
+      "replan": 14,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 148,
+      "frame_end": 148
+    },
+    {
+      "replan": 15,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 149,
+      "frame_end": 149
+    },
+    {
+      "replan": 16,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 150,
+      "frame_end": 150
+    },
+    {
+      "replan": 17,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 151,
+      "frame_end": 151
+    },
+    {
+      "replan": 18,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 152,
+      "frame_end": 152
+    },
+    {
+      "replan": 19,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 153,
+      "frame_end": 153
+    },
+    {
+      "replan": 20,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 154,
+      "frame_end": 154
+    },
+    {
+      "replan": 21,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 155,
+      "frame_end": 155
+    },
+    {
+      "replan": 22,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 156,
+      "frame_end": 156
+    },
+    {
+      "replan": 23,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 157,
+      "frame_end": 157
+    },
+    {
+      "replan": 24,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 158,
+      "frame_end": 158
+    },
+    {
+      "replan": 25,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 159,
+      "frame_end": 159
+    },
+    {
+      "replan": 26,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 160,
+      "frame_end": 160
+    },
+    {
+      "replan": 27,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 161,
+      "frame_end": 161
+    },
+    {
+      "replan": 28,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 162,
+      "frame_end": 162
+    },
+    {
+      "replan": 29,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 163,
+      "frame_end": 163
+    },
+    {
+      "replan": 30,
+      "observation_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "short_target": [
+        214.1807098388672,
+        202.52761840820312,
+        1.3738926649093628
+      ],
+      "contact": [
+        203.12026977539062,
+        246.65402221679688
+      ],
+      "direction": [
+        0.8364743590354919,
+        -0.5480060577392578
+      ],
+      "command_distance_px": 42.28565346289088,
+      "contact_confirmed": false,
+      "coverage_before": 0.01748994203306818,
+      "coverage_after": 0.01748994203306818,
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "flow_rms_error_px": 28.331039428710938,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": null,
+      "prepare": {},
+      "frame_start": 164,
+      "frame_end": 164
+    }
+  ],
+  "budget_unit": "replan_attempts"
+}

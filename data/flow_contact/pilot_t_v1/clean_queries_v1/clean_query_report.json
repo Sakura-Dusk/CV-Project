@@ -1,0 +1,331 @@
+{
+  "version": "clean_rigid_queries_v1",
+  "seed": 20261203,
+  "status": "generated_and_validated_clean_queries",
+  "task_scope": "固定 T、固定响应库下的未见请求；不代表未见动力学泛化",
+  "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1",
+  "input_sha256": {
+    "geometry.npz": "4d12b36e1ce3b1fec47fbf9b99c731f0f07da744c275fc8c7278253c24ae7e66",
+    "response_bank.npz": "6e149e13ca1dc4ed3f3f88a18610d5fccf41e9f5d89e771c302bd3bba1467099"
+  },
+  "generator_sha256": "3f1635726515a1c8bfb9fd5eb90f92dc6e418c1b9c7da918efe34d7e786a07c1",
+  "query_count": 1600,
+  "candidate_count": 64,
+  "material_point_count": 128,
+  "split_counts": {
+    "test": 400,
+    "train": 1000,
+    "validation": 200
+  },
+  "source_counts": {
+    "near_zero": 80,
+    "out_of_range": 160,
+    "random_se2": 580,
+    "response_neighborhood": 780
+  },
+  "sources": {
+    "response_neighborhood": {
+      "count": 780,
+      "split_counts": {
+        "test": 195,
+        "train": 488,
+        "validation": 97
+      },
+      "motion_counts": {
+        "coupled": 780
+      },
+      "rotation_sign_counts": {
+        "-1": 392,
+        "1": 388
+      },
+      "translation_direction_12bins": {
+        "0": 97,
+        "2": 102,
+        "3": 104,
+        "5": 87,
+        "6": 104,
+        "8": 99,
+        "9": 86,
+        "11": 101
+      },
+      "flow_rms_px_min_median_max": [
+        6.720765793340588,
+        12.196894093595583,
+        16.62851606298391
+      ],
+      "reachable_1px_fraction": 0.1576923076923077,
+      "no_candidate_improves_fraction": 0.0
+    },
+    "random_se2": {
+      "count": 580,
+      "split_counts": {
+        "test": 145,
+        "train": 362,
+        "validation": 73
+      },
+      "motion_counts": {
+        "coupled": 290,
+        "rotation": 116,
+        "translation": 174
+      },
+      "rotation_sign_counts": {
+        "-1": 201,
+        "0": 174,
+        "1": 205
+      },
+      "translation_direction_12bins": {
+        "0": 43,
+        "1": 40,
+        "2": 34,
+        "3": 39,
+        "4": 43,
+        "5": 38,
+        "6": 36,
+        "7": 40,
+        "8": 38,
+        "9": 39,
+        "10": 38,
+        "11": 36
+      },
+      "flow_rms_px_min_median_max": [
+        0.8464548655960592,
+        9.70795755544491,
+        23.167010727977775
+      ],
+      "reachable_1px_fraction": 0.0034482758620689655,
+      "no_candidate_improves_fraction": 0.24482758620689654
+    },
+    "near_zero": {
+      "count": 80,
+      "split_counts": {
+        "test": 20,
+        "train": 50,
+        "validation": 10
+      },
+      "motion_counts": {
+        "coupled": 79,
+        "zero": 1
+      },
+      "rotation_sign_counts": {
+        "-1": 39,
+        "0": 1,
+        "1": 40
+      },
+      "translation_direction_12bins": {
+        "0": 8,
+        "1": 7,
+        "2": 7,
+        "3": 7,
+        "4": 7,
+        "5": 7,
+        "6": 7,
+        "7": 7,
+        "8": 6,
+        "9": 6,
+        "10": 5,
+        "11": 5
+      },
+      "flow_rms_px_min_median_max": [
+        0.0,
+        0.27049227086370525,
+        0.44882738288529694
+      ],
+      "reachable_1px_fraction": 0.0,
+      "no_candidate_improves_fraction": 1.0
+    },
+    "out_of_range": {
+      "count": 160,
+      "split_counts": {
+        "test": 40,
+        "train": 100,
+        "validation": 20
+      },
+      "motion_counts": {
+        "coupled": 52,
+        "rotation": 53,
+        "translation": 55
+      },
+      "rotation_sign_counts": {
+        "-1": 50,
+        "0": 55,
+        "1": 55
+      },
+      "translation_direction_12bins": {
+        "0": 7,
+        "1": 13,
+        "2": 15,
+        "3": 10,
+        "4": 5,
+        "5": 9,
+        "6": 8,
+        "7": 8,
+        "8": 11,
+        "9": 8,
+        "10": 8,
+        "11": 5
+      },
+      "flow_rms_px_min_median_max": [
+        13.492835808030327,
+        34.87041000319049,
+        45.77174095187357
+      ],
+      "reachable_1px_fraction": 0.0,
+      "no_candidate_improves_fraction": 0.0
+    }
+  },
+  "calibration_count": 64,
+  "successful_response_count_for_scale": 64,
+  "scale": {
+    "a95_px": 14.13103178058363,
+    "measured_b95_rad": 0.12902620108510826,
+    "sampling_b95_rad": 0.12902620108510826,
+    "rotation_fallback_5deg": false,
+    "material_radius_rms_px": 52.36590016413353,
+    "length_scale_px": 169.7056274847714
+  },
+  "sampling": {
+    "response_translation_jitter_over_a95": [
+      0.05,
+      0.2
+    ],
+    "response_rotation_jitter_over_b95": [
+      -0.2,
+      0.2
+    ],
+    "random_translation_magnitude_over_a95": [
+      0.1,
+      1.5
+    ],
+    "random_rotation_magnitude_over_b95": [
+      0.1,
+      1.5
+    ],
+    "random_motion_counts": {
+      "translation": 174,
+      "rotation": 116,
+      "coupled": 290
+    },
+    "near_zero_rms_max_px": 0.45,
+    "near_zero_motion": "79 coupled + 1 exact zero",
+    "out_of_range_magnitude_over_scale": [
+      2.0,
+      3.0
+    ],
+    "stop_by_visible_input_rms_px": 0.5
+  },
+  "split_policy": {
+    "bucket_width_over_a95": 0.01,
+    "rotation_bucket_coordinate": "rotation_rad * material_radius_rms_px / a95_px",
+    "bucket_key_excludes": [
+      "source",
+      "anchor_index"
+    ],
+    "cross_split_gap_over_a95": 0.003,
+    "cross_split_gap_px": 0.04239309534175089,
+    "duplicate_and_anchor_exclusion_px": 1.413103178058363e-05,
+    "zero_query_split": "train"
+  },
+  "cross_split_nearest_flow": {
+    "train:validation": {
+      "minimum_px": 0.05914097930881194,
+      "minimum_over_a95": 0.004185184792385297,
+      "median_left_nearest_px": 1.6821983620808603
+    },
+    "train:test": {
+      "minimum_px": 0.042733106096899856,
+      "minimum_over_a95": 0.003024061283027907,
+      "median_left_nearest_px": 1.274107455428072
+    },
+    "validation:test": {
+      "minimum_px": 0.05103365837649539,
+      "minimum_over_a95": 0.0036114601657478997,
+      "median_left_nearest_px": 1.1936760371177657
+    }
+  },
+  "proposal_count": 1698,
+  "rejections": {
+    "cross_split_near_duplicate": 4,
+    "bucket_owned_by_other_split": 94
+  },
+  "maximum_bank_rigid_residual_px": 4.085620730620576e-14,
+  "maximum_bank_endpoint_residual_px": 5.684341886080802e-14,
+  "maximum_calibration_self_error": 0.0,
+  "hold_maximum_rms_px": 0.0,
+  "best_candidate_counts": {
+    "0": 37,
+    "1": 12,
+    "2": 12,
+    "3": 14,
+    "4": 15,
+    "5": 20,
+    "6": 20,
+    "7": 24,
+    "8": 35,
+    "9": 17,
+    "10": 29,
+    "11": 18,
+    "12": 18,
+    "13": 16,
+    "14": 13,
+    "15": 16,
+    "16": 29,
+    "17": 26,
+    "18": 14,
+    "19": 13,
+    "20": 18,
+    "21": 25,
+    "22": 36,
+    "23": 12,
+    "24": 11,
+    "25": 12,
+    "26": 24,
+    "27": 47,
+    "28": 22,
+    "29": 21,
+    "30": 16,
+    "31": 15,
+    "32": 13,
+    "33": 21,
+    "34": 13,
+    "35": 6,
+    "36": 10,
+    "37": 182,
+    "38": 29,
+    "39": 24,
+    "40": 32,
+    "41": 23,
+    "42": 25,
+    "43": 173,
+    "44": 10,
+    "45": 5,
+    "46": 19,
+    "47": 16,
+    "48": 10,
+    "49": 24,
+    "50": 18,
+    "51": 20,
+    "52": 22,
+    "53": 48,
+    "54": 24,
+    "55": 13,
+    "56": 9,
+    "57": 17,
+    "58": 32,
+    "59": 34,
+    "60": 12,
+    "61": 18,
+    "62": 11,
+    "63": 30
+  },
+  "query_sha256": "9fffc8c141b496bd1ad2e30325a8c2ca6c122cd9af7a6279c5c76f9e40681eae",
+  "output_sha256": {
+    "references_clean.npz": "9fffc8c141b496bd1ad2e30325a8c2ca6c122cd9af7a6279c5c76f9e40681eae",
+    "labels_clean.npz": "bb25bd0fdc842af6963f3a0f2d47effad0dc35b730f83cfe36b26fd7681e65b5",
+    "calibration_anchors.npz": "96f09bb60b4a2d4ac562de1b9d6f34e24131dc1da168e1622b316e093a806503"
+  },
+  "limitations": [
+    "仅 clean 请求，尚未生成观测噪声版本或训练模型",
+    "实测响应邻域不保证可达；可达性以候选效果分数判定",
+    "尚未加入冻结上游 planner 的实际访问状态查询"
+  ]
+}

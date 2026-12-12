@@ -1,0 +1,84 @@
+{
+  "method": "rhp",
+  "label": "原 RHP · 原执行器",
+  "seed": 8,
+  "environment": "legacy_walled_native_demo",
+  "initial_pose": [
+    129.12892150878906,
+    422.1703796386719,
+    -1.139073371887207
+  ],
+  "initial_tool": [
+    337.0,
+    180.0
+  ],
+  "goal_pose": [
+    256.0,
+    256.0,
+    0.7853981633974483
+  ],
+  "final_pose": [
+    128.37393188476562,
+    421.5877990722656,
+    -1.0640491247177124
+  ],
+  "initial_coverage": 0.0,
+  "final_coverage": 0.0,
+  "best_coverage_at_replan_end": 0.0,
+  "task_success": false,
+  "success_threshold": 0.95,
+  "replans": 1,
+  "actual_pushes": 1,
+  "confirmed_pushes": 1,
+  "reason": "input_stop_rule",
+  "last_eight_candidate_indices": [
+    null
+  ],
+  "two_contact_cycle_detected": false,
+  "final_body_origin_distance_px": 209.06394348177653,
+  "final_angle_error_deg": 105.96552404091429,
+  "control_steps_logged": 115,
+  "frame_count": 118,
+  "wall_clock_seconds": 0.12389072496443987,
+  "flow_source": "ShortFlowPlanner (unchanged)",
+  "pushes": [
+    {
+      "replan": 1,
+      "observation_pose": [
+        129.12892150878906,
+        422.1703796386719,
+        -1.139073371887207
+      ],
+      "short_target": [
+        140.63502502441406,
+        407.10015869140625,
+        -0.964540421962738
+      ],
+      "contact": [
+        244.39500427246094,
+        458.759033203125
+      ],
+      "direction": [
+        -0.7705349326133728,
+        0.637397825717926
+      ],
+      "command_distance_px": 0.0,
+      "contact_confirmed": true,
+      "coverage_before": 0.0,
+      "coverage_after": 0.0,
+      "final_pose": [
+        128.37393188476562,
+        421.5877990722656,
+        -1.0640491247177124
+      ],
+      "flow_rms_error_px": 15.642657279968262,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "retraction clearance insufficient",
+      "actual_pushes_so_far": 1,
+      "prepare": {},
+      "frame_start": 1,
+      "frame_end": 117
+    }
+  ]
+}

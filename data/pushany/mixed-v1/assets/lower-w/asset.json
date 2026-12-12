@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "geometry_hash": "5ba44c42e1cf36aaf9bb0ee4b7f9ed35432a60b7957a1c6afa1a13f071cc4f72",
+  "sampling_hash": "5caedb6775d730d725df3bf80d27a31f72f6755afc8ea2482194a81161d701f0",
+  "config": {
+    "length_scale": 169.7056274847714,
+    "mass": 1.0,
+    "candidate_count": 256,
+    "boundary_point_count": 512,
+    "outer_min_points": 256,
+    "hole_min_points": 8,
+    "pusher_radius": 15.0,
+    "precontact_gap": 2.0,
+    "corner_margin": 2.0,
+    "sharp_corner_degrees": 30.0,
+    "clearance_tolerance": 1e-07,
+    "decomposition_tolerance": 1e-08,
+    "sample_boundary_tolerance": 0.01,
+    "sample_area_tolerance": 0.01,
+    "max_vertices": 8192
+  },
+  "source_centroid": [
+    946.9876456030985,
+    574.814093494801
+  ],
+  "source_to_local_scale": 0.08171209144566917,
+  "source_area": 1193799.0,
+  "area": 7970.835820736354,
+  "centroid_local": [
+    0.0,
+    2.738467249038608e-15
+  ],
+  "mass": 1.0,
+  "moment": 2117.741294229001,
+  "report": {
+    "decomposition_relative_difference": 0.0,
+    "decomposition_relative_overlap": 1.1410280204327533e-16,
+    "convex_part_count": 11,
+    "clearance_scope": "整段局部接近路径及外部自由空间连通性；不包含真实工具转移规划",
+    "configuration_buffer_excess_bound": 0.0005648521532692323,
+    "candidate_count": 256,
+    "candidate_probe_total": 8192,
+    "region_candidate_probe_counts": [
+      3474
+    ],
+    "region_candidate_available_mask": [
+      true
+    ],
+    "region_candidate_unavailable_reasons": [
+      "ok"
+    ],
+    "material_component_count": 1,
+    "hole_count": 0,
+    "boundary_vertex_count": 13,
+    "point_count": 256,
+    "boundary_point_count": 512,
+    "valid_contact_count": 256,
+    "boundary_invalid_reason_counts": {
+      "sharp_corner_margin": 36,
+      "ok": 218,
+      "precontact_overlap": 258
+    },
+    "boundary_ring_sample_counts": [
+      512
+    ],
+    "active_candidate_available": true,
+    "sampled_polygon_valid": true,
+    "sampled_relative_boundary_error": 0.003693151145592832,
+    "sampled_relative_area_error": 0.00023351278923653188,
+    "sample_fit_ok": true,
+    "recommended_for_training": true,
+    "active_contact_policy": "exterior_only",
+    "active_pusher_region_id": 0,
+    "free_space_regions": [
+      {
+        "region_id": 0,
+        "kind": "exterior",
+        "source_ring_id": -1,
+        "boundary_semantics": "outside",
+        "boundary_local_valid_count": 218,
+        "candidate_count": 256,
+        "candidate_set_available": true
+      }
+    ]
+  },
+  "source_metadata": {
+    "character": "w",
+    "glyph_name": "w",
+    "tolerance_px": 0.15,
+    "contour_count": 1,
+    "components": 1,
+    "source_bounds": [
+      72,
+      0,
+      1821,
+      1120
+    ],
+    "font_sha256": "ffb048a8bb648885d09c12a5dc782044a744f0195532bbf0542af0b4965d9588",
+    "font_file": "fonts/DejaVuSans-Bold.ttf",
+    "approximation_area_error": 0.0,
+    "approximation_boundary_error_px": 0.0
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "shapely": "2.1.1",
+    "geos": "3.13.1"
+  },
+  "geometry_file_sha256": "f9efaaf687f5c05a991fda503c49de0d5573e1d5fbe03e0c1c9b10138577d4c2"
+}

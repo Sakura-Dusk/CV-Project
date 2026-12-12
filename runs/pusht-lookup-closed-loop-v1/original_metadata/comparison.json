@@ -1,0 +1,1581 @@
+{
+  "date": "2026-12-04",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "methods": [
+    "lookup",
+    "rhp-contact",
+    "rhp"
+  ],
+  "max_replans": 30,
+  "flow_step_px": 30.0,
+  "flow_angle_deg": 10.0,
+  "flow_source": "原ShortFlowPlanner，未替换或重新训练",
+  "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1",
+  "aggregate": {
+    "lookup": {
+      "episode_count": 10,
+      "success_count": 1,
+      "mean_initial_coverage": 0.05179204700220461,
+      "mean_final_coverage": 0.883002444813825,
+      "median_final_coverage": 0.8631466168827446,
+      "mean_best_coverage": 0.9155000867860906,
+      "confirmed_pushes": 288,
+      "actual_pushes": 288,
+      "replans": 288
+    },
+    "rhp-contact": {
+      "episode_count": 10,
+      "success_count": 0,
+      "mean_initial_coverage": 0.05179204700220461,
+      "mean_final_coverage": 0.018378432998847373,
+      "median_final_coverage": 0.0,
+      "mean_best_coverage": 0.19130071904398877,
+      "confirmed_pushes": 300,
+      "actual_pushes": 300,
+      "replans": 300
+    },
+    "rhp": {
+      "episode_count": 10,
+      "success_count": 0,
+      "mean_initial_coverage": 0.05179204700220461,
+      "mean_final_coverage": 0.0269042460985243,
+      "median_final_coverage": 0.0,
+      "mean_best_coverage": 0.053482557546246645,
+      "confirmed_pushes": 25,
+      "actual_pushes": 213,
+      "replans": 213
+    }
+  },
+  "source_sha256": {
+    "pusht_lookup_demo.py": "4249b1ba161cfce0aff03f1194d6334a62d048df8e8649819d2a4eb2ed956be2",
+    "pusht_lookup_backend.py": "20252043f8cce43ef018c61d7b5ec65a33705ae41a61dd49e5bf73a58a68315d",
+    "pusht_lookup_executor.py": "4e0fa58a08aed6d94bd5f6d35b13145e2523e6e16aeab8522bcb5360b6ded7f7"
+  },
+  "limitations": [
+    "只有固定T与固定物理，10个配对seed属于小规模试验",
+    "RHP原生组使用旧执行器/墙/预测方向推距，不能将整系统差异仅归因contact",
+    "20px固定短推可能在目标附近震荡；未为演示缩短推距"
+  ],
+  "episodes": [
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 0,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        241.5425567626953,
+        268.5169677734375,
+        -2.884148359298706
+      ],
+      "initial_tool": [
+        390.0,
+        304.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        251.54879760742188,
+        259.6272888183594,
+        -5.534201145172119
+      ],
+      "initial_coverage": 0.2657831144772234,
+      "final_coverage": 0.8634106958690733,
+      "best_coverage_at_replan_end": 0.9195830283893865,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        58,
+        0,
+        58,
+        0,
+        58,
+        0,
+        58,
+        0
+      ],
+      "two_contact_cycle_detected": true,
+      "final_body_origin_distance_px": 5.7419880626389475,
+      "final_angle_error_deg": 2.0863685948294353,
+      "control_steps_logged": 27962,
+      "frame_count": 9411,
+      "wall_clock_seconds": 5.068802221678197,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 1,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        290.5891418457031,
+        457.7681884765625,
+        -2.2358109951019287
+      ],
+      "initial_tool": [
+        239.0,
+        254.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        257.81903076171875,
+        258.3500671386719,
+        0.7351480722427368
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.8607852513441928,
+      "best_coverage_at_replan_end": 0.921289088123715,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        30,
+        42,
+        35,
+        43,
+        37,
+        43,
+        37,
+        43
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 2.971815685459734,
+      "final_angle_error_deg": 2.879118143312636,
+      "control_steps_logged": 26859,
+      "frame_count": 9044,
+      "wall_clock_seconds": 4.865397620014846,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 2,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        173.38540649414062,
+        251.6705322265625,
+        1.9743385314941406
+      ],
+      "initial_tool": [
+        385.0,
+        154.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        256.6116027832031,
+        252.46510314941406,
+        0.7772197723388672
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.9157480073276116,
+      "best_coverage_at_replan_end": 0.921331429118102,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        43,
+        37,
+        43,
+        37,
+        43,
+        37,
+        43,
+        37
+      ],
+      "two_contact_cycle_detected": true,
+      "final_body_origin_distance_px": 3.587416021136131,
+      "final_angle_error_deg": 0.4685872908642262,
+      "control_steps_logged": 33606,
+      "frame_count": 11293,
+      "wall_clock_seconds": 5.2844194187782705,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 3,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        195.684814453125,
+        230.24803161621094,
+        1.8929632902145386
+      ],
+      "initial_tool": [
+        374.0,
+        84.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        257.6744384765625,
+        253.98704528808594,
+        0.7988225221633911
+      ],
+      "initial_coverage": 0.0005848365926479893,
+      "final_coverage": 0.930906277059722,
+      "best_coverage_at_replan_end": 0.9316353001160171,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        43,
+        37,
+        43,
+        37,
+        43,
+        37,
+        43,
+        37
+      ],
+      "two_contact_cycle_detected": true,
+      "final_body_origin_distance_px": 2.61834506587844,
+      "final_angle_error_deg": 0.7691590999579745,
+      "control_steps_logged": 33830,
+      "frame_count": 11367,
+      "wall_clock_seconds": 5.1309673129580915,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 4,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        370.6920166015625,
+        342.4996337890625,
+        2.9923274517059326
+      ],
+      "initial_tool": [
+        340.0,
+        427.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        253.76380920410156,
+        253.68505859375,
+        0.7588658928871155
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.9546200405189151,
+      "best_coverage_at_replan_end": 0.9546200405189151,
+      "task_success": true,
+      "success_threshold": 0.95,
+      "replans": 18,
+      "actual_pushes": 18,
+      "confirmed_pushes": 18,
+      "reason": "task_success",
+      "last_eight_candidate_indices": [
+        2,
+        2,
+        1,
+        1,
+        0,
+        0,
+        48,
+        0
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 3.2186181802182774,
+      "final_angle_error_deg": 1.5201871211414844,
+      "control_steps_logged": 14646,
+      "frame_count": 4937,
+      "wall_clock_seconds": 2.7482572360895574,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 5,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        110.32650756835938,
+        342.2084655761719,
+        0.09629333764314651
+      ],
+      "initial_tool": [
+        318.0,
+        372.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        256.12127685546875,
+        252.30810546875,
+        0.6887903809547424
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.862882537896416,
+      "best_coverage_at_replan_end": 0.9314184985584766,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        37,
+        43,
+        37,
+        43,
+        37,
+        43,
+        37,
+        43
+      ],
+      "two_contact_cycle_detected": true,
+      "final_body_origin_distance_px": 3.693885935643661,
+      "final_angle_error_deg": 5.5352182020851,
+      "control_steps_logged": 32934,
+      "frame_count": 11069,
+      "wall_clock_seconds": 4.934500810224563,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 6,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "initial_tool": [
+        228.0,
+        265.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        260.4220886230469,
+        261.2504577636719,
+        0.8131848573684692
+      ],
+      "initial_coverage": 0.2515525189521748,
+      "final_coverage": 0.8858727289619204,
+      "best_coverage_at_replan_end": 0.8982013581886085,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        17,
+        63,
+        17,
+        63,
+        17,
+        63,
+        17,
+        63
+      ],
+      "two_contact_cycle_detected": true,
+      "final_body_origin_distance_px": 6.864559309830666,
+      "final_angle_error_deg": 1.5920602911611108,
+      "control_steps_logged": 38529,
+      "frame_count": 12934,
+      "wall_clock_seconds": 5.279482563026249,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 7,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        349.41522216796875,
+        421.2309875488281,
+        1.7321842908859253
+      ],
+      "initial_tool": [
+        427.0,
+        300.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        253.79898071289062,
+        250.30706787109375,
+        0.7852281928062439
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.8512043453341667,
+      "best_coverage_at_replan_end": 0.869905482135935,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        63,
+        17,
+        63,
+        17,
+        63,
+        17,
+        63,
+        17
+      ],
+      "two_contact_cycle_detected": true,
+      "final_body_origin_distance_px": 6.103602389291139,
+      "final_angle_error_deg": 0.00973859751735455,
+      "control_steps_logged": 33510,
+      "frame_count": 11261,
+      "wall_clock_seconds": 5.066433008294553,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 8,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        129.12892150878906,
+        422.1703796386719,
+        -1.139073371887207
+      ],
+      "initial_tool": [
+        337.0,
+        180.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        251.31980895996094,
+        260.73992919921875,
+        0.7589802742004395
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.8464024698879071,
+      "best_coverage_at_replan_end": 0.9015297230219484,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        58,
+        0,
+        58,
+        0,
+        58,
+        0,
+        57,
+        0
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 6.661164836938688,
+      "final_angle_error_deg": 1.5136335546328572,
+      "control_steps_logged": 29160,
+      "frame_count": 9811,
+      "wall_clock_seconds": 5.320242310874164,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "lookup",
+      "label": "响应库 contact",
+      "seed": 9,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        415.16522216796875,
+        195.12452697753906,
+        0.6480989456176758
+      ],
+      "initial_tool": [
+        218.0,
+        398.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        257.24774169921875,
+        253.55770874023438,
+        0.8513074517250061
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.8581920939383236,
+      "best_coverage_at_replan_end": 0.9054869196898019,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        22,
+        16,
+        22,
+        37,
+        43,
+        37,
+        43,
+        37
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 2.7425619310230456,
+      "final_angle_error_deg": 3.7763240518799233,
+      "control_steps_logged": 33662,
+      "frame_count": 11311,
+      "wall_clock_seconds": 5.168141399975866,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 0,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        241.5425567626953,
+        268.5169677734375,
+        -2.884148359298706
+      ],
+      "initial_tool": [
+        390.0,
+        304.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        -157.5108184814453,
+        379.03985595703125,
+        -1.9484500885009766
+      ],
+      "initial_coverage": 0.2657831144772234,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.3392435439244784,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        42,
+        42,
+        41,
+        38,
+        42,
+        40,
+        41,
+        39
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 431.42786552924673,
+      "final_angle_error_deg": 156.63796666299768,
+      "control_steps_logged": 20996,
+      "frame_count": 7089,
+      "wall_clock_seconds": 5.532092323992401,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 1,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        290.5891418457031,
+        457.7681884765625,
+        -2.2358109951019287
+      ],
+      "initial_tool": [
+        239.0,
+        254.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        -134.57786560058594,
+        556.3240966796875,
+        -1.8389811515808105
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        38,
+        39,
+        41,
+        41,
+        39,
+        41,
+        41,
+        38
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 492.6922286210527,
+      "final_angle_error_deg": 150.36585858968834,
+      "control_steps_logged": 20871,
+      "frame_count": 7048,
+      "wall_clock_seconds": 5.490176065824926,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 2,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        173.38540649414062,
+        251.6705322265625,
+        1.9743385314941406
+      ],
+      "initial_tool": [
+        385.0,
+        154.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        236.9313201904297,
+        110.82867431640625,
+        1.151173710823059
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        56,
+        1,
+        56,
+        1,
+        56,
+        1,
+        56,
+        1
+      ],
+      "two_contact_cycle_detected": true,
+      "final_body_origin_distance_px": 146.41833338216892,
+      "final_angle_error_deg": 20.957395116574784,
+      "control_steps_logged": 32667,
+      "frame_count": 10980,
+      "wall_clock_seconds": 6.096619887277484,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 3,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        195.684814453125,
+        230.24803161621094,
+        1.8929632902145386
+      ],
+      "initial_tool": [
+        374.0,
+        84.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        217.9279022216797,
+        117.25171661376953,
+        1.3221948146820068
+      ],
+      "initial_coverage": 0.0005848365926479893,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.022183346480756,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        1,
+        60,
+        60,
+        21,
+        60,
+        21,
+        60,
+        21
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 143.8769292550675,
+      "final_angle_error_deg": 30.756182575361006,
+      "control_steps_logged": 35250,
+      "frame_count": 11841,
+      "wall_clock_seconds": 6.297450395300984,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 4,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        370.6920166015625,
+        342.4996337890625,
+        2.9923274517059326
+      ],
+      "initial_tool": [
+        340.0,
+        427.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        -45.819732666015625,
+        408.7769470214844,
+        4.402580738067627
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.4072065779661612,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        42,
+        41,
+        42
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 338.2838254599096,
+      "final_angle_error_deg": 152.750704743134,
+      "control_steps_logged": 21254,
+      "frame_count": 7175,
+      "wall_clock_seconds": 5.479881277307868,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 5,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        110.32650756835938,
+        342.2084655761719,
+        0.09629333764314651
+      ],
+      "initial_tool": [
+        318.0,
+        372.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        -214.58839416503906,
+        420.9075622558594,
+        -1.6685129404067993
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.04613935146583909,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        41
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 498.64610778787824,
+      "final_angle_error_deg": 140.59874954827265,
+      "control_steps_logged": 22095,
+      "frame_count": 7456,
+      "wall_clock_seconds": 5.610423317179084,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 6,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "initial_tool": [
+        228.0,
+        265.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        -22.76760482788086,
+        401.4671325683594,
+        -1.1908559799194336
+      ],
+      "initial_coverage": 0.2515525189521748,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.5240363239415169,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        21,
+        34,
+        21,
+        21,
+        33,
+        21,
+        21,
+        21
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 314.43928533046596,
+      "final_angle_error_deg": 113.23102165729945,
+      "control_steps_logged": 25760,
+      "frame_count": 8677,
+      "wall_clock_seconds": 6.056253991089761,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 7,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        349.41522216796875,
+        421.2309875488281,
+        1.7321842908859253
+      ],
+      "initial_tool": [
+        427.0,
+        300.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        54.127132415771484,
+        352.9444580078125,
+        -0.7595579624176025
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.38126737442454794,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        37,
+        21,
+        21,
+        36,
+        21,
+        35,
+        21,
+        21
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 223.94392736823204,
+      "final_angle_error_deg": 88.51946554208503,
+      "control_steps_logged": 22542,
+      "frame_count": 7605,
+      "wall_clock_seconds": 5.6876917807385325,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 8,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        129.12892150878906,
+        422.1703796386719,
+        -1.139073371887207
+      ],
+      "initial_tool": [
+        337.0,
+        180.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        -300.6387939453125,
+        462.183349609375,
+        -1.5550246238708496
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        41,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 593.5977767655753,
+      "final_angle_error_deg": 134.09634798671797,
+      "control_steps_logged": 20857,
+      "frame_count": 7043,
+      "wall_clock_seconds": 5.364601280074567,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 相同短推",
+      "seed": 9,
+      "environment": "pusht_legacy_no_wall_v1",
+      "initial_pose": [
+        415.16522216796875,
+        195.12452697753906,
+        0.6480989456176758
+      ],
+      "initial_tool": [
+        218.0,
+        398.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        357.33221435546875,
+        271.67425537109375,
+        1.4157541990280151
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.18378432998847372,
+      "best_coverage_at_replan_end": 0.19293067223658805,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 30,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        63,
+        21,
+        63,
+        20,
+        63,
+        19,
+        63,
+        18
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 102.53731002723315,
+      "final_angle_error_deg": 36.116740432229626,
+      "control_steps_logged": 29366,
+      "frame_count": 9879,
+      "wall_clock_seconds": 6.066075737122446,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 0,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        241.5425567626953,
+        268.5169677734375,
+        -2.884148359298706
+      ],
+      "initial_tool": [
+        390.0,
+        304.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        287.1177673339844,
+        73.40228271484375,
+        -4.391149044036865
+      ],
+      "initial_coverage": 0.2657831144772234,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.2657831144772234,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 10,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 185.23023997609525,
+      "final_angle_error_deg": 63.40569256378155,
+      "control_steps_logged": 708,
+      "frame_count": 749,
+      "wall_clock_seconds": 1.8997390228323638,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 1,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        290.5891418457031,
+        457.7681884765625,
+        -2.2358109951019287
+      ],
+      "initial_tool": [
+        239.0,
+        254.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        289.55322265625,
+        456.33502197265625,
+        -2.2208759784698486
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 1,
+      "actual_pushes": 1,
+      "confirmed_pushes": 0,
+      "reason": "input_stop_rule",
+      "last_eight_candidate_indices": [
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 203.12542868731268,
+      "final_angle_error_deg": 172.2468203883094,
+      "control_steps_logged": 67,
+      "frame_count": 69,
+      "wall_clock_seconds": 0.08666861103847623,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 2,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        173.38540649414062,
+        251.6705322265625,
+        1.9743385314941406
+      ],
+      "initial_tool": [
+        385.0,
+        154.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        208.6009979248047,
+        138.42173767089844,
+        1.0230239629745483
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 5,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 126.77268305930656,
+      "final_angle_error_deg": 13.614955419189416,
+      "control_steps_logged": 376,
+      "frame_count": 412,
+      "wall_clock_seconds": 1.421388674993068,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 3,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        195.684814453125,
+        230.24803161621094,
+        1.8929632902145386
+      ],
+      "initial_tool": [
+        374.0,
+        84.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        201.77813720703125,
+        186.66903686523438,
+        1.548425555229187
+      ],
+      "initial_coverage": 0.0005848365926479893,
+      "final_coverage": 0.01748994203306818,
+      "best_coverage_at_replan_end": 0.01748994203306818,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 1,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 88.01586705778543,
+      "final_angle_error_deg": 43.718249204833576,
+      "control_steps_logged": 133,
+      "frame_count": 165,
+      "wall_clock_seconds": 1.2772042388096452,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 4,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        370.6920166015625,
+        342.4996337890625,
+        2.9923274517059326
+      ],
+      "initial_tool": [
+        340.0,
+        427.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        370.6920166015625,
+        342.4996337890625,
+        2.9923274517059326
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 0,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 143.6539081186969,
+      "final_angle_error_deg": 126.44773390388661,
+      "control_steps_logged": 0,
+      "frame_count": 31,
+      "wall_clock_seconds": 1.252462583128363,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 5,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        110.32650756835938,
+        342.2084655761719,
+        0.09629333764314651
+      ],
+      "initial_tool": [
+        318.0,
+        372.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        110.32650756835938,
+        342.2084655761719,
+        0.09629333764314651
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 0,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 169.2709837338617,
+      "final_angle_error_deg": 39.48279815781949,
+      "control_steps_logged": 0,
+      "frame_count": 31,
+      "wall_clock_seconds": 11.357805951032788,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 6,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "initial_tool": [
+        228.0,
+        265.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "initial_coverage": 0.2515525189521748,
+      "final_coverage": 0.2515525189521748,
+      "best_coverage_at_replan_end": 0.2515525189521748,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 1,
+      "actual_pushes": 1,
+      "confirmed_pushes": 0,
+      "reason": "input_stop_rule",
+      "last_eight_candidate_indices": [
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 52.191773241652044,
+      "final_angle_error_deg": 92.1357945755129,
+      "control_steps_logged": 0,
+      "frame_count": 2,
+      "wall_clock_seconds": 0.06986820511519909,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 7,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        349.41522216796875,
+        421.2309875488281,
+        1.7321842908859253
+      ],
+      "initial_tool": [
+        427.0,
+        300.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        352.93206787109375,
+        421.11846923828125,
+        1.7083781957626343
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 0,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 191.46784237923495,
+      "final_angle_error_deg": 52.88286042937328,
+      "control_steps_logged": 112,
+      "frame_count": 143,
+      "wall_clock_seconds": 1.3099206471815705,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 8,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        129.12892150878906,
+        422.1703796386719,
+        -1.139073371887207
+      ],
+      "initial_tool": [
+        337.0,
+        180.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        128.37393188476562,
+        421.5877990722656,
+        -1.0640491247177124
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 1,
+      "actual_pushes": 1,
+      "confirmed_pushes": 1,
+      "reason": "input_stop_rule",
+      "last_eight_candidate_indices": [
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 209.06394348177653,
+      "final_angle_error_deg": 105.96552404091429,
+      "control_steps_logged": 115,
+      "frame_count": 118,
+      "wall_clock_seconds": 0.12389072496443987,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    },
+    {
+      "method": "rhp",
+      "label": "原 RHP · 原执行器",
+      "seed": 9,
+      "environment": "legacy_walled_native_demo",
+      "initial_pose": [
+        415.16522216796875,
+        195.12452697753906,
+        0.6480989456176758
+      ],
+      "initial_tool": [
+        218.0,
+        398.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "final_pose": [
+        360.84100341796875,
+        291.4544982910156,
+        0.9035176634788513
+      ],
+      "initial_coverage": 0.0,
+      "final_coverage": 0.0,
+      "best_coverage_at_replan_end": 0.0,
+      "task_success": false,
+      "success_threshold": 0.95,
+      "replans": 30,
+      "actual_pushes": 30,
+      "confirmed_pushes": 8,
+      "reason": "push_budget_exhausted",
+      "last_eight_candidate_indices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "two_contact_cycle_detected": false,
+      "final_body_origin_distance_px": 110.67365290236953,
+      "final_angle_error_deg": 6.767748832859578,
+      "control_steps_logged": 627,
+      "frame_count": 666,
+      "wall_clock_seconds": 1.74256327515468,
+      "flow_source": "ShortFlowPlanner (unchanged)"
+    }
+  ]
+}

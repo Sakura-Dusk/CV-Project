@@ -1,0 +1,404 @@
+{"id": "001-bank-c00-d02", "status": "started", "candidate_id": 0, "distance_px": 2.0, "role": "bank"}
+{"id": "001-bank-c00-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "002-bank-c01-d02", "status": "started", "candidate_id": 1, "distance_px": 2.0, "role": "bank"}
+{"id": "002-bank-c01-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "003-bank-c02-d02", "status": "started", "candidate_id": 2, "distance_px": 2.0, "role": "bank"}
+{"id": "003-bank-c02-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "004-bank-c03-d02", "status": "started", "candidate_id": 3, "distance_px": 2.0, "role": "bank"}
+{"id": "004-bank-c03-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "005-bank-c04-d02", "status": "started", "candidate_id": 4, "distance_px": 2.0, "role": "bank"}
+{"id": "005-bank-c04-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "006-bank-c05-d02", "status": "started", "candidate_id": 5, "distance_px": 2.0, "role": "bank"}
+{"id": "006-bank-c05-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "007-bank-c06-d02", "status": "started", "candidate_id": 6, "distance_px": 2.0, "role": "bank"}
+{"id": "007-bank-c06-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "008-bank-c07-d02", "status": "started", "candidate_id": 7, "distance_px": 2.0, "role": "bank"}
+{"id": "008-bank-c07-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "009-bank-c08-d02", "status": "started", "candidate_id": 8, "distance_px": 2.0, "role": "bank"}
+{"id": "009-bank-c08-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "010-bank-c09-d02", "status": "started", "candidate_id": 9, "distance_px": 2.0, "role": "bank"}
+{"id": "010-bank-c09-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "011-bank-c10-d02", "status": "started", "candidate_id": 10, "distance_px": 2.0, "role": "bank"}
+{"id": "011-bank-c10-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "012-bank-c11-d02", "status": "started", "candidate_id": 11, "distance_px": 2.0, "role": "bank"}
+{"id": "012-bank-c11-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "013-bank-c12-d02", "status": "started", "candidate_id": 12, "distance_px": 2.0, "role": "bank"}
+{"id": "013-bank-c12-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "014-bank-c13-d02", "status": "started", "candidate_id": 13, "distance_px": 2.0, "role": "bank"}
+{"id": "014-bank-c13-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "015-bank-c14-d02", "status": "started", "candidate_id": 14, "distance_px": 2.0, "role": "bank"}
+{"id": "015-bank-c14-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "016-bank-c15-d02", "status": "started", "candidate_id": 15, "distance_px": 2.0, "role": "bank"}
+{"id": "016-bank-c15-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "017-bank-c16-d02", "status": "started", "candidate_id": 16, "distance_px": 2.0, "role": "bank"}
+{"id": "017-bank-c16-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "018-bank-c17-d02", "status": "started", "candidate_id": 17, "distance_px": 2.0, "role": "bank"}
+{"id": "018-bank-c17-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "019-bank-c18-d02", "status": "started", "candidate_id": 18, "distance_px": 2.0, "role": "bank"}
+{"id": "019-bank-c18-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "020-bank-c19-d02", "status": "started", "candidate_id": 19, "distance_px": 2.0, "role": "bank"}
+{"id": "020-bank-c19-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "021-bank-c20-d02", "status": "started", "candidate_id": 20, "distance_px": 2.0, "role": "bank"}
+{"id": "021-bank-c20-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "022-bank-c21-d02", "status": "started", "candidate_id": 21, "distance_px": 2.0, "role": "bank"}
+{"id": "022-bank-c21-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "023-bank-c22-d02", "status": "started", "candidate_id": 22, "distance_px": 2.0, "role": "bank"}
+{"id": "023-bank-c22-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "024-bank-c23-d02", "status": "started", "candidate_id": 23, "distance_px": 2.0, "role": "bank"}
+{"id": "024-bank-c23-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "025-bank-c24-d02", "status": "started", "candidate_id": 24, "distance_px": 2.0, "role": "bank"}
+{"id": "025-bank-c24-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "026-bank-c25-d02", "status": "started", "candidate_id": 25, "distance_px": 2.0, "role": "bank"}
+{"id": "026-bank-c25-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "027-bank-c26-d02", "status": "started", "candidate_id": 26, "distance_px": 2.0, "role": "bank"}
+{"id": "027-bank-c26-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "028-bank-c27-d02", "status": "started", "candidate_id": 27, "distance_px": 2.0, "role": "bank"}
+{"id": "028-bank-c27-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "029-bank-c28-d02", "status": "started", "candidate_id": 28, "distance_px": 2.0, "role": "bank"}
+{"id": "029-bank-c28-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "030-bank-c29-d02", "status": "started", "candidate_id": 29, "distance_px": 2.0, "role": "bank"}
+{"id": "030-bank-c29-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "031-bank-c30-d02", "status": "started", "candidate_id": 30, "distance_px": 2.0, "role": "bank"}
+{"id": "031-bank-c30-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "032-bank-c31-d02", "status": "started", "candidate_id": 31, "distance_px": 2.0, "role": "bank"}
+{"id": "032-bank-c31-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "033-bank-c32-d02", "status": "started", "candidate_id": 32, "distance_px": 2.0, "role": "bank"}
+{"id": "033-bank-c32-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "034-bank-c33-d02", "status": "started", "candidate_id": 33, "distance_px": 2.0, "role": "bank"}
+{"id": "034-bank-c33-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "035-bank-c34-d02", "status": "started", "candidate_id": 34, "distance_px": 2.0, "role": "bank"}
+{"id": "035-bank-c34-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "036-bank-c35-d02", "status": "started", "candidate_id": 35, "distance_px": 2.0, "role": "bank"}
+{"id": "036-bank-c35-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "037-bank-c36-d02", "status": "started", "candidate_id": 36, "distance_px": 2.0, "role": "bank"}
+{"id": "037-bank-c36-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "038-bank-c37-d02", "status": "started", "candidate_id": 37, "distance_px": 2.0, "role": "bank"}
+{"id": "038-bank-c37-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "039-bank-c38-d02", "status": "started", "candidate_id": 38, "distance_px": 2.0, "role": "bank"}
+{"id": "039-bank-c38-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "040-bank-c39-d02", "status": "started", "candidate_id": 39, "distance_px": 2.0, "role": "bank"}
+{"id": "040-bank-c39-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "041-bank-c40-d02", "status": "started", "candidate_id": 40, "distance_px": 2.0, "role": "bank"}
+{"id": "041-bank-c40-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "042-bank-c41-d02", "status": "started", "candidate_id": 41, "distance_px": 2.0, "role": "bank"}
+{"id": "042-bank-c41-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "043-bank-c42-d02", "status": "started", "candidate_id": 42, "distance_px": 2.0, "role": "bank"}
+{"id": "043-bank-c42-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "044-bank-c43-d02", "status": "started", "candidate_id": 43, "distance_px": 2.0, "role": "bank"}
+{"id": "044-bank-c43-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "045-bank-c44-d02", "status": "started", "candidate_id": 44, "distance_px": 2.0, "role": "bank"}
+{"id": "045-bank-c44-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "046-bank-c45-d02", "status": "started", "candidate_id": 45, "distance_px": 2.0, "role": "bank"}
+{"id": "046-bank-c45-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "047-bank-c46-d02", "status": "started", "candidate_id": 46, "distance_px": 2.0, "role": "bank"}
+{"id": "047-bank-c46-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "048-bank-c47-d02", "status": "started", "candidate_id": 47, "distance_px": 2.0, "role": "bank"}
+{"id": "048-bank-c47-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "049-bank-c48-d02", "status": "started", "candidate_id": 48, "distance_px": 2.0, "role": "bank"}
+{"id": "049-bank-c48-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "050-bank-c49-d02", "status": "started", "candidate_id": 49, "distance_px": 2.0, "role": "bank"}
+{"id": "050-bank-c49-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "051-bank-c50-d02", "status": "started", "candidate_id": 50, "distance_px": 2.0, "role": "bank"}
+{"id": "051-bank-c50-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "052-bank-c51-d02", "status": "started", "candidate_id": 51, "distance_px": 2.0, "role": "bank"}
+{"id": "052-bank-c51-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "053-bank-c52-d02", "status": "started", "candidate_id": 52, "distance_px": 2.0, "role": "bank"}
+{"id": "053-bank-c52-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "054-bank-c53-d02", "status": "started", "candidate_id": 53, "distance_px": 2.0, "role": "bank"}
+{"id": "054-bank-c53-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "055-bank-c54-d02", "status": "started", "candidate_id": 54, "distance_px": 2.0, "role": "bank"}
+{"id": "055-bank-c54-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "056-bank-c55-d02", "status": "started", "candidate_id": 55, "distance_px": 2.0, "role": "bank"}
+{"id": "056-bank-c55-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "057-bank-c56-d02", "status": "started", "candidate_id": 56, "distance_px": 2.0, "role": "bank"}
+{"id": "057-bank-c56-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "058-bank-c57-d02", "status": "started", "candidate_id": 57, "distance_px": 2.0, "role": "bank"}
+{"id": "058-bank-c57-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "059-bank-c58-d02", "status": "started", "candidate_id": 58, "distance_px": 2.0, "role": "bank"}
+{"id": "059-bank-c58-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "060-bank-c59-d02", "status": "started", "candidate_id": 59, "distance_px": 2.0, "role": "bank"}
+{"id": "060-bank-c59-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "061-bank-c60-d02", "status": "started", "candidate_id": 60, "distance_px": 2.0, "role": "bank"}
+{"id": "061-bank-c60-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "062-bank-c61-d02", "status": "started", "candidate_id": 61, "distance_px": 2.0, "role": "bank"}
+{"id": "062-bank-c61-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "063-bank-c62-d02", "status": "started", "candidate_id": 62, "distance_px": 2.0, "role": "bank"}
+{"id": "063-bank-c62-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "064-bank-c63-d02", "status": "started", "candidate_id": 63, "distance_px": 2.0, "role": "bank"}
+{"id": "064-bank-c63-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "065-bank-c00-d05", "status": "started", "candidate_id": 0, "distance_px": 5.0, "role": "bank"}
+{"id": "065-bank-c00-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "066-bank-c01-d05", "status": "started", "candidate_id": 1, "distance_px": 5.0, "role": "bank"}
+{"id": "066-bank-c01-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "067-bank-c02-d05", "status": "started", "candidate_id": 2, "distance_px": 5.0, "role": "bank"}
+{"id": "067-bank-c02-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "068-bank-c03-d05", "status": "started", "candidate_id": 3, "distance_px": 5.0, "role": "bank"}
+{"id": "068-bank-c03-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "069-bank-c04-d05", "status": "started", "candidate_id": 4, "distance_px": 5.0, "role": "bank"}
+{"id": "069-bank-c04-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "070-bank-c05-d05", "status": "started", "candidate_id": 5, "distance_px": 5.0, "role": "bank"}
+{"id": "070-bank-c05-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "071-bank-c06-d05", "status": "started", "candidate_id": 6, "distance_px": 5.0, "role": "bank"}
+{"id": "071-bank-c06-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "072-bank-c07-d05", "status": "started", "candidate_id": 7, "distance_px": 5.0, "role": "bank"}
+{"id": "072-bank-c07-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "073-bank-c08-d05", "status": "started", "candidate_id": 8, "distance_px": 5.0, "role": "bank"}
+{"id": "073-bank-c08-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "074-bank-c09-d05", "status": "started", "candidate_id": 9, "distance_px": 5.0, "role": "bank"}
+{"id": "074-bank-c09-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "075-bank-c10-d05", "status": "started", "candidate_id": 10, "distance_px": 5.0, "role": "bank"}
+{"id": "075-bank-c10-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "076-bank-c11-d05", "status": "started", "candidate_id": 11, "distance_px": 5.0, "role": "bank"}
+{"id": "076-bank-c11-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "077-bank-c12-d05", "status": "started", "candidate_id": 12, "distance_px": 5.0, "role": "bank"}
+{"id": "077-bank-c12-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "078-bank-c13-d05", "status": "started", "candidate_id": 13, "distance_px": 5.0, "role": "bank"}
+{"id": "078-bank-c13-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "079-bank-c14-d05", "status": "started", "candidate_id": 14, "distance_px": 5.0, "role": "bank"}
+{"id": "079-bank-c14-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "080-bank-c15-d05", "status": "started", "candidate_id": 15, "distance_px": 5.0, "role": "bank"}
+{"id": "080-bank-c15-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "081-bank-c16-d05", "status": "started", "candidate_id": 16, "distance_px": 5.0, "role": "bank"}
+{"id": "081-bank-c16-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "082-bank-c17-d05", "status": "started", "candidate_id": 17, "distance_px": 5.0, "role": "bank"}
+{"id": "082-bank-c17-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "083-bank-c18-d05", "status": "started", "candidate_id": 18, "distance_px": 5.0, "role": "bank"}
+{"id": "083-bank-c18-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "084-bank-c19-d05", "status": "started", "candidate_id": 19, "distance_px": 5.0, "role": "bank"}
+{"id": "084-bank-c19-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "085-bank-c20-d05", "status": "started", "candidate_id": 20, "distance_px": 5.0, "role": "bank"}
+{"id": "085-bank-c20-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "086-bank-c21-d05", "status": "started", "candidate_id": 21, "distance_px": 5.0, "role": "bank"}
+{"id": "086-bank-c21-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "087-bank-c22-d05", "status": "started", "candidate_id": 22, "distance_px": 5.0, "role": "bank"}
+{"id": "087-bank-c22-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "088-bank-c23-d05", "status": "started", "candidate_id": 23, "distance_px": 5.0, "role": "bank"}
+{"id": "088-bank-c23-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "089-bank-c24-d05", "status": "started", "candidate_id": 24, "distance_px": 5.0, "role": "bank"}
+{"id": "089-bank-c24-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "090-bank-c25-d05", "status": "started", "candidate_id": 25, "distance_px": 5.0, "role": "bank"}
+{"id": "090-bank-c25-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "091-bank-c26-d05", "status": "started", "candidate_id": 26, "distance_px": 5.0, "role": "bank"}
+{"id": "091-bank-c26-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "092-bank-c27-d05", "status": "started", "candidate_id": 27, "distance_px": 5.0, "role": "bank"}
+{"id": "092-bank-c27-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "093-bank-c28-d05", "status": "started", "candidate_id": 28, "distance_px": 5.0, "role": "bank"}
+{"id": "093-bank-c28-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "094-bank-c29-d05", "status": "started", "candidate_id": 29, "distance_px": 5.0, "role": "bank"}
+{"id": "094-bank-c29-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "095-bank-c30-d05", "status": "started", "candidate_id": 30, "distance_px": 5.0, "role": "bank"}
+{"id": "095-bank-c30-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "096-bank-c31-d05", "status": "started", "candidate_id": 31, "distance_px": 5.0, "role": "bank"}
+{"id": "096-bank-c31-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "097-bank-c32-d05", "status": "started", "candidate_id": 32, "distance_px": 5.0, "role": "bank"}
+{"id": "097-bank-c32-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "098-bank-c33-d05", "status": "started", "candidate_id": 33, "distance_px": 5.0, "role": "bank"}
+{"id": "098-bank-c33-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "099-bank-c34-d05", "status": "started", "candidate_id": 34, "distance_px": 5.0, "role": "bank"}
+{"id": "099-bank-c34-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "100-bank-c35-d05", "status": "started", "candidate_id": 35, "distance_px": 5.0, "role": "bank"}
+{"id": "100-bank-c35-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "101-bank-c36-d05", "status": "started", "candidate_id": 36, "distance_px": 5.0, "role": "bank"}
+{"id": "101-bank-c36-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "102-bank-c37-d05", "status": "started", "candidate_id": 37, "distance_px": 5.0, "role": "bank"}
+{"id": "102-bank-c37-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "103-bank-c38-d05", "status": "started", "candidate_id": 38, "distance_px": 5.0, "role": "bank"}
+{"id": "103-bank-c38-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "104-bank-c39-d05", "status": "started", "candidate_id": 39, "distance_px": 5.0, "role": "bank"}
+{"id": "104-bank-c39-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "105-bank-c40-d05", "status": "started", "candidate_id": 40, "distance_px": 5.0, "role": "bank"}
+{"id": "105-bank-c40-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "106-bank-c41-d05", "status": "started", "candidate_id": 41, "distance_px": 5.0, "role": "bank"}
+{"id": "106-bank-c41-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "107-bank-c42-d05", "status": "started", "candidate_id": 42, "distance_px": 5.0, "role": "bank"}
+{"id": "107-bank-c42-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "108-bank-c43-d05", "status": "started", "candidate_id": 43, "distance_px": 5.0, "role": "bank"}
+{"id": "108-bank-c43-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "109-bank-c44-d05", "status": "started", "candidate_id": 44, "distance_px": 5.0, "role": "bank"}
+{"id": "109-bank-c44-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "110-bank-c45-d05", "status": "started", "candidate_id": 45, "distance_px": 5.0, "role": "bank"}
+{"id": "110-bank-c45-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "111-bank-c46-d05", "status": "started", "candidate_id": 46, "distance_px": 5.0, "role": "bank"}
+{"id": "111-bank-c46-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "112-bank-c47-d05", "status": "started", "candidate_id": 47, "distance_px": 5.0, "role": "bank"}
+{"id": "112-bank-c47-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "113-bank-c48-d05", "status": "started", "candidate_id": 48, "distance_px": 5.0, "role": "bank"}
+{"id": "113-bank-c48-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "114-bank-c49-d05", "status": "started", "candidate_id": 49, "distance_px": 5.0, "role": "bank"}
+{"id": "114-bank-c49-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "115-bank-c50-d05", "status": "started", "candidate_id": 50, "distance_px": 5.0, "role": "bank"}
+{"id": "115-bank-c50-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "116-bank-c51-d05", "status": "started", "candidate_id": 51, "distance_px": 5.0, "role": "bank"}
+{"id": "116-bank-c51-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "117-bank-c52-d05", "status": "started", "candidate_id": 52, "distance_px": 5.0, "role": "bank"}
+{"id": "117-bank-c52-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "118-bank-c53-d05", "status": "started", "candidate_id": 53, "distance_px": 5.0, "role": "bank"}
+{"id": "118-bank-c53-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "119-bank-c54-d05", "status": "started", "candidate_id": 54, "distance_px": 5.0, "role": "bank"}
+{"id": "119-bank-c54-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "120-bank-c55-d05", "status": "started", "candidate_id": 55, "distance_px": 5.0, "role": "bank"}
+{"id": "120-bank-c55-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "121-bank-c56-d05", "status": "started", "candidate_id": 56, "distance_px": 5.0, "role": "bank"}
+{"id": "121-bank-c56-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "122-bank-c57-d05", "status": "started", "candidate_id": 57, "distance_px": 5.0, "role": "bank"}
+{"id": "122-bank-c57-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "123-bank-c58-d05", "status": "started", "candidate_id": 58, "distance_px": 5.0, "role": "bank"}
+{"id": "123-bank-c58-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "124-bank-c59-d05", "status": "started", "candidate_id": 59, "distance_px": 5.0, "role": "bank"}
+{"id": "124-bank-c59-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "125-bank-c60-d05", "status": "started", "candidate_id": 60, "distance_px": 5.0, "role": "bank"}
+{"id": "125-bank-c60-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "126-bank-c61-d05", "status": "started", "candidate_id": 61, "distance_px": 5.0, "role": "bank"}
+{"id": "126-bank-c61-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "127-bank-c62-d05", "status": "started", "candidate_id": 62, "distance_px": 5.0, "role": "bank"}
+{"id": "127-bank-c62-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "128-bank-c63-d05", "status": "started", "candidate_id": 63, "distance_px": 5.0, "role": "bank"}
+{"id": "128-bank-c63-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "129-bank-c00-d10", "status": "started", "candidate_id": 0, "distance_px": 10.0, "role": "bank"}
+{"id": "129-bank-c00-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "130-bank-c01-d10", "status": "started", "candidate_id": 1, "distance_px": 10.0, "role": "bank"}
+{"id": "130-bank-c01-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "131-bank-c02-d10", "status": "started", "candidate_id": 2, "distance_px": 10.0, "role": "bank"}
+{"id": "131-bank-c02-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "132-bank-c03-d10", "status": "started", "candidate_id": 3, "distance_px": 10.0, "role": "bank"}
+{"id": "132-bank-c03-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "133-bank-c04-d10", "status": "started", "candidate_id": 4, "distance_px": 10.0, "role": "bank"}
+{"id": "133-bank-c04-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "134-bank-c05-d10", "status": "started", "candidate_id": 5, "distance_px": 10.0, "role": "bank"}
+{"id": "134-bank-c05-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "135-bank-c06-d10", "status": "started", "candidate_id": 6, "distance_px": 10.0, "role": "bank"}
+{"id": "135-bank-c06-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "136-bank-c07-d10", "status": "started", "candidate_id": 7, "distance_px": 10.0, "role": "bank"}
+{"id": "136-bank-c07-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "137-bank-c08-d10", "status": "started", "candidate_id": 8, "distance_px": 10.0, "role": "bank"}
+{"id": "137-bank-c08-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "138-bank-c09-d10", "status": "started", "candidate_id": 9, "distance_px": 10.0, "role": "bank"}
+{"id": "138-bank-c09-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "139-bank-c10-d10", "status": "started", "candidate_id": 10, "distance_px": 10.0, "role": "bank"}
+{"id": "139-bank-c10-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "140-bank-c11-d10", "status": "started", "candidate_id": 11, "distance_px": 10.0, "role": "bank"}
+{"id": "140-bank-c11-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "141-bank-c12-d10", "status": "started", "candidate_id": 12, "distance_px": 10.0, "role": "bank"}
+{"id": "141-bank-c12-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "142-bank-c13-d10", "status": "started", "candidate_id": 13, "distance_px": 10.0, "role": "bank"}
+{"id": "142-bank-c13-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "143-bank-c14-d10", "status": "started", "candidate_id": 14, "distance_px": 10.0, "role": "bank"}
+{"id": "143-bank-c14-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "144-bank-c15-d10", "status": "started", "candidate_id": 15, "distance_px": 10.0, "role": "bank"}
+{"id": "144-bank-c15-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "145-bank-c16-d10", "status": "started", "candidate_id": 16, "distance_px": 10.0, "role": "bank"}
+{"id": "145-bank-c16-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "146-bank-c17-d10", "status": "started", "candidate_id": 17, "distance_px": 10.0, "role": "bank"}
+{"id": "146-bank-c17-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "147-bank-c18-d10", "status": "started", "candidate_id": 18, "distance_px": 10.0, "role": "bank"}
+{"id": "147-bank-c18-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "148-bank-c19-d10", "status": "started", "candidate_id": 19, "distance_px": 10.0, "role": "bank"}
+{"id": "148-bank-c19-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "149-bank-c20-d10", "status": "started", "candidate_id": 20, "distance_px": 10.0, "role": "bank"}
+{"id": "149-bank-c20-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "150-bank-c21-d10", "status": "started", "candidate_id": 21, "distance_px": 10.0, "role": "bank"}
+{"id": "150-bank-c21-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "151-bank-c22-d10", "status": "started", "candidate_id": 22, "distance_px": 10.0, "role": "bank"}
+{"id": "151-bank-c22-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "152-bank-c23-d10", "status": "started", "candidate_id": 23, "distance_px": 10.0, "role": "bank"}
+{"id": "152-bank-c23-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "153-bank-c24-d10", "status": "started", "candidate_id": 24, "distance_px": 10.0, "role": "bank"}
+{"id": "153-bank-c24-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "154-bank-c25-d10", "status": "started", "candidate_id": 25, "distance_px": 10.0, "role": "bank"}
+{"id": "154-bank-c25-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "155-bank-c26-d10", "status": "started", "candidate_id": 26, "distance_px": 10.0, "role": "bank"}
+{"id": "155-bank-c26-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "156-bank-c27-d10", "status": "started", "candidate_id": 27, "distance_px": 10.0, "role": "bank"}
+{"id": "156-bank-c27-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "157-bank-c28-d10", "status": "started", "candidate_id": 28, "distance_px": 10.0, "role": "bank"}
+{"id": "157-bank-c28-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "158-bank-c29-d10", "status": "started", "candidate_id": 29, "distance_px": 10.0, "role": "bank"}
+{"id": "158-bank-c29-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "159-bank-c30-d10", "status": "started", "candidate_id": 30, "distance_px": 10.0, "role": "bank"}
+{"id": "159-bank-c30-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "160-bank-c31-d10", "status": "started", "candidate_id": 31, "distance_px": 10.0, "role": "bank"}
+{"id": "160-bank-c31-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "161-bank-c32-d10", "status": "started", "candidate_id": 32, "distance_px": 10.0, "role": "bank"}
+{"id": "161-bank-c32-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "162-bank-c33-d10", "status": "started", "candidate_id": 33, "distance_px": 10.0, "role": "bank"}
+{"id": "162-bank-c33-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "163-bank-c34-d10", "status": "started", "candidate_id": 34, "distance_px": 10.0, "role": "bank"}
+{"id": "163-bank-c34-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "164-bank-c35-d10", "status": "started", "candidate_id": 35, "distance_px": 10.0, "role": "bank"}
+{"id": "164-bank-c35-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "165-bank-c36-d10", "status": "started", "candidate_id": 36, "distance_px": 10.0, "role": "bank"}
+{"id": "165-bank-c36-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "166-bank-c37-d10", "status": "started", "candidate_id": 37, "distance_px": 10.0, "role": "bank"}
+{"id": "166-bank-c37-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "167-bank-c38-d10", "status": "started", "candidate_id": 38, "distance_px": 10.0, "role": "bank"}
+{"id": "167-bank-c38-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "168-bank-c39-d10", "status": "started", "candidate_id": 39, "distance_px": 10.0, "role": "bank"}
+{"id": "168-bank-c39-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "169-bank-c40-d10", "status": "started", "candidate_id": 40, "distance_px": 10.0, "role": "bank"}
+{"id": "169-bank-c40-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "170-bank-c41-d10", "status": "started", "candidate_id": 41, "distance_px": 10.0, "role": "bank"}
+{"id": "170-bank-c41-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "171-bank-c42-d10", "status": "started", "candidate_id": 42, "distance_px": 10.0, "role": "bank"}
+{"id": "171-bank-c42-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "172-bank-c43-d10", "status": "started", "candidate_id": 43, "distance_px": 10.0, "role": "bank"}
+{"id": "172-bank-c43-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "173-bank-c44-d10", "status": "started", "candidate_id": 44, "distance_px": 10.0, "role": "bank"}
+{"id": "173-bank-c44-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "174-bank-c45-d10", "status": "started", "candidate_id": 45, "distance_px": 10.0, "role": "bank"}
+{"id": "174-bank-c45-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "175-bank-c46-d10", "status": "started", "candidate_id": 46, "distance_px": 10.0, "role": "bank"}
+{"id": "175-bank-c46-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "176-bank-c47-d10", "status": "started", "candidate_id": 47, "distance_px": 10.0, "role": "bank"}
+{"id": "176-bank-c47-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "177-bank-c48-d10", "status": "started", "candidate_id": 48, "distance_px": 10.0, "role": "bank"}
+{"id": "177-bank-c48-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "178-bank-c49-d10", "status": "started", "candidate_id": 49, "distance_px": 10.0, "role": "bank"}
+{"id": "178-bank-c49-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "179-bank-c50-d10", "status": "started", "candidate_id": 50, "distance_px": 10.0, "role": "bank"}
+{"id": "179-bank-c50-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "180-bank-c51-d10", "status": "started", "candidate_id": 51, "distance_px": 10.0, "role": "bank"}
+{"id": "180-bank-c51-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "181-bank-c52-d10", "status": "started", "candidate_id": 52, "distance_px": 10.0, "role": "bank"}
+{"id": "181-bank-c52-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "182-bank-c53-d10", "status": "started", "candidate_id": 53, "distance_px": 10.0, "role": "bank"}
+{"id": "182-bank-c53-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "183-bank-c54-d10", "status": "started", "candidate_id": 54, "distance_px": 10.0, "role": "bank"}
+{"id": "183-bank-c54-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "184-bank-c55-d10", "status": "started", "candidate_id": 55, "distance_px": 10.0, "role": "bank"}
+{"id": "184-bank-c55-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "185-bank-c56-d10", "status": "started", "candidate_id": 56, "distance_px": 10.0, "role": "bank"}
+{"id": "185-bank-c56-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "186-bank-c57-d10", "status": "started", "candidate_id": 57, "distance_px": 10.0, "role": "bank"}
+{"id": "186-bank-c57-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "187-bank-c58-d10", "status": "started", "candidate_id": 58, "distance_px": 10.0, "role": "bank"}
+{"id": "187-bank-c58-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "188-bank-c59-d10", "status": "started", "candidate_id": 59, "distance_px": 10.0, "role": "bank"}
+{"id": "188-bank-c59-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "189-bank-c60-d10", "status": "started", "candidate_id": 60, "distance_px": 10.0, "role": "bank"}
+{"id": "189-bank-c60-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "190-bank-c61-d10", "status": "started", "candidate_id": 61, "distance_px": 10.0, "role": "bank"}
+{"id": "190-bank-c61-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "191-bank-c62-d10", "status": "started", "candidate_id": 62, "distance_px": 10.0, "role": "bank"}
+{"id": "191-bank-c62-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "192-bank-c63-d10", "status": "started", "candidate_id": 63, "distance_px": 10.0, "role": "bank"}
+{"id": "192-bank-c63-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "193-repeat-c08-d02", "status": "started", "candidate_id": 8, "distance_px": 2.0, "role": "repeat"}
+{"id": "193-repeat-c08-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "194-repeat-c45-d02", "status": "started", "candidate_id": 45, "distance_px": 2.0, "role": "repeat"}
+{"id": "194-repeat-c45-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "195-repeat-c24-d05", "status": "started", "candidate_id": 24, "distance_px": 5.0, "role": "repeat"}
+{"id": "195-repeat-c24-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "196-repeat-c48-d05", "status": "started", "candidate_id": 48, "distance_px": 5.0, "role": "repeat"}
+{"id": "196-repeat-c48-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "197-repeat-c40-d10", "status": "started", "candidate_id": 40, "distance_px": 10.0, "role": "repeat"}
+{"id": "197-repeat-c40-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "198-repeat-c56-d10", "status": "started", "candidate_id": 56, "distance_px": 10.0, "role": "repeat"}
+{"id": "198-repeat-c56-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "199-equivariance-c08-d02", "status": "started", "candidate_id": 8, "distance_px": 2.0, "role": "equivariance"}
+{"id": "199-equivariance-c08-d02", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "200-equivariance-c32-d05", "status": "started", "candidate_id": 32, "distance_px": 5.0, "role": "equivariance"}
+{"id": "200-equivariance-c32-d05", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "201-equivariance-c40-d10", "status": "started", "candidate_id": 40, "distance_px": 10.0, "role": "equivariance"}
+{"id": "201-equivariance-c40-d10", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "202-equivariance-c56-d20", "status": "started", "candidate_id": 56, "distance_px": 20.0, "role": "equivariance"}
+{"id": "202-equivariance-c56-d20", "status": "finished", "outcome": "ok", "n_total": 133}

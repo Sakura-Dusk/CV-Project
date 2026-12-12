@@ -1,0 +1,199 @@
+{
+  "passed": true,
+  "original_bank_candidates": 64,
+  "expanded_bank_candidates": 96,
+  "additional_real_executions": 32,
+  "original_candidates_recollected": 0,
+  "debug_pushes": 0,
+  "additional_hold_executions": 0,
+  "hold": "原hold_flow_trajectory按每条n_total取实测同窗",
+  "source_hashes": {
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/geometry.npz": "4d12b36e1ce3b1fec47fbf9b99c731f0f07da744c275fc8c7278253c24ae7e66",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/response_bank.npz": "6e149e13ca1dc4ed3f3f88a18610d5fccf41e9f5d89e771c302bd3bba1467099",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/context.json": "1f681604ff9853c7851d275c38462d322f3630ffc94d6ff65efa90f0badc96ab",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/manifest-bank.json": "fa7b089f7e330e6275b53e93a4e3b16bd05a184839d629300a0972e63de3b85a",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/clean_queries_v1/references_clean.npz": "9fffc8c141b496bd1ad2e30325a8c2ca6c122cd9af7a6279c5c76f9e40681eae",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/clean_queries_v1/labels_clean.npz": "bb25bd0fdc842af6963f3a0f2d47effad0dc35b730f83cfe36b26fd7681e65b5",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/clean_queries_v1/clean_query_report.json": "c548d3763b49bd34067453f8ebecc77a848919ebc074f9266a950e473d3a9c57",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/qc/legal-intervals.json": "418cee26e5fc8231f4a363e6870a4b812c3fabb751169f6356ebc1ee2c412935"
+  },
+  "selection_policy_sha256": "138b1f5198f5ad2bb45cbb201439d82ac346d36e2ca2a5953bfe26d44cfd4f09",
+  "selection_version": "adjacent_response_change_validation_top2_equal_weight_v1",
+  "selection_used_split": "validation_only",
+  "test_queries_used_for_selection_or_dense_report": false,
+  "selected_parent_pairs": [
+    [
+      36,
+      37
+    ],
+    [
+      52,
+      53
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      28,
+      29
+    ],
+    [
+      43,
+      44
+    ],
+    [
+      51,
+      52
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      29,
+      30
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      30,
+      31
+    ],
+    [
+      50,
+      51
+    ],
+    [
+      41,
+      42
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      49,
+      50
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      48,
+      49
+    ],
+    [
+      13,
+      14
+    ],
+    [
+      39,
+      40
+    ],
+    [
+      40,
+      41
+    ],
+    [
+      59,
+      60
+    ],
+    [
+      31,
+      32
+    ],
+    [
+      32,
+      33
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      54,
+      55
+    ]
+  ],
+  "selected_edge_counts": {
+    "0": 13,
+    "1": 0,
+    "2": 0,
+    "3": 7,
+    "4": 4,
+    "5": 6,
+    "6": 1,
+    "7": 1
+  },
+  "status_counts": {
+    "ok": 32
+  },
+  "numeric_valid_count": 32,
+  "contact_success_count": 32,
+  "max_initial_material_abs_error_px": 0.0,
+  "max_saved_trajectory_flow_abs_error_px": 5.684341886080802e-14,
+  "all_original_fields_exactly_preserved": true,
+  "first_contact_substeps": [
+    43
+  ],
+  "total_substeps": [
+    133
+  ],
+  "validation": {
+    "count": 200,
+    "mean_minimum_error_64": 0.002492697275446287,
+    "mean_minimum_error_96": 0.002491335480128645,
+    "mean_minimum_error_drop": 1.3617953176423363e-06,
+    "relative_mean_error_drop": 0.0005463139592024052,
+    "mean_rms_px_64": 5.58262482691701,
+    "mean_rms_px_96": 5.575166161427904,
+    "median_rms_px_64": 2.86130519262052,
+    "median_rms_px_96": 2.8178074865426774,
+    "improved_fraction": 0.16,
+    "new_midpoint_winner_count": 32,
+    "reachable_1px_fraction_64": 0.12,
+    "reachable_1px_fraction_96": 0.13
+  },
+  "limitations": [
+    "只补32个已选区间的中点，不能宣称连续接触最优或全网格收敛",
+    "validation参与选点，validation改善属于自适应诊断；冻结后的test由统一评测入口独立报告",
+    "未用响应插值冒充新物理测量；原64项不重采，新增32项均真实执行",
+    "接触冲量为原始solver诊断量；不将其直接累加作真实净冲量"
+  ]
+}

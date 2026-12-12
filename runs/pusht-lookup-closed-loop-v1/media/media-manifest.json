@@ -1,0 +1,145 @@
+{
+  "status": "offline_render_of_recorded_states",
+  "run_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-lookup-closed-loop-v1",
+  "renderer_sha256": "f3e4e779bea24df2bb35902ab3d1d0b42eb819ef9f5bd002e072c99c679c1245",
+  "physics_executed": false,
+  "timing": "Exact substep indices reconstructed and checked against push frame boundaries",
+  "resampling": "Previous recorded state at each playback timestamp; no pose interpolation or time cuts",
+  "mp4_speed": 8.0,
+  "mp4_fps": 30,
+  "episodes": {
+    "0": {
+      "input_sha256": {
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-lookup-closed-loop-v1/episodes/lookup-seed0/summary.json": "1ef0cc6c3dee1f660ce5ae6b89abe3d84ba94ef6a121b73482a3c721c387a012",
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-lookup-closed-loop-v1/episodes/lookup-seed0/frames.npz": "eef3601e77253718701d8048a727e5e978d1236ddc18376f033de69d1ee9a08b"
+      },
+      "source_frames": 9411,
+      "physical_substeps": 27962,
+      "simulation_duration_s": 279.62,
+      "initial_coverage": 0.26578311447722347,
+      "final_coverage": 0.8634106958690732,
+      "task_success": false,
+      "actual_pushes": 30,
+      "scene_world_bounds": [
+        [
+          64.42422861044669,
+          122.41910823097521
+        ],
+        [
+          423.0,
+          398.77467097343475
+        ]
+      ],
+      "scene_px_per_world_px": 1.941012348109466
+    },
+    "4": {
+      "input_sha256": {
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-lookup-closed-loop-v1/episodes/lookup-seed4/summary.json": "156828f59abadb4fe1c6adf838666d7db9764c46ca3fdfb7cbe33098af6c0009",
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-lookup-closed-loop-v1/episodes/lookup-seed4/frames.npz": "dacac0e7ce91fdf7d8967803f147ea8da93e1648142395c61ee1d42c09cae7d9"
+      },
+      "source_frames": 4937,
+      "physical_substeps": 14646,
+      "simulation_duration_s": 146.46,
+      "initial_coverage": 0.0,
+      "final_coverage": 0.9546200405189155,
+      "task_success": true,
+      "actual_pushes": 18,
+      "scene_world_bounds": [
+        [
+          132.66717059905855,
+          142.79872627230284
+        ],
+        [
+          481.22421090191347,
+          460.0
+        ]
+      ],
+      "scene_px_per_world_px": 1.8284920271092717
+    }
+  },
+  "files": {
+    "lookup-seed0-initial.png": {
+      "sha256": "df00a85544038148bd8441e05d0e7400b26d372cc5711d9b4a499eeb5225801c",
+      "bytes": 138790,
+      "source_frame": 0,
+      "coverage": 0.26578311447722347
+    },
+    "lookup-seed0-final.png": {
+      "sha256": "9828f57b72d8303a1ae1324d2ff9ee6a087ba2d39a2c58f98b649320fdcd3787",
+      "bytes": 134882,
+      "source_frame": 9410,
+      "coverage": 0.8634106958690732
+    },
+    "lookup-seed0.mp4": {
+      "sha256": "61cbc37daa324ae8a55dc4ba8ce64032473cff60308ce7f82b8ed59390ac995a",
+      "bytes": 1131097,
+      "simulation_speed": 8.0,
+      "output_frames": 1050,
+      "source_frame_range": [
+        0,
+        9410
+      ],
+      "codec_name": "h264",
+      "width": 768,
+      "height": 832,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "30/1",
+      "duration": "35.000000",
+      "nb_frames": "1050",
+      "decoded_frames": 1050,
+      "complete_decode_passed": true
+    },
+    "lookup-preview.gif": {
+      "sha256": "4484d83f26c6b8ea688dd48702dc5f2cd365c2b74fb324b5abfe9763592f4fb7",
+      "bytes": 150168,
+      "simulation_speed": 4.0,
+      "source_frame_range": [
+        0,
+        702
+      ],
+      "source_simulation_duration_s": 20.81,
+      "scope": "First three pushes continuously; final episode state is not appended",
+      "output_frames": 64,
+      "codec_name": "gif",
+      "width": 512,
+      "height": 554,
+      "pix_fmt": "bgra",
+      "r_frame_rate": "12/1",
+      "duration": "5.330000",
+      "nb_frames": "64",
+      "decoded_frames": 64,
+      "complete_decode_passed": true
+    },
+    "lookup-seed4-initial.png": {
+      "sha256": "2c9e579f00040e4af34904fd132016298fb138ec767478a22e927f18614ab27c",
+      "bytes": 136927,
+      "source_frame": 0,
+      "coverage": 0.0
+    },
+    "lookup-seed4-final.png": {
+      "sha256": "d6bc22bde4a90bbe4ce21fa86dafee6b8a68ee628aa33958626c2bb7c5478359",
+      "bytes": 130933,
+      "source_frame": 4936,
+      "coverage": 0.9546200405189155
+    },
+    "lookup-seed4.mp4": {
+      "sha256": "5b82d6c7c78af2b08fbd382822f7c24b84949f5140bbb0aec5ea99446ae955ac",
+      "bytes": 585513,
+      "simulation_speed": 8.0,
+      "output_frames": 551,
+      "source_frame_range": [
+        0,
+        4936
+      ],
+      "codec_name": "h264",
+      "width": 768,
+      "height": 832,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "30/1",
+      "duration": "18.366667",
+      "nb_frames": "551",
+      "decoded_frames": 551,
+      "complete_decode_passed": true
+    }
+  }
+}

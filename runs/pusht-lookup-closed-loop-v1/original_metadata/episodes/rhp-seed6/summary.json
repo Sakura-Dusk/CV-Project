@@ -1,0 +1,84 @@
+{
+  "method": "rhp",
+  "label": "原 RHP · 原执行器",
+  "seed": 6,
+  "environment": "legacy_walled_native_demo",
+  "initial_pose": [
+    222.0164337158203,
+    216.38815307617188,
+    -0.8226748108863831
+  ],
+  "initial_tool": [
+    228.0,
+    265.0
+  ],
+  "goal_pose": [
+    256.0,
+    256.0,
+    0.7853981633974483
+  ],
+  "final_pose": [
+    222.0164337158203,
+    216.38815307617188,
+    -0.8226748108863831
+  ],
+  "initial_coverage": 0.2515525189521748,
+  "final_coverage": 0.2515525189521748,
+  "best_coverage_at_replan_end": 0.2515525189521748,
+  "task_success": false,
+  "success_threshold": 0.95,
+  "replans": 1,
+  "actual_pushes": 1,
+  "confirmed_pushes": 0,
+  "reason": "input_stop_rule",
+  "last_eight_candidate_indices": [
+    null
+  ],
+  "two_contact_cycle_detected": false,
+  "final_body_origin_distance_px": 52.191773241652044,
+  "final_angle_error_deg": 92.1357945755129,
+  "control_steps_logged": 0,
+  "frame_count": 2,
+  "wall_clock_seconds": 0.06986820511519909,
+  "flow_source": "ShortFlowPlanner (unchanged)",
+  "pushes": [
+    {
+      "replan": 1,
+      "observation_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "short_target": [
+        225.70484924316406,
+        220.68743896484375,
+        -0.6481418609619141
+      ],
+      "contact": [
+        284.8212585449219,
+        192.81796264648438
+      ],
+      "direction": [
+        -0.6660979390144348,
+        0.7458643317222595
+      ],
+      "command_distance_px": 0.0,
+      "contact_confirmed": false,
+      "coverage_before": 0.2515525189521748,
+      "coverage_after": 0.2515525189521748,
+      "final_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "flow_rms_error_px": 13.200982093811035,
+      "diagnostics": {},
+      "executor": {},
+      "executor_status": "blocked: Smoothed pusher transit path is in collision",
+      "actual_pushes_so_far": 1,
+      "prepare": {},
+      "frame_start": 1,
+      "frame_end": 1
+    }
+  ]
+}

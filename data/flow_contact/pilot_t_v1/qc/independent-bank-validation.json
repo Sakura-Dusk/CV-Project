@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "validation_mode": "只读全量验收，不推进仿真；仅保存本报告并同步manifest哈希",
+  "physics_rollouts": 75,
+  "journal_records": 150,
+  "checksum_files_validated": 160,
+  "contact_arbiter_events": 6660,
+  "contact_points": 6660,
+  "all_events_single_contact": true,
+  "max_errors": {
+    "time_grid": 0.0,
+    "initial_points": 0.0,
+    "mainflow": 5.684341886080802e-14,
+    "approach_flow": 0.0,
+    "post_flow": 5.684341886080802e-14,
+    "flow_additivity": 0.0,
+    "pd_target": 0.0,
+    "contact_tool_surface": 1.1368683772161603e-13,
+    "contact_separation": 2.7755575615628914e-17,
+    "contact_object_point_transform": 1.1368683772161603e-13,
+    "normal_length": 3.3306690738754696e-16,
+    "linear_impulse_balance_cache_corrected": 3.552713678800501e-15,
+    "angular_impulse_balance_cache_corrected": 7.958078640513122e-13,
+    "raw_contiguous_impulse_balance": 3.552713678800501e-15,
+    "cached_impulse_difference": 2.6645352591003757e-15,
+    "tangent_impulse": 1.7763568394002505e-15
+  },
+  "minimum_normal_tool_alignment": 0.9999999999999997,
+  "repeat_max_px": 1.2560739669470201e-14,
+  "equivariance_max_px": 1.6745289910239869e-13,
+  "bank_t0_tc_tend_s": [
+    0,
+    0.43,
+    1.33
+  ],
+  "hold_t0_tend_s": [
+    0,
+    1.5
+  ],
+  "min_contact_distance_px": -0.13899965372600123,
+  "all_64_zero_initial_velocities": true,
+  "all_64_have_43_approach_and_90_push_substeps": true,
+  "raw_impulse_cached_recontact_count": 74,
+  "raw_impulse_vs_m_vafter_max_difference": 7.44915575812711,
+  "impulse_validation": {
+    "free_prediction": "damping=0、无外力，因此阻尼后solver前物体速度为0；比较m*v_after与冲量，而非跨子步m*delta_v",
+    "stored": "日志原样存Pymunk arbiter.total_impulse，对shape A；每arbiter/子步一条",
+    "normal": "统一物体指向工具的外法向；物体侧冲量为压缩且切向近0",
+    "cached_recontact": "74条push均在43/44步接触、45步无接触、46步重接触；46步raw total_impulse含44步法向累计器，不可未经处理直接求净物理冲量",
+    "audit_correction": "只读核对：在46步用当前normal旋转44步法向冲量缓存并扣除；随后线/角动量与m*v_after、I*omega_after闭合；原始日志未改"
+  },
+  "collection_note": "75条物理数据一次采完；首轮仅因matplotlib缺失在末尾后处理报错；随后改用cv2补图/报告/manifest，无重采、无额外debug短推；另一次仅用于质量检查的reset已在bank report记录"
+}

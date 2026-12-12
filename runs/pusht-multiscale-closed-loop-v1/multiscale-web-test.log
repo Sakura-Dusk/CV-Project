@@ -1,0 +1,7 @@
+test_original_web_lookup_execution_reset_and_save (test_pusht_contact_integration.LookupWebIntegrationTests.test_original_web_lookup_execution_reset_and_save) ... {"web_lookup_smoke": "passed", "initial_coverage": 0.2657831144772234, "executed_coverage": 0.23689547720508508, "reset_repeated_coverage": 0.23689547720508508, "contact_records": 90, "saved_episode": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/lookup-multiscale-web-final-v1.npz"}
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 31.193s
+
+OK

@@ -1,0 +1,24 @@
+{
+  "all_candidates_labeled": true,
+  "calibration_count": 8,
+  "calibration_min_source_coverage": 0.9999999999999997,
+  "full_substep_states": 34455,
+  "generation_seconds": 177.16060655657202,
+  "improving_queries_observed": 127,
+  "labeled_candidates": 256,
+  "max_hold_coverage_error": 0.0,
+  "near_complete_queries": 1,
+  "observed_candidates": 256,
+  "physics_executions_added": 0,
+  "query_count": 128,
+  "source_counts": {
+    "difficult_combination": 16,
+    "near_zero": 8,
+    "out_of_range": 8,
+    "random_se2": 48,
+    "response_neighborhood": 48
+  },
+  "split": "train",
+  "unique_poses": 22785,
+  "unknown_candidates": 0
+}

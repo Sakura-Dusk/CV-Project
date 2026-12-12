@@ -1,0 +1,3952 @@
+{
+  "date": "2026-12-04",
+  "methods": [
+    "lookup",
+    "lookup-multiscale",
+    "rhp-contact"
+  ],
+  "labels": {
+    "lookup": "固定20px检索 · 在线停止",
+    "lookup-multiscale": "四档推距检索＋hold · 在线停止",
+    "rhp-contact": "RHP contact · 20px · 在线停止"
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "budget": 30,
+  "budget_unit": "started_push_primitives",
+  "success_check_substeps": 3,
+  "success_protocol": "first_hit_then_separate_physical_stop_probe",
+  "flow_source": "ShortFlowPlanner",
+  "flow_step_px": 30.0,
+  "flow_angle_deg": 10.0,
+  "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1",
+  "multiscale_bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_multiscale_v1",
+  "source_sha256": {
+    "pusht_multiscale_demo.py": "7409043e6672826fb6768f9148119dcb37a1acaa3b0c763b17177cccd8c0179b",
+    "pusht_multiscale_backend.py": "9a941d1418f90033e8a287436eda6142afc00b614ecaf8b292afd2b6e8bce7f7",
+    "pusht_lookup_backend.py": "20252043f8cce43ef018c61d7b5ec65a33705ae41a61dd49e5bf73a58a68315d",
+    "pusht_lookup_executor.py": "3e3453f5469629aa7adbcaf83c3cbd44b35ed2c2bb66aa88ba01f0efdbdb32a1",
+    "pusht_contact_pipeline.py": "2498866689a4bbbb4993294cc2677953085424015a2a79089e9ed6bf188aaa10",
+    "pusht_rhp_adapter.py": "a7c5fd12f28ab8141ca688b88a5b4d06db9e0bc101fdfd96c3701ee3716eb30d",
+    "pusht_rhp_visualize.py": "f5f20de3f44d8052d20ebea09c82a0d97d79ac1b42dcfa30bfba2b69e9b43ab1"
+  },
+  "aggregate": {
+    "lookup": {
+      "episodes": 10,
+      "first_hit_success_count": 8,
+      "stable_success_count": 6,
+      "mean_terminal_coverage": 0.9343783951259563,
+      "mean_post_stop_coverage_on_hits": 0.9572364420983889,
+      "started_pushes": 197,
+      "completed_pushes": 189,
+      "distance_histogram": {
+        "20.0": 197
+      },
+      "hold_count": 0
+    },
+    "lookup-multiscale": {
+      "episodes": 10,
+      "first_hit_success_count": 10,
+      "stable_success_count": 9,
+      "mean_terminal_coverage": 0.9524312390937609,
+      "mean_post_stop_coverage_on_hits": 0.9542569173912936,
+      "started_pushes": 170,
+      "completed_pushes": 160,
+      "distance_histogram": {
+        "20.0": 154,
+        "5.0": 5,
+        "10.0": 9,
+        "2.0": 2
+      },
+      "hold_count": 0
+    },
+    "rhp-contact": {
+      "episodes": 10,
+      "first_hit_success_count": 0,
+      "stable_success_count": 0,
+      "mean_terminal_coverage": 0.018378432998847373,
+      "mean_post_stop_coverage_on_hits": null,
+      "started_pushes": 300,
+      "completed_pushes": 300,
+      "distance_histogram": {
+        "20.0": 300
+      },
+      "hold_count": 0
+    }
+  },
+  "episodes": [
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 0,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        241.5425567626953,
+        268.5169677734375,
+        -2.884148359298706
+      ],
+      "initial_tool": [
+        390.0,
+        304.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.2657831144772234,
+      "terminal_pose": [
+        255.58065795898438,
+        257.1443786621094,
+        -5.511149883270264
+      ],
+      "terminal_coverage": 0.9544382023508781,
+      "terminal_time": 171.20999999998926,
+      "terminal_substep": 17121,
+      "terminal_frame": 5771,
+      "first_hit": {
+        "substep": 17121,
+        "simulation_time": 171.20999999998926,
+        "coverage": 0.9544382023508781,
+        "pose": [
+          255.5806640150621,
+          257.14437813176033,
+          -5.511149756513407
+        ],
+        "state": [
+          255.5806640150621,
+          257.14437813176033,
+          -5.511149756513407,
+          5.569224931148163,
+          -5.720088635830945,
+          0.14704998031353744,
+          184.69179990824702,
+          250.74144856847127,
+          0.0,
+          10.873432200242144,
+          -11.89670040130358,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 17121,
+          "simulation_time": 171.20999999998926,
+          "coverage": 0.9544382023508781,
+          "pose": [
+            255.5806640150621,
+            257.14437813176033,
+            -5.511149756513407
+          ],
+          "state": [
+            255.5806640150621,
+            257.14437813176033,
+            -5.511149756513407,
+            5.569224931148163,
+            -5.720088635830945,
+            0.14704998031353744,
+            184.69179990824702,
+            250.74144856847127,
+            0.0,
+            10.873432200242144,
+            -11.89670040130358,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          255.5806640150621,
+          257.14437813176033,
+          -5.511149756513407,
+          5.569224931148163,
+          -5.720088635830945,
+          0.14704998031353744,
+          184.69179990824702,
+          250.74144856847127,
+          0.0,
+          10.873432200242144,
+          -11.89670040130358,
+          0.0
+        ],
+        "start_substep": 17121,
+        "start_time": 171.20999999998926,
+        "start_coverage": 0.9544382023508781,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 17448,
+        "end_time": 174.4799999999863,
+        "n_total": 327,
+        "end_state": [
+          256.1393162140998,
+          257.08671225034544,
+          -5.503182459751203,
+          0.0,
+          0.0,
+          0.0,
+          176.58334875807287,
+          258.91046502143365,
+          0.0,
+          1.287143913750044e-05,
+          -1.3002506411461768e-05,
+          0.0
+        ],
+        "end_coverage": 0.9648072387754515,
+        "minimum_coverage": 0.9544382023508781,
+        "maximum_coverage": 0.9648072387754515,
+        "tail_minimum_coverage": 0.9648072387754515,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9648072387754515,
+      "final_pose": [
+        256.1393127441406,
+        257.0867004394531,
+        -5.503182411193848
+      ],
+      "final_coverage": 0.9648072387754515,
+      "peak_coverage": 0.9544382023508781,
+      "reason": "first_hit_during_execution",
+      "replans": 21,
+      "started_pushes": 21,
+      "completed_pushes": 20,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 21
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 17448,
+      "frame_count": 5883,
+      "wall_clock_seconds": 10.010103438980877
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 1,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        290.5891418457031,
+        457.7681884765625,
+        -2.2358109951019287
+      ],
+      "initial_tool": [
+        239.0,
+        254.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        258.2155456542969,
+        258.7678527832031,
+        0.8191297650337219
+      ],
+      "terminal_coverage": 0.9514073115297459,
+      "terminal_time": 208.1099999999557,
+      "terminal_substep": 20811,
+      "terminal_frame": 7013,
+      "first_hit": {
+        "substep": 20811,
+        "simulation_time": 208.1099999999557,
+        "coverage": 0.9514073115297459,
+        "pose": [
+          258.21554370519783,
+          258.7678534771916,
+          0.8191297389748837
+        ],
+        "state": [
+          258.21554370519783,
+          258.7678534771916,
+          0.8191297389748837,
+          -7.289936565842348,
+          -7.7991069053260675,
+          0.19247191325388965,
+          206.23145294680631,
+          348.25971067448546,
+          0.0,
+          -15.846026019089187,
+          -14.051484696903165,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": false,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 20811,
+          "simulation_time": 208.1099999999557,
+          "coverage": 0.9514073115297459,
+          "pose": [
+            258.21554370519783,
+            258.7678534771916,
+            0.8191297389748837
+          ],
+          "state": [
+            258.21554370519783,
+            258.7678534771916,
+            0.8191297389748837,
+            -7.289936565842348,
+            -7.7991069053260675,
+            0.19247191325388965,
+            206.23145294680631,
+            348.25971067448546,
+            0.0,
+            -15.846026019089187,
+            -14.051484696903165,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": false,
+        "failure": null,
+        "initial_state": [
+          258.21554370519783,
+          258.7678534771916,
+          0.8191297389748837,
+          -7.289936565842348,
+          -7.7991069053260675,
+          0.19247191325388965,
+          206.23145294680631,
+          348.25971067448546,
+          0.0,
+          -15.846026019089187,
+          -14.051484696903165,
+          0.0
+        ],
+        "start_substep": 20811,
+        "start_time": 208.1099999999557,
+        "start_coverage": 0.9514073115297459,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 21197,
+        "end_time": 211.9699999999522,
+        "n_total": 386,
+        "end_state": [
+          258.144555270712,
+          258.6916472775005,
+          0.8289952693830898,
+          0.0,
+          0.0,
+          0.0,
+          213.85747612989317,
+          356.679538702948,
+          0.0,
+          -4.535343246564057e-07,
+          -4.959240814406086e-07,
+          0.0
+        ],
+        "end_coverage": 0.9489849971057018,
+        "minimum_coverage": 0.9489849971057018,
+        "maximum_coverage": 0.9516340974890811,
+        "tail_minimum_coverage": 0.9489849971057018,
+        "stable_tail_substeps": 0,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 176,
+          "SETTLE": 0,
+          "VERIFY": 180
+        }
+      },
+      "post_stop_coverage": 0.9489849971057018,
+      "final_pose": [
+        258.1445617675781,
+        258.691650390625,
+        0.8289952874183655
+      ],
+      "final_coverage": 0.9489849971057018,
+      "peak_coverage": 0.9514073115297459,
+      "reason": "first_hit_during_execution",
+      "replans": 25,
+      "started_pushes": 25,
+      "completed_pushes": 24,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 25
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 21197,
+      "frame_count": 7144,
+      "wall_clock_seconds": 11.013508990872651
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 2,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        173.38540649414062,
+        251.6705322265625,
+        1.9743385314941406
+      ],
+      "initial_tool": [
+        385.0,
+        154.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        254.6758575439453,
+        254.8680877685547,
+        0.7910785675048828
+      ],
+      "terminal_coverage": 0.9568149089408078,
+      "terminal_time": 122.22000000002562,
+      "terminal_substep": 12222,
+      "terminal_frame": 4111,
+      "first_hit": {
+        "substep": 12222,
+        "simulation_time": 122.22000000002562,
+        "coverage": 0.9568149089408078,
+        "pose": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864
+        ],
+        "state": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864,
+          15.074264269338316,
+          -14.903974515841217,
+          -0.053371227784262044,
+          164.06862956731266,
+          355.0734089453789,
+          0.0,
+          15.87719402925294,
+          -14.665238766441698,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": false,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 12222,
+          "simulation_time": 122.22000000002562,
+          "coverage": 0.9568149089408078,
+          "pose": [
+            254.67586199205672,
+            254.86808287619627,
+            0.7910785478638864
+          ],
+          "state": [
+            254.67586199205672,
+            254.86808287619627,
+            0.7910785478638864,
+            15.074264269338316,
+            -14.903974515841217,
+            -0.053371227784262044,
+            164.06862956731266,
+            355.0734089453789,
+            0.0,
+            15.87719402925294,
+            -14.665238766441698,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": false,
+        "failure": null,
+        "initial_state": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864,
+          15.074264269338316,
+          -14.903974515841217,
+          -0.053371227784262044,
+          164.06862956731266,
+          355.0734089453789,
+          0.0,
+          15.87719402925294,
+          -14.665238766441698,
+          0.0
+        ],
+        "start_substep": 12222,
+        "start_time": 122.22000000002562,
+        "start_coverage": 0.9568149089408078,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 12608,
+        "end_time": 126.0800000000276,
+        "n_total": 386,
+        "end_state": [
+          255.35886037696235,
+          254.02076480571012,
+          0.7883883475319211,
+          0.0,
+          0.0,
+          0.0,
+          156.04041966492062,
+          363.0875731789696,
+          0.0,
+          4.763270894059994e-07,
+          -4.73836716817639e-07,
+          0.0
+        ],
+        "end_coverage": 0.9439046141873316,
+        "minimum_coverage": 0.9439046141873316,
+        "maximum_coverage": 0.9576435995408874,
+        "tail_minimum_coverage": 0.9439046141873316,
+        "stable_tail_substeps": 0,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 176,
+          "SETTLE": 0,
+          "VERIFY": 180
+        }
+      },
+      "post_stop_coverage": 0.9439046141873316,
+      "final_pose": [
+        255.35885620117188,
+        254.02076721191406,
+        0.7883883714675903
+      ],
+      "final_coverage": 0.9439046141873316,
+      "peak_coverage": 0.9568149089408078,
+      "reason": "first_hit_during_execution",
+      "replans": 12,
+      "started_pushes": 12,
+      "completed_pushes": 11,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 12
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 12608,
+      "frame_count": 4242,
+      "wall_clock_seconds": 7.005751173943281
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 3,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        195.684814453125,
+        230.24803161621094,
+        1.8929632902145386
+      ],
+      "initial_tool": [
+        374.0,
+        84.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0005848365926479893,
+      "terminal_pose": [
+        255.06260681152344,
+        256.0019836425781,
+        0.7991524934768677
+      ],
+      "terminal_coverage": 0.9591198252537245,
+      "terminal_time": 122.31000000002567,
+      "terminal_substep": 12231,
+      "terminal_frame": 4114,
+      "first_hit": {
+        "substep": 12231,
+        "simulation_time": 122.31000000002567,
+        "coverage": 0.9591198252537245,
+        "pose": [
+          255.06261373984742,
+          256.00199379872095,
+          0.7991524953609673
+        ],
+        "state": [
+          255.06261373984742,
+          256.00199379872095,
+          0.7991524953609673,
+          15.101829306884328,
+          -14.69200911889656,
+          0.027395673577363902,
+          155.66449940513448,
+          347.26053959928703,
+          0.0,
+          14.951584404790564,
+          -14.99969621746416,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 12231,
+          "simulation_time": 122.31000000002567,
+          "coverage": 0.9591198252537245,
+          "pose": [
+            255.06261373984742,
+            256.00199379872095,
+            0.7991524953609673
+          ],
+          "state": [
+            255.06261373984742,
+            256.00199379872095,
+            0.7991524953609673,
+            15.101829306884328,
+            -14.69200911889656,
+            0.027395673577363902,
+            155.66449940513448,
+            347.26053959928703,
+            0.0,
+            14.951584404790564,
+            -14.99969621746416,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          255.06261373984742,
+          256.00199379872095,
+          0.7991524953609673,
+          15.101829306884328,
+          -14.69200911889656,
+          0.027395673577363902,
+          155.66449940513448,
+          347.26053959928703,
+          0.0,
+          14.951584404790564,
+          -14.99969621746416,
+          0.0
+        ],
+        "start_substep": 12231,
+        "start_time": 122.31000000002567,
+        "start_coverage": 0.9591198252537245,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 12557,
+        "end_time": 125.57000000002733,
+        "n_total": 326,
+        "end_state": [
+          255.88107235338788,
+          255.29378213731445,
+          0.8005400980084233,
+          0.0,
+          0.0,
+          0.0,
+          147.5061293863036,
+          355.16054948700094,
+          0.0,
+          1.3872117693683308e-05,
+          -1.3453291917464695e-05,
+          0.0
+        ],
+        "end_coverage": 0.9614207320477745,
+        "minimum_coverage": 0.9591198252537245,
+        "maximum_coverage": 0.9635108337602053,
+        "tail_minimum_coverage": 0.9614207320477745,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 122
+        }
+      },
+      "post_stop_coverage": 0.9614207320477745,
+      "final_pose": [
+        255.88107299804688,
+        255.2937774658203,
+        0.8005400896072388
+      ],
+      "final_coverage": 0.9614207320477745,
+      "peak_coverage": 0.9591198252537245,
+      "reason": "first_hit_during_execution",
+      "replans": 12,
+      "started_pushes": 12,
+      "completed_pushes": 11,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 12
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 12557,
+      "frame_count": 4225,
+      "wall_clock_seconds": 6.968064088840038
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 4,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        370.6920166015625,
+        342.4996337890625,
+        2.9923274517059326
+      ],
+      "initial_tool": [
+        340.0,
+        427.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        254.65626525878906,
+        253.5223388671875,
+        0.7706565260887146
+      ],
+      "terminal_coverage": 0.9503207350137747,
+      "terminal_time": 146.40000000001183,
+      "terminal_substep": 14640,
+      "terminal_frame": 4935,
+      "first_hit": {
+        "substep": 14640,
+        "simulation_time": 146.40000000001183,
+        "coverage": 0.9503207350137747,
+        "pose": [
+          254.65626068394818,
+          253.52233810446978,
+          0.7706565206194397
+        ],
+        "state": [
+          254.65626068394818,
+          253.52233810446978,
+          0.7706565206194397,
+          -8.421571929202084,
+          8.673601120454107,
+          -0.19477429341863584,
+          230.34981167138758,
+          209.1721336525927,
+          0.0,
+          -16.791728936762603,
+          13.668204426587314,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 14640,
+          "simulation_time": 146.40000000001183,
+          "coverage": 0.9503207350137747,
+          "pose": [
+            254.65626068394818,
+            253.52233810446978,
+            0.7706565206194397
+          ],
+          "state": [
+            254.65626068394818,
+            253.52233810446978,
+            0.7706565206194397,
+            -8.421571929202084,
+            8.673601120454107,
+            -0.19477429341863584,
+            230.34981167138758,
+            209.1721336525927,
+            0.0,
+            -16.791728936762603,
+            13.668204426587314,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          254.65626068394818,
+          253.52233810446978,
+          0.7706565206194397,
+          -8.421571929202084,
+          8.673601120454107,
+          -0.19477429341863584,
+          230.34981167138758,
+          209.1721336525927,
+          0.0,
+          -16.791728936762603,
+          13.668204426587314,
+          0.0
+        ],
+        "start_substep": 14640,
+        "start_time": 146.40000000001183,
+        "start_coverage": 0.9503207350137747,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 14966,
+        "end_time": 149.66000000000886,
+        "n_total": 326,
+        "end_state": [
+          253.9054928520315,
+          253.65852194524314,
+          0.760735013392583,
+          0.0,
+          0.0,
+          0.0,
+          238.11320810751272,
+          200.89576323442068,
+          0.0,
+          -1.3301186304098158e-05,
+          1.401388409818552e-05,
+          0.0
+        ],
+        "end_coverage": 0.954819771649212,
+        "minimum_coverage": 0.9503207350137747,
+        "maximum_coverage": 0.9548374290229275,
+        "tail_minimum_coverage": 0.954819771649212,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 122
+        }
+      },
+      "post_stop_coverage": 0.954819771649212,
+      "final_pose": [
+        253.90548706054688,
+        253.6585235595703,
+        0.760735034942627
+      ],
+      "final_coverage": 0.954819771649212,
+      "peak_coverage": 0.9503207350137747,
+      "reason": "first_hit_during_execution",
+      "replans": 18,
+      "started_pushes": 18,
+      "completed_pushes": 17,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 18
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 14966,
+      "frame_count": 5046,
+      "wall_clock_seconds": 8.310429194010794
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 5,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        110.32650756835938,
+        342.2084655761719,
+        0.09629333764314651
+      ],
+      "initial_tool": [
+        318.0,
+        372.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        256.12127685546875,
+        252.30810546875,
+        0.6887903809547424
+      ],
+      "terminal_coverage": 0.862882537896416,
+      "terminal_time": 329.3399999998455,
+      "terminal_substep": 32934,
+      "terminal_frame": 11069,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        256.12127685546875,
+        252.30810546875,
+        0.6887903809547424
+      ],
+      "final_coverage": 0.862882537896416,
+      "peak_coverage": 0.9492743033531941,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 32934,
+      "frame_count": 11070,
+      "wall_clock_seconds": 17.635859260801226
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 6,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "initial_tool": [
+        228.0,
+        265.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.2515525189521748,
+      "terminal_pose": [
+        253.89697265625,
+        254.3950653076172,
+        0.741304337978363
+      ],
+      "terminal_coverage": 0.9506328938956746,
+      "terminal_time": 135.30000000002192,
+      "terminal_substep": 13530,
+      "terminal_frame": 4547,
+      "first_hit": {
+        "substep": 13530,
+        "simulation_time": 135.30000000002192,
+        "coverage": 0.9506328938956746,
+        "pose": [
+          253.89696614414083,
+          254.3950666980266,
+          0.7413043625212601
+        ],
+        "state": [
+          253.89696614414083,
+          254.3950666980266,
+          0.7413043625212601,
+          9.405952254746847,
+          8.611001038879355,
+          0.15749386865132628,
+          193.31089206089888,
+          209.70691315332977,
+          0.0,
+          14.292636674560208,
+          11.914802248872736,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 13530,
+          "simulation_time": 135.30000000002192,
+          "coverage": 0.9506328938956746,
+          "pose": [
+            253.89696614414083,
+            254.3950666980266,
+            0.7413043625212601
+          ],
+          "state": [
+            253.89696614414083,
+            254.3950666980266,
+            0.7413043625212601,
+            9.405952254746847,
+            8.611001038879355,
+            0.15749386865132628,
+            193.31089206089888,
+            209.70691315332977,
+            0.0,
+            14.292636674560208,
+            11.914802248872736,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          253.89696614414083,
+          254.3950666980266,
+          0.7413043625212601,
+          9.405952254746847,
+          8.611001038879355,
+          0.15749386865132628,
+          193.31089206089888,
+          209.70691315332977,
+          0.0,
+          14.292636674560208,
+          11.914802248872736,
+          0.0
+        ],
+        "start_substep": 13530,
+        "start_time": 135.30000000002192,
+        "start_coverage": 0.9506328938956746,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 13857,
+        "end_time": 138.57000000001895,
+        "n_total": 327,
+        "end_state": [
+          254.67348878601763,
+          255.11148210960596,
+          0.7496539127900135,
+          0.0,
+          0.0,
+          0.0,
+          184.96230041189804,
+          201.89268322736817,
+          0.0,
+          1.3367463793679586e-05,
+          1.245762395623874e-05,
+          0.0
+        ],
+        "end_coverage": 0.9580799579397956,
+        "minimum_coverage": 0.9506328938956746,
+        "maximum_coverage": 0.9580799579397956,
+        "tail_minimum_coverage": 0.9580799579397956,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9580799579397956,
+      "final_pose": [
+        254.67349243164062,
+        255.11148071289062,
+        0.7496539354324341
+      ],
+      "final_coverage": 0.9580799579397956,
+      "peak_coverage": 0.9506328938956746,
+      "reason": "first_hit_during_execution",
+      "replans": 12,
+      "started_pushes": 12,
+      "completed_pushes": 11,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 12
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 13857,
+      "frame_count": 4659,
+      "wall_clock_seconds": 7.623425010126084
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 7,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        349.41522216796875,
+        421.2309875488281,
+        1.7321842908859253
+      ],
+      "initial_tool": [
+        427.0,
+        300.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        253.79898071289062,
+        250.30706787109375,
+        0.7852281928062439
+      ],
+      "terminal_coverage": 0.8512043453341667,
+      "terminal_time": 335.09999999984024,
+      "terminal_substep": 33510,
+      "terminal_frame": 11261,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        253.79898071289062,
+        250.30706787109375,
+        0.7852281928062439
+      ],
+      "final_coverage": 0.8512043453341667,
+      "peak_coverage": 0.9195507531879963,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 33510,
+      "frame_count": 11262,
+      "wall_clock_seconds": 16.63852181797847
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 8,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        129.12892150878906,
+        422.1703796386719,
+        -1.139073371887207
+      ],
+      "initial_tool": [
+        337.0,
+        180.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        256.3728942871094,
+        257.8793640136719,
+        0.7906503081321716
+      ],
+      "terminal_coverage": 0.9558502652055332,
+      "terminal_time": 135.06000000002214,
+      "terminal_substep": 13506,
+      "terminal_frame": 4554,
+      "first_hit": {
+        "substep": 13506,
+        "simulation_time": 135.06000000002214,
+        "coverage": 0.9558502652055332,
+        "pose": [
+          256.37290696274437,
+          257.87935502676123,
+          0.7906502854301847
+        ],
+        "state": [
+          256.37290696274437,
+          257.87935502676123,
+          0.7906502854301847,
+          6.224437004489061,
+          -6.159395009461282,
+          0.16140496617074668,
+          185.5904673500763,
+          250.12959498104325,
+          0.0,
+          12.060148664345242,
+          -12.950755142452845,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 13506,
+          "simulation_time": 135.06000000002214,
+          "coverage": 0.9558502652055332,
+          "pose": [
+            256.37290696274437,
+            257.87935502676123,
+            0.7906502854301847
+          ],
+          "state": [
+            256.37290696274437,
+            257.87935502676123,
+            0.7906502854301847,
+            6.224437004489061,
+            -6.159395009461282,
+            0.16140496617074668,
+            185.5904673500763,
+            250.12959498104325,
+            0.0,
+            12.060148664345242,
+            -12.950755142452845,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          256.37290696274437,
+          257.87935502676123,
+          0.7906502854301847,
+          6.224437004489061,
+          -6.159395009461282,
+          0.16140496617074668,
+          185.5904673500763,
+          250.12959498104325,
+          0.0,
+          12.060148664345242,
+          -12.950755142452845,
+          0.0
+        ],
+        "start_substep": 13506,
+        "start_time": 135.06000000002214,
+        "start_coverage": 0.9558502652055332,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 13833,
+        "end_time": 138.33000000001917,
+        "n_total": 327,
+        "end_state": [
+          256.978547548586,
+          257.8286246445209,
+          0.799276256812242,
+          0.0,
+          0.0,
+          0.0,
+          177.3551321670681,
+          258.1025071453271,
+          0.0,
+          1.3110543559249199e-05,
+          -1.2740035272765696e-05,
+          0.0
+        ],
+        "end_coverage": 0.9664134033407373,
+        "minimum_coverage": 0.9558502652055332,
+        "maximum_coverage": 0.9664134033407373,
+        "tail_minimum_coverage": 0.9664134033407373,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9664134033407373,
+      "final_pose": [
+        256.9785461425781,
+        257.82861328125,
+        0.7992762327194214
+      ],
+      "final_coverage": 0.9664134033407373,
+      "peak_coverage": 0.9558502652055332,
+      "reason": "first_hit_during_execution",
+      "replans": 17,
+      "started_pushes": 17,
+      "completed_pushes": 16,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 17
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 13833,
+      "frame_count": 4666,
+      "wall_clock_seconds": 7.36086506024003
+    },
+    {
+      "method": "lookup",
+      "label": "固定20px检索 · 在线停止",
+      "seed": 9,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        415.16522216796875,
+        195.12452697753906,
+        0.6480989456176758
+      ],
+      "initial_tool": [
+        218.0,
+        398.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        258.17156982421875,
+        256.9619140625,
+        0.7934735417366028
+      ],
+      "terminal_coverage": 0.9511129258388414,
+      "terminal_time": 220.25999999994465,
+      "terminal_substep": 22026,
+      "terminal_frame": 7403,
+      "first_hit": {
+        "substep": 22026,
+        "simulation_time": 220.25999999994465,
+        "coverage": 0.9511129258388414,
+        "pose": [
+          258.1715680355471,
+          256.9619002284465,
+          0.793473513705547
+        ],
+        "state": [
+          258.1715680355471,
+          256.9619002284465,
+          0.793473513705547,
+          -7.714529101386367,
+          7.590929475047172,
+          0.18333988168305734,
+          304.41321101491593,
+          282.7577189708647,
+          0.0,
+          -13.407715950825292,
+          15.089389473147989,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 22026,
+          "simulation_time": 220.25999999994465,
+          "coverage": 0.9511129258388414,
+          "pose": [
+            258.1715680355471,
+            256.9619002284465,
+            0.793473513705547
+          ],
+          "state": [
+            258.1715680355471,
+            256.9619002284465,
+            0.793473513705547,
+            -7.714529101386367,
+            7.590929475047172,
+            0.18333988168305734,
+            304.41321101491593,
+            282.7577189708647,
+            0.0,
+            -13.407715950825292,
+            15.089389473147989,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          258.1715680355471,
+          256.9619002284465,
+          0.793473513705547,
+          -7.714529101386367,
+          7.590929475047172,
+          0.18333988168305734,
+          304.41321101491593,
+          282.7577189708647,
+          0.0,
+          -13.407715950825292,
+          15.089389473147989,
+          0.0
+        ],
+        "start_substep": 22026,
+        "start_time": 220.25999999994465,
+        "start_coverage": 0.9511129258388414,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 22352,
+        "end_time": 223.5199999999417,
+        "n_total": 326,
+        "end_state": [
+          258.0660620430148,
+          257.66626402381763,
+          0.8030391296644029,
+          0.0,
+          0.0,
+          0.0,
+          312.6391676939385,
+          274.8819695017919,
+          0.0,
+          -1.3921562950368682e-05,
+          1.3417308333057456e-05,
+          0.0
+        ],
+        "end_coverage": 0.9594608217411066,
+        "minimum_coverage": 0.9511129258388414,
+        "maximum_coverage": 0.9594608217411066,
+        "tail_minimum_coverage": 0.9594608217411066,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 122
+        }
+      },
+      "post_stop_coverage": 0.9594608217411066,
+      "final_pose": [
+        258.0660705566406,
+        257.666259765625,
+        0.8030391335487366
+      ],
+      "final_coverage": 0.9594608217411066,
+      "peak_coverage": 0.9511129258388414,
+      "reason": "first_hit_during_execution",
+      "replans": 20,
+      "started_pushes": 20,
+      "completed_pushes": 19,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 20
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 22352,
+      "frame_count": 7514,
+      "wall_clock_seconds": 10.606712112668902
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 0,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        241.5425567626953,
+        268.5169677734375,
+        -2.884148359298706
+      ],
+      "initial_tool": [
+        390.0,
+        304.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.2657831144772234,
+      "terminal_pose": [
+        255.19232177734375,
+        256.7251892089844,
+        -5.523591041564941
+      ],
+      "terminal_coverage": 0.9505036951921599,
+      "terminal_time": 171.509999999989,
+      "terminal_substep": 17151,
+      "terminal_frame": 5781,
+      "first_hit": {
+        "substep": 17151,
+        "simulation_time": 171.509999999989,
+        "coverage": 0.9505036951921599,
+        "pose": [
+          255.1923214395363,
+          256.7251856620266,
+          -5.523591274927487
+        ],
+        "state": [
+          255.1923214395363,
+          256.7251856620266,
+          -5.523591274927487,
+          2.5846660159531236,
+          -2.7216205283868917,
+          0.04106595476242084,
+          200.43720824396863,
+          266.71671867269276,
+          0.0,
+          3.442204391516296,
+          -3.7661407307086794,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 17151,
+          "simulation_time": 171.509999999989,
+          "coverage": 0.9505036951921599,
+          "pose": [
+            255.1923214395363,
+            256.7251856620266,
+            -5.523591274927487
+          ],
+          "state": [
+            255.1923214395363,
+            256.7251856620266,
+            -5.523591274927487,
+            2.5846660159531236,
+            -2.7216205283868917,
+            0.04106595476242084,
+            200.43720824396863,
+            266.71671867269276,
+            0.0,
+            3.442204391516296,
+            -3.7661407307086794,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          255.1923214395363,
+          256.7251856620266,
+          -5.523591274927487,
+          2.5846660159531236,
+          -2.7216205283868917,
+          0.04106595476242084,
+          200.43720824396863,
+          266.71671867269276,
+          0.0,
+          3.442204391516296,
+          -3.7661407307086794,
+          0.0
+        ],
+        "start_substep": 17151,
+        "start_time": 171.509999999989,
+        "start_coverage": 0.9505036951921599,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 17478,
+        "end_time": 174.77999999998602,
+        "n_total": 327,
+        "end_state": [
+          255.40958430626924,
+          256.64522916366593,
+          -5.521318579241692,
+          0.0,
+          0.0,
+          0.0,
+          189.56826972110548,
+          271.4534840371674,
+          0.0,
+          1.684072522457625e-05,
+          -7.423323608384233e-06,
+          0.0
+        ],
+        "end_coverage": 0.9544687998143142,
+        "minimum_coverage": 0.9505036951921599,
+        "maximum_coverage": 0.9544687998143142,
+        "tail_minimum_coverage": 0.9544687998143142,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9544687998143142,
+      "final_pose": [
+        255.4095916748047,
+        256.6452331542969,
+        -5.521318435668945
+      ],
+      "final_coverage": 0.9544687998143142,
+      "peak_coverage": 0.9505036951921599,
+      "reason": "first_hit_during_execution",
+      "replans": 21,
+      "started_pushes": 21,
+      "completed_pushes": 20,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 20,
+        "5.0": 1
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 17478,
+      "frame_count": 5893,
+      "wall_clock_seconds": 9.689224211033434
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 1,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        290.5891418457031,
+        457.7681884765625,
+        -2.2358109951019287
+      ],
+      "initial_tool": [
+        239.0,
+        254.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        255.8984375,
+        257.92205810546875,
+        0.7868962287902832
+      ],
+      "terminal_coverage": 0.950485315305786,
+      "terminal_time": 232.55999999993347,
+      "terminal_substep": 23256,
+      "terminal_frame": 7837,
+      "first_hit": {
+        "substep": 23256,
+        "simulation_time": 232.55999999993347,
+        "coverage": 0.950485315305786,
+        "pose": [
+          255.89843010165998,
+          257.9220518071495,
+          0.7868962512959345
+        ],
+        "state": [
+          255.89843010165998,
+          257.9220518071495,
+          0.7868962512959345,
+          1.260453725095754,
+          -1.2566828304620705,
+          -0.003006843716454734,
+          163.88700952519187,
+          356.8147767937544,
+          0.0,
+          1.273112638199673,
+          -1.265569204141534,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 23256,
+          "simulation_time": 232.55999999993347,
+          "coverage": 0.950485315305786,
+          "pose": [
+            255.89843010165998,
+            257.9220518071495,
+            0.7868962512959345
+          ],
+          "state": [
+            255.89843010165998,
+            257.9220518071495,
+            0.7868962512959345,
+            1.260453725095754,
+            -1.2566828304620705,
+            -0.003006843716454734,
+            163.88700952519187,
+            356.8147767937544,
+            0.0,
+            1.273112638199673,
+            -1.265569204141534,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          255.89843010165998,
+          257.9220518071495,
+          0.7868962512959345,
+          1.260453725095754,
+          -1.2566828304620705,
+          -0.003006843716454734,
+          163.88700952519187,
+          356.8147767937544,
+          0.0,
+          1.273112638199673,
+          -1.265569204141534,
+          0.0
+        ],
+        "start_substep": 23256,
+        "start_time": 232.55999999993347,
+        "start_coverage": 0.950485315305786,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 23583,
+        "end_time": 235.8299999999305,
+        "n_total": 327,
+        "end_state": [
+          255.96321273017426,
+          257.84684116531577,
+          0.7867292587144451,
+          0.0,
+          0.0,
+          0.0,
+          155.43075532666663,
+          365.2486746367593,
+          0.0,
+          1.3050337082760107e-05,
+          -1.3015680012736296e-05,
+          0.0
+        ],
+        "end_coverage": 0.9522838830691445,
+        "minimum_coverage": 0.950485315305786,
+        "maximum_coverage": 0.9522838830691445,
+        "tail_minimum_coverage": 0.9522838830691445,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9522838830691445,
+      "final_pose": [
+        255.9632110595703,
+        257.8468322753906,
+        0.7867292761802673
+      ],
+      "final_coverage": 0.9522838830691445,
+      "peak_coverage": 0.950485315305786,
+      "reason": "first_hit_during_execution",
+      "replans": 28,
+      "started_pushes": 28,
+      "completed_pushes": 27,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 22,
+        "10.0": 5,
+        "2.0": 1
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 23583,
+      "frame_count": 7949,
+      "wall_clock_seconds": 12.117921908386052
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 2,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        173.38540649414062,
+        251.6705322265625,
+        1.9743385314941406
+      ],
+      "initial_tool": [
+        385.0,
+        154.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        254.6758575439453,
+        254.8680877685547,
+        0.7910785675048828
+      ],
+      "terminal_coverage": 0.9568149089408078,
+      "terminal_time": 122.22000000002562,
+      "terminal_substep": 12222,
+      "terminal_frame": 4111,
+      "first_hit": {
+        "substep": 12222,
+        "simulation_time": 122.22000000002562,
+        "coverage": 0.9568149089408078,
+        "pose": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864
+        ],
+        "state": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864,
+          15.074264269338316,
+          -14.903974515841217,
+          -0.053371227784262044,
+          164.06862956731266,
+          355.0734089453789,
+          0.0,
+          15.87719402925294,
+          -14.665238766441698,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": false,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 12222,
+          "simulation_time": 122.22000000002562,
+          "coverage": 0.9568149089408078,
+          "pose": [
+            254.67586199205672,
+            254.86808287619627,
+            0.7910785478638864
+          ],
+          "state": [
+            254.67586199205672,
+            254.86808287619627,
+            0.7910785478638864,
+            15.074264269338316,
+            -14.903974515841217,
+            -0.053371227784262044,
+            164.06862956731266,
+            355.0734089453789,
+            0.0,
+            15.87719402925294,
+            -14.665238766441698,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": false,
+        "failure": null,
+        "initial_state": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864,
+          15.074264269338316,
+          -14.903974515841217,
+          -0.053371227784262044,
+          164.06862956731266,
+          355.0734089453789,
+          0.0,
+          15.87719402925294,
+          -14.665238766441698,
+          0.0
+        ],
+        "start_substep": 12222,
+        "start_time": 122.22000000002562,
+        "start_coverage": 0.9568149089408078,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 12608,
+        "end_time": 126.0800000000276,
+        "n_total": 386,
+        "end_state": [
+          255.35886037696235,
+          254.02076480571012,
+          0.7883883475319211,
+          0.0,
+          0.0,
+          0.0,
+          156.04041966492062,
+          363.0875731789696,
+          0.0,
+          4.763270894059994e-07,
+          -4.73836716817639e-07,
+          0.0
+        ],
+        "end_coverage": 0.9439046141873316,
+        "minimum_coverage": 0.9439046141873316,
+        "maximum_coverage": 0.9576435995408874,
+        "tail_minimum_coverage": 0.9439046141873316,
+        "stable_tail_substeps": 0,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 176,
+          "SETTLE": 0,
+          "VERIFY": 180
+        }
+      },
+      "post_stop_coverage": 0.9439046141873316,
+      "final_pose": [
+        255.35885620117188,
+        254.02076721191406,
+        0.7883883714675903
+      ],
+      "final_coverage": 0.9439046141873316,
+      "peak_coverage": 0.9568149089408078,
+      "reason": "first_hit_during_execution",
+      "replans": 12,
+      "started_pushes": 12,
+      "completed_pushes": 11,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 12
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 12608,
+      "frame_count": 4242,
+      "wall_clock_seconds": 6.662148389965296
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 3,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        195.684814453125,
+        230.24803161621094,
+        1.8929632902145386
+      ],
+      "initial_tool": [
+        374.0,
+        84.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0005848365926479893,
+      "terminal_pose": [
+        255.06260681152344,
+        256.0019836425781,
+        0.7991524934768677
+      ],
+      "terminal_coverage": 0.9591198252537245,
+      "terminal_time": 122.31000000002567,
+      "terminal_substep": 12231,
+      "terminal_frame": 4114,
+      "first_hit": {
+        "substep": 12231,
+        "simulation_time": 122.31000000002567,
+        "coverage": 0.9591198252537245,
+        "pose": [
+          255.06261373984742,
+          256.00199379872095,
+          0.7991524953609673
+        ],
+        "state": [
+          255.06261373984742,
+          256.00199379872095,
+          0.7991524953609673,
+          15.101829306884328,
+          -14.69200911889656,
+          0.027395673577363902,
+          155.66449940513448,
+          347.26053959928703,
+          0.0,
+          14.951584404790564,
+          -14.99969621746416,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 12231,
+          "simulation_time": 122.31000000002567,
+          "coverage": 0.9591198252537245,
+          "pose": [
+            255.06261373984742,
+            256.00199379872095,
+            0.7991524953609673
+          ],
+          "state": [
+            255.06261373984742,
+            256.00199379872095,
+            0.7991524953609673,
+            15.101829306884328,
+            -14.69200911889656,
+            0.027395673577363902,
+            155.66449940513448,
+            347.26053959928703,
+            0.0,
+            14.951584404790564,
+            -14.99969621746416,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          255.06261373984742,
+          256.00199379872095,
+          0.7991524953609673,
+          15.101829306884328,
+          -14.69200911889656,
+          0.027395673577363902,
+          155.66449940513448,
+          347.26053959928703,
+          0.0,
+          14.951584404790564,
+          -14.99969621746416,
+          0.0
+        ],
+        "start_substep": 12231,
+        "start_time": 122.31000000002567,
+        "start_coverage": 0.9591198252537245,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 12557,
+        "end_time": 125.57000000002733,
+        "n_total": 326,
+        "end_state": [
+          255.88107235338788,
+          255.29378213731445,
+          0.8005400980084233,
+          0.0,
+          0.0,
+          0.0,
+          147.5061293863036,
+          355.16054948700094,
+          0.0,
+          1.3872117693683308e-05,
+          -1.3453291917464695e-05,
+          0.0
+        ],
+        "end_coverage": 0.9614207320477745,
+        "minimum_coverage": 0.9591198252537245,
+        "maximum_coverage": 0.9635108337602053,
+        "tail_minimum_coverage": 0.9614207320477745,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 122
+        }
+      },
+      "post_stop_coverage": 0.9614207320477745,
+      "final_pose": [
+        255.88107299804688,
+        255.2937774658203,
+        0.8005400896072388
+      ],
+      "final_coverage": 0.9614207320477745,
+      "peak_coverage": 0.9591198252537245,
+      "reason": "first_hit_during_execution",
+      "replans": 12,
+      "started_pushes": 12,
+      "completed_pushes": 11,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 12
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 12557,
+      "frame_count": 4225,
+      "wall_clock_seconds": 6.8101964187808335
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 4,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        370.6920166015625,
+        342.4996337890625,
+        2.9923274517059326
+      ],
+      "initial_tool": [
+        340.0,
+        427.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        254.65626525878906,
+        253.5223388671875,
+        0.7706565260887146
+      ],
+      "terminal_coverage": 0.9503207350137747,
+      "terminal_time": 146.40000000001183,
+      "terminal_substep": 14640,
+      "terminal_frame": 4935,
+      "first_hit": {
+        "substep": 14640,
+        "simulation_time": 146.40000000001183,
+        "coverage": 0.9503207350137747,
+        "pose": [
+          254.65626068394818,
+          253.52233810446978,
+          0.7706565206194397
+        ],
+        "state": [
+          254.65626068394818,
+          253.52233810446978,
+          0.7706565206194397,
+          -8.421571929202084,
+          8.673601120454107,
+          -0.19477429341863584,
+          230.34981167138758,
+          209.1721336525927,
+          0.0,
+          -16.791728936762603,
+          13.668204426587314,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 14640,
+          "simulation_time": 146.40000000001183,
+          "coverage": 0.9503207350137747,
+          "pose": [
+            254.65626068394818,
+            253.52233810446978,
+            0.7706565206194397
+          ],
+          "state": [
+            254.65626068394818,
+            253.52233810446978,
+            0.7706565206194397,
+            -8.421571929202084,
+            8.673601120454107,
+            -0.19477429341863584,
+            230.34981167138758,
+            209.1721336525927,
+            0.0,
+            -16.791728936762603,
+            13.668204426587314,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          254.65626068394818,
+          253.52233810446978,
+          0.7706565206194397,
+          -8.421571929202084,
+          8.673601120454107,
+          -0.19477429341863584,
+          230.34981167138758,
+          209.1721336525927,
+          0.0,
+          -16.791728936762603,
+          13.668204426587314,
+          0.0
+        ],
+        "start_substep": 14640,
+        "start_time": 146.40000000001183,
+        "start_coverage": 0.9503207350137747,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 14966,
+        "end_time": 149.66000000000886,
+        "n_total": 326,
+        "end_state": [
+          253.9054928520315,
+          253.65852194524314,
+          0.760735013392583,
+          0.0,
+          0.0,
+          0.0,
+          238.11320810751272,
+          200.89576323442068,
+          0.0,
+          -1.3301186304098158e-05,
+          1.401388409818552e-05,
+          0.0
+        ],
+        "end_coverage": 0.9548197716492121,
+        "minimum_coverage": 0.9503207350137747,
+        "maximum_coverage": 0.9548374290229276,
+        "tail_minimum_coverage": 0.9548197716492121,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 122
+        }
+      },
+      "post_stop_coverage": 0.9548197716492121,
+      "final_pose": [
+        253.90548706054688,
+        253.6585235595703,
+        0.760735034942627
+      ],
+      "final_coverage": 0.9548197716492121,
+      "peak_coverage": 0.9503207350137747,
+      "reason": "first_hit_during_execution",
+      "replans": 18,
+      "started_pushes": 18,
+      "completed_pushes": 17,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 18
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 14966,
+      "frame_count": 5046,
+      "wall_clock_seconds": 7.8678121832199395
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 5,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        110.32650756835938,
+        342.2084655761719,
+        0.09629333764314651
+      ],
+      "initial_tool": [
+        318.0,
+        372.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        257.6376647949219,
+        258.121337890625,
+        0.7927447557449341
+      ],
+      "terminal_coverage": 0.9514182555624662,
+      "terminal_time": 165.17999999999475,
+      "terminal_substep": 16518,
+      "terminal_frame": 5555,
+      "first_hit": {
+        "substep": 16518,
+        "simulation_time": 165.17999999999475,
+        "coverage": 0.9514182555624662,
+        "pose": [
+          257.6376746166419,
+          258.1213288436776,
+          0.7927447536786856
+        ],
+        "state": [
+          257.6376746166419,
+          258.1213288436776,
+          0.7927447536786856,
+          2.5531517867801665,
+          -2.515910790914315,
+          -0.04593178545861811,
+          252.6041590091371,
+          317.0521113330173,
+          0.0,
+          3.910939887323074,
+          -3.6536886650810314,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 16518,
+          "simulation_time": 165.17999999999475,
+          "coverage": 0.9514182555624662,
+          "pose": [
+            257.6376746166419,
+            258.1213288436776,
+            0.7927447536786856
+          ],
+          "state": [
+            257.6376746166419,
+            258.1213288436776,
+            0.7927447536786856,
+            2.5531517867801665,
+            -2.515910790914315,
+            -0.04593178545861811,
+            252.6041590091371,
+            317.0521113330173,
+            0.0,
+            3.910939887323074,
+            -3.6536886650810314,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          257.6376746166419,
+          258.1213288436776,
+          0.7927447536786856,
+          2.5531517867801665,
+          -2.515910790914315,
+          -0.04593178545861811,
+          252.6041590091371,
+          317.0521113330173,
+          0.0,
+          3.910939887323074,
+          -3.6536886650810314,
+          0.0
+        ],
+        "start_substep": 16518,
+        "start_time": 165.17999999999475,
+        "start_coverage": 0.9514182555624662,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 16846,
+        "end_time": 168.45999999999177,
+        "n_total": 328,
+        "end_state": [
+          257.6984109085513,
+          257.900571780357,
+          0.7902028066358192,
+          0.0,
+          0.0,
+          0.0,
+          244.19836628847156,
+          325.38417137529177,
+          0.0,
+          1.373082562851457e-05,
+          -1.3601476552740372e-05,
+          0.0
+        ],
+        "end_coverage": 0.9537842657248965,
+        "minimum_coverage": 0.9514182555624662,
+        "maximum_coverage": 0.9537842657248965,
+        "tail_minimum_coverage": 0.9537842657248965,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 176,
+          "SETTLE": 0,
+          "VERIFY": 122
+        }
+      },
+      "post_stop_coverage": 0.9537842657248965,
+      "final_pose": [
+        257.69842529296875,
+        257.90057373046875,
+        0.790202796459198
+      ],
+      "final_coverage": 0.9537842657248965,
+      "peak_coverage": 0.9514182555624662,
+      "reason": "first_hit_during_execution",
+      "replans": 16,
+      "started_pushes": 16,
+      "completed_pushes": 15,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 15,
+        "5.0": 1
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 16846,
+      "frame_count": 5667,
+      "wall_clock_seconds": 8.308616594877094
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 6,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "initial_tool": [
+        228.0,
+        265.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.2515525189521748,
+      "terminal_pose": [
+        253.92849731445312,
+        254.4249725341797,
+        0.7416370511054993
+      ],
+      "terminal_coverage": 0.9509781753568305,
+      "terminal_time": 135.57000000002168,
+      "terminal_substep": 13557,
+      "terminal_frame": 4556,
+      "first_hit": {
+        "substep": 13557,
+        "simulation_time": 135.57000000002168,
+        "coverage": 0.9509781753568305,
+        "pose": [
+          253.9284931971837,
+          254.42496588240286,
+          0.7416370217181512
+        ],
+        "state": [
+          253.9284931971837,
+          254.42496588240286,
+          0.7416370217181512,
+          5.353149035484242,
+          4.903997827951849,
+          0.08960320300036072,
+          193.31681190306332,
+          209.71184818765497,
+          0.0,
+          8.13360110308145,
+          6.780431705522838,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 13557,
+          "simulation_time": 135.57000000002168,
+          "coverage": 0.9509781753568305,
+          "pose": [
+            253.9284931971837,
+            254.42496588240286,
+            0.7416370217181512
+          ],
+          "state": [
+            253.9284931971837,
+            254.42496588240286,
+            0.7416370217181512,
+            5.353149035484242,
+            4.903997827951849,
+            0.08960320300036072,
+            193.31681190306332,
+            209.71184818765497,
+            0.0,
+            8.13360110308145,
+            6.780431705522838,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          253.9284931971837,
+          254.42496588240286,
+          0.7416370217181512,
+          5.353149035484242,
+          4.903997827951849,
+          0.08960320300036072,
+          193.31681190306332,
+          209.71184818765497,
+          0.0,
+          8.13360110308145,
+          6.780431705522838,
+          0.0
+        ],
+        "start_substep": 13557,
+        "start_time": 135.57000000002168,
+        "start_coverage": 0.9509781753568305,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 13884,
+        "end_time": 138.8400000000187,
+        "n_total": 327,
+        "end_state": [
+          254.3911731733071,
+          254.8507958085511,
+          0.7466132539603632,
+          0.0,
+          0.0,
+          0.0,
+          184.75695558425582,
+          201.76892763666132,
+          0.0,
+          1.3463987506932249e-05,
+          1.2465161835901737e-05,
+          0.0
+        ],
+        "end_coverage": 0.9557146798386174,
+        "minimum_coverage": 0.9509781753568305,
+        "maximum_coverage": 0.9557146798386174,
+        "tail_minimum_coverage": 0.9557146798386174,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9557146798386174,
+      "final_pose": [
+        254.39117431640625,
+        254.85079956054688,
+        0.7466132640838623
+      ],
+      "final_coverage": 0.9557146798386174,
+      "peak_coverage": 0.9509781753568305,
+      "reason": "first_hit_during_execution",
+      "replans": 12,
+      "started_pushes": 12,
+      "completed_pushes": 11,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 11,
+        "10.0": 1
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 13884,
+      "frame_count": 4668,
+      "wall_clock_seconds": 7.56975731626153
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 7,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        349.41522216796875,
+        421.2309875488281,
+        1.7321842908859253
+      ],
+      "initial_tool": [
+        427.0,
+        300.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        257.45660400390625,
+        254.7489013671875,
+        0.7775307893753052
+      ],
+      "terminal_coverage": 0.9519689593780039,
+      "terminal_time": 131.73000000002517,
+      "terminal_substep": 13173,
+      "terminal_frame": 4440,
+      "first_hit": {
+        "substep": 13173,
+        "simulation_time": 131.73000000002517,
+        "coverage": 0.9519689593780039,
+        "pose": [
+          257.456604726027,
+          254.74890542696318,
+          0.7775307808498397
+        ],
+        "state": [
+          257.456604726027,
+          254.74890542696318,
+          0.7775307808498397,
+          -2.2193263152572564,
+          2.2545245375868204,
+          0.007156155569459513,
+          272.79467964695715,
+          248.84098667249032,
+          0.0,
+          -2.2519637893083777,
+          2.290540327711976,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 13173,
+          "simulation_time": 131.73000000002517,
+          "coverage": 0.9519689593780039,
+          "pose": [
+            257.456604726027,
+            254.74890542696318,
+            0.7775307808498397
+          ],
+          "state": [
+            257.456604726027,
+            254.74890542696318,
+            0.7775307808498397,
+            -2.2193263152572564,
+            2.2545245375868204,
+            0.007156155569459513,
+            272.79467964695715,
+            248.84098667249032,
+            0.0,
+            -2.2519637893083777,
+            2.290540327711976,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          257.456604726027,
+          254.74890542696318,
+          0.7775307808498397,
+          -2.2193263152572564,
+          2.2545245375868204,
+          0.007156155569459513,
+          272.79467964695715,
+          248.84098667249032,
+          0.0,
+          -2.2519637893083777,
+          2.290540327711976,
+          0.0
+        ],
+        "start_substep": 13173,
+        "start_time": 131.73000000002517,
+        "start_coverage": 0.9519689593780039,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 13500,
+        "end_time": 135.0000000000222,
+        "n_total": 327,
+        "end_state": [
+          257.34704585852046,
+          254.88538434838813,
+          0.7779240338432756,
+          0.0,
+          0.0,
+          0.0,
+          281.1463737179629,
+          240.3636478859475,
+          0.0,
+          -1.2925844660569878e-05,
+          1.3120478277049738e-05,
+          0.0
+        ],
+        "end_coverage": 0.9553605229875162,
+        "minimum_coverage": 0.9519689593780039,
+        "maximum_coverage": 0.9553605229875162,
+        "tail_minimum_coverage": 0.9553605229875162,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9553605229875162,
+      "final_pose": [
+        257.3470458984375,
+        254.88539123535156,
+        0.7779240608215332
+      ],
+      "final_coverage": 0.9553605229875162,
+      "peak_coverage": 0.9519689593780039,
+      "reason": "first_hit_during_execution",
+      "replans": 16,
+      "started_pushes": 16,
+      "completed_pushes": 15,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 13,
+        "10.0": 1,
+        "5.0": 1,
+        "2.0": 1
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 13500,
+      "frame_count": 4552,
+      "wall_clock_seconds": 7.006579708773643
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 8,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        129.12892150878906,
+        422.1703796386719,
+        -1.139073371887207
+      ],
+      "initial_tool": [
+        337.0,
+        180.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        255.8184814453125,
+        257.3456726074219,
+        0.7739383578300476
+      ],
+      "terminal_coverage": 0.9512037225909754,
+      "terminal_time": 135.210000000022,
+      "terminal_substep": 13521,
+      "terminal_frame": 4559,
+      "first_hit": {
+        "substep": 13521,
+        "simulation_time": 135.210000000022,
+        "coverage": 0.9512037225909754,
+        "pose": [
+          255.81848260205575,
+          257.34567570361315,
+          0.7739383581679996
+        ],
+        "state": [
+          255.81848260205575,
+          257.34567570361315,
+          0.7739383581679996,
+          2.7372793520164187,
+          -2.800746831796947,
+          0.04286583874754326,
+          200.9174460100085,
+          266.5396178697191,
+          0.0,
+          3.6292174179680536,
+          -3.897224638544643,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 13521,
+          "simulation_time": 135.210000000022,
+          "coverage": 0.9512037225909754,
+          "pose": [
+            255.81848260205575,
+            257.34567570361315,
+            0.7739383581679996
+          ],
+          "state": [
+            255.81848260205575,
+            257.34567570361315,
+            0.7739383581679996,
+            2.7372793520164187,
+            -2.800746831796947,
+            0.04286583874754326,
+            200.9174460100085,
+            266.5396178697191,
+            0.0,
+            3.6292174179680536,
+            -3.897224638544643,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          255.81848260205575,
+          257.34567570361315,
+          0.7739383581679996,
+          2.7372793520164187,
+          -2.800746831796947,
+          0.04286583874754326,
+          200.9174460100085,
+          266.5396178697191,
+          0.0,
+          3.6292174179680536,
+          -3.897224638544643,
+          0.0
+        ],
+        "start_substep": 13521,
+        "start_time": 135.210000000022,
+        "start_coverage": 0.9512037225909754,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 13849,
+        "end_time": 138.49000000001902,
+        "n_total": 328,
+        "end_state": [
+          256.04637926125355,
+          257.26555427588687,
+          0.7763106715569817,
+          0.0,
+          0.0,
+          0.0,
+          189.98523282228876,
+          271.11342671919704,
+          0.0,
+          1.7799505763638144e-05,
+          -7.541977821865701e-06,
+          0.0
+        ],
+        "end_coverage": 0.9559299404158718,
+        "minimum_coverage": 0.9512037225909754,
+        "maximum_coverage": 0.9559299404158718,
+        "tail_minimum_coverage": 0.9559299404158718,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 176,
+          "SETTLE": 0,
+          "VERIFY": 122
+        }
+      },
+      "post_stop_coverage": 0.9559299404158718,
+      "final_pose": [
+        256.04638671875,
+        257.26556396484375,
+        0.7763106822967529
+      ],
+      "final_coverage": 0.9559299404158718,
+      "peak_coverage": 0.9512037225909754,
+      "reason": "first_hit_during_execution",
+      "replans": 17,
+      "started_pushes": 17,
+      "completed_pushes": 16,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 16,
+        "5.0": 1
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 13849,
+      "frame_count": 4671,
+      "wall_clock_seconds": 7.449881962034851
+    },
+    {
+      "method": "lookup-multiscale",
+      "label": "四档推距检索＋hold · 在线停止",
+      "seed": 9,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        415.16522216796875,
+        195.12452697753906,
+        0.6480989456176758
+      ],
+      "initial_tool": [
+        218.0,
+        398.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        256.6808166503906,
+        254.13665771484375,
+        0.7843177318572998
+      ],
+      "terminal_coverage": 0.9514987983430794,
+      "terminal_time": 197.30999999996553,
+      "terminal_substep": 19731,
+      "terminal_frame": 6632,
+      "first_hit": {
+        "substep": 19731,
+        "simulation_time": 197.30999999996553,
+        "coverage": 0.9514987983430794,
+        "pose": [
+          256.6808309411651,
+          254.13666479337647,
+          0.7843177506152613
+        ],
+        "state": [
+          256.6808309411651,
+          254.13666479337647,
+          0.7843177506152613,
+          -2.30865510202861,
+          2.3136491005153466,
+          -2.582445156014875e-09,
+          267.2542102850725,
+          243.54041014525748,
+          0.0,
+          -2.3086547406359297,
+          2.313649461127971,
+          0.0
+        ],
+        "phase": "PUSH",
+        "success_threshold": 0.95,
+        "check_interval_substeps": 3
+      },
+      "first_hit_success": true,
+      "task_success": true,
+      "stable_success": true,
+      "stability_probe": {
+        "role": "post_first_hit_physical_stop_probe",
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 19731,
+          "simulation_time": 197.30999999996553,
+          "coverage": 0.9514987983430794,
+          "pose": [
+            256.6808309411651,
+            254.13666479337647,
+            0.7843177506152613
+          ],
+          "state": [
+            256.6808309411651,
+            254.13666479337647,
+            0.7843177506152613,
+            -2.30865510202861,
+            2.3136491005153466,
+            -2.582445156014875e-09,
+            267.2542102850725,
+            243.54041014525748,
+            0.0,
+            -2.3086547406359297,
+            2.313649461127971,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "stable_success": true,
+        "failure": null,
+        "initial_state": [
+          256.6808309411651,
+          254.13666479337647,
+          0.7843177506152613,
+          -2.30865510202861,
+          2.3136491005153466,
+          -2.582445156014875e-09,
+          267.2542102850725,
+          243.54041014525748,
+          0.0,
+          -2.3086547406359297,
+          2.313649461127971,
+          0.0
+        ],
+        "start_substep": 19731,
+        "start_time": 197.30999999996553,
+        "start_coverage": 0.9514987983430794,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "response_bank_comparable": false,
+        "stable_window_substeps": 30,
+        "stable_window_seconds": 0.3,
+        "thresholds": {
+          "coverage": 0.95,
+          "body_speed_px_s": 1e-07,
+          "body_angular_speed_rad_s": 1e-08,
+          "tool_speed_px_s": 0.0001
+        },
+        "end_substep": 20058,
+        "end_time": 200.57999999996255,
+        "n_total": 327,
+        "end_state": [
+          256.55377426878465,
+          254.26399630113113,
+          0.7843177504739945,
+          0.0,
+          0.0,
+          0.0,
+          275.6586607682398,
+          235.11777949679802,
+          0.0,
+          -1.3009069858926974e-05,
+          1.3037210624073206e-05,
+          0.0
+        ],
+        "end_coverage": 0.9548819641782555,
+        "minimum_coverage": 0.9514987983430794,
+        "maximum_coverage": 0.9548819641782555,
+        "tail_minimum_coverage": 0.9548819641782555,
+        "stable_tail_substeps": 30,
+        "phase_counts": {
+          "BRAKE": 30,
+          "RETRACT": 174,
+          "SETTLE": 0,
+          "VERIFY": 123
+        }
+      },
+      "post_stop_coverage": 0.9548819641782555,
+      "final_pose": [
+        256.55377197265625,
+        254.2639923095703,
+        0.7843177318572998
+      ],
+      "final_coverage": 0.9548819641782555,
+      "peak_coverage": 0.9514987983430794,
+      "reason": "first_hit_during_execution",
+      "replans": 18,
+      "started_pushes": 18,
+      "completed_pushes": 17,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 15,
+        "10.0": 2,
+        "5.0": 1
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 20058,
+      "frame_count": 6744,
+      "wall_clock_seconds": 9.188325768336654
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 0,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        241.5425567626953,
+        268.5169677734375,
+        -2.884148359298706
+      ],
+      "initial_tool": [
+        390.0,
+        304.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.2657831144772234,
+      "terminal_pose": [
+        -157.5108184814453,
+        379.03985595703125,
+        -1.9484500885009766
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 209.95999999995402,
+      "terminal_substep": 20996,
+      "terminal_frame": 7089,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        -157.5108184814453,
+        379.03985595703125,
+        -1.9484500885009766
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.343338102369915,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 20996,
+      "frame_count": 7090,
+      "wall_clock_seconds": 11.663228068035096
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 1,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        290.5891418457031,
+        457.7681884765625,
+        -2.2358109951019287
+      ],
+      "initial_tool": [
+        239.0,
+        254.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        -134.57786560058594,
+        556.3240966796875,
+        -1.8389811515808105
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 208.70999999995516,
+      "terminal_substep": 20871,
+      "terminal_frame": 7048,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        -134.57786560058594,
+        556.3240966796875,
+        -1.8389811515808105
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.0,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 20871,
+      "frame_count": 7049,
+      "wall_clock_seconds": 10.301332463975996
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 2,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        173.38540649414062,
+        251.6705322265625,
+        1.9743385314941406
+      ],
+      "initial_tool": [
+        385.0,
+        154.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        236.9313201904297,
+        110.82867431640625,
+        1.151173710823059
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 326.6699999998479,
+      "terminal_substep": 32667,
+      "terminal_frame": 10980,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        236.9313201904297,
+        110.82867431640625,
+        1.151173710823059
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.0,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 32667,
+      "frame_count": 10981,
+      "wall_clock_seconds": 14.080985167995095
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 3,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        195.684814453125,
+        230.24803161621094,
+        1.8929632902145386
+      ],
+      "initial_tool": [
+        374.0,
+        84.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0005848365926479893,
+      "terminal_pose": [
+        217.9279022216797,
+        117.25171661376953,
+        1.3221948146820068
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 352.4999999998244,
+      "terminal_substep": 35250,
+      "terminal_frame": 11841,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        217.9279022216797,
+        117.25171661376953,
+        1.3221948146820068
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.023162051761189528,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 35250,
+      "frame_count": 11842,
+      "wall_clock_seconds": 14.965504515450448
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 4,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        370.6920166015625,
+        342.4996337890625,
+        2.9923274517059326
+      ],
+      "initial_tool": [
+        340.0,
+        427.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        -45.819732666015625,
+        408.7769470214844,
+        4.402580738067627
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 212.53999999995168,
+      "terminal_substep": 21254,
+      "terminal_frame": 7175,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        -45.819732666015625,
+        408.7769470214844,
+        4.402580738067627
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.4100962603376348,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 21254,
+      "frame_count": 7176,
+      "wall_clock_seconds": 13.024287460837513
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 5,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        110.32650756835938,
+        342.2084655761719,
+        0.09629333764314651
+      ],
+      "initial_tool": [
+        318.0,
+        372.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        -214.58839416503906,
+        420.9075622558594,
+        -1.6685129404067993
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 220.94999999994403,
+      "terminal_substep": 22095,
+      "terminal_frame": 7456,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        -214.58839416503906,
+        420.9075622558594,
+        -1.6685129404067993
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.04709119804368607,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 22095,
+      "frame_count": 7457,
+      "wall_clock_seconds": 11.15175417624414
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 6,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        222.0164337158203,
+        216.38815307617188,
+        -0.8226748108863831
+      ],
+      "initial_tool": [
+        228.0,
+        265.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.2515525189521748,
+      "terminal_pose": [
+        -22.76760482788086,
+        401.4671325683594,
+        -1.1908559799194336
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 257.5999999999107,
+      "terminal_substep": 25760,
+      "terminal_frame": 8677,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        -22.76760482788086,
+        401.4671325683594,
+        -1.1908559799194336
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.5240604543523958,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 25760,
+      "frame_count": 8678,
+      "wall_clock_seconds": 14.253903788048774
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 7,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        349.41522216796875,
+        421.2309875488281,
+        1.7321842908859253
+      ],
+      "initial_tool": [
+        427.0,
+        300.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        54.127132415771484,
+        352.9444580078125,
+        -0.7595579624176025
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 225.41999999993996,
+      "terminal_substep": 22542,
+      "terminal_frame": 7605,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        54.127132415771484,
+        352.9444580078125,
+        -0.7595579624176025
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.3817758075970449,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 22542,
+      "frame_count": 7606,
+      "wall_clock_seconds": 13.449035943020135
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 8,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        129.12892150878906,
+        422.1703796386719,
+        -1.139073371887207
+      ],
+      "initial_tool": [
+        337.0,
+        180.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        -300.6387939453125,
+        462.183349609375,
+        -1.5550246238708496
+      ],
+      "terminal_coverage": 0.0,
+      "terminal_time": 208.5699999999553,
+      "terminal_substep": 20857,
+      "terminal_frame": 7043,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        -300.6387939453125,
+        462.183349609375,
+        -1.5550246238708496
+      ],
+      "final_coverage": 0.0,
+      "peak_coverage": 0.0,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 20857,
+      "frame_count": 7044,
+      "wall_clock_seconds": 10.364883967209607
+    },
+    {
+      "method": "rhp-contact",
+      "label": "RHP contact · 20px · 在线停止",
+      "seed": 9,
+      "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+      "environment": "pusht_legacy_no_wall_v1",
+      "success_threshold": 0.95,
+      "success_check_substeps": 3,
+      "success_protocol": "first_hit_then_separate_physical_stop_probe",
+      "initial_pose": [
+        415.16522216796875,
+        195.12452697753906,
+        0.6480989456176758
+      ],
+      "initial_tool": [
+        218.0,
+        398.0
+      ],
+      "goal_pose": [
+        256.0,
+        256.0,
+        0.7853981633974483
+      ],
+      "initial_coverage": 0.0,
+      "terminal_pose": [
+        357.33221435546875,
+        271.67425537109375,
+        1.4157541990280151
+      ],
+      "terminal_coverage": 0.18378432998847372,
+      "terminal_time": 293.6599999998779,
+      "terminal_substep": 29366,
+      "terminal_frame": 9879,
+      "first_hit": null,
+      "first_hit_success": false,
+      "task_success": false,
+      "stable_success": false,
+      "stability_probe": null,
+      "post_stop_coverage": null,
+      "final_pose": [
+        357.33221435546875,
+        271.67425537109375,
+        1.4157541990280151
+      ],
+      "final_coverage": 0.18378432998847372,
+      "peak_coverage": 0.19300656101519706,
+      "reason": "push_budget_exhausted",
+      "replans": 30,
+      "started_pushes": 30,
+      "completed_pushes": 30,
+      "budget": 30,
+      "budget_unit": "started_push_primitives",
+      "distance_histogram": {
+        "20.0": 30
+      },
+      "hold_count": 0,
+      "control_substeps_logged": 29366,
+      "frame_count": 9880,
+      "wall_clock_seconds": 15.125774662010372
+    }
+  ]
+}

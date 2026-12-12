@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-04",
+  "unit_and_physics_tests": {
+    "passed": 40,
+    "failed": 0
+  },
+  "http_integration_test": {
+    "passed": 1,
+    "failed": 0,
+    "scope": "HTTP页面/JPEG、P/E、reset后再次P/E、接触日志、保存NPZ",
+    "episode": "../lookup-web-smoke-final-20261204.npz"
+  },
+  "original_headless_entry": {
+    "passed": true,
+    "confirmed_pushes": 1,
+    "push_substeps": 90,
+    "output": "../lookup-headless-integration-v1/"
+  },
+  "current_runner_smoke": {
+    "passed": true,
+    "confirmed_pushes": 1,
+    "output": "../lookup-runner-final-smoke-v1/"
+  },
+  "playback_javascript": {
+    "syntax_passed": true,
+    "episodes_checked": 30,
+    "phase_boundary_renders_checked": 4492,
+    "controls_passed": true,
+    "environment": "Node DOM mock，未用真实浏览器做画面自动化"
+  },
+  "media": {
+    "all_input_and_output_hashes_verified": true,
+    "complete_decode_and_codec_check": "media/media-manifest.json"
+  },
+  "python_compile_passed": true,
+  "git_diff_check_passed": true,
+  "markdown_links_resolve": true,
+  "physics_audit": "physics_audit.json",
+  "execution_vs_current_source": "执行快照保留运行时源码；当前执行器增加旧查询拒绝，入口刷新手动E查询，runner仅修正原RHP尝试次数命名与离线展示。未重跑完整benchmark，物理状态记录和覆盖率不变。"
+}

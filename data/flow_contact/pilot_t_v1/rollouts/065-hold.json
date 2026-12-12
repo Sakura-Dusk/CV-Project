@@ -1,0 +1,19 @@
+{
+  "execution_id": "065-hold",
+  "role": "hold",
+  "n_total": 150,
+  "state_columns": [
+    "block_x",
+    "block_y",
+    "block_angle",
+    "block_vx",
+    "block_vy",
+    "block_omega",
+    "tool_x",
+    "tool_y",
+    "tool_angle",
+    "tool_vx",
+    "tool_vy",
+    "tool_omega"
+  ]
+}

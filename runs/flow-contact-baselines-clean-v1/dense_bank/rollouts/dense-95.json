@@ -1,0 +1,74 @@
+{
+  "candidate_id": 95,
+  "initial_pose": [
+    256.0,
+    196.0,
+    0.0
+  ],
+  "end_pose": [
+    261.8909009834948,
+    186.43731094610172,
+    0.11839227554263902
+  ],
+  "status": "ok",
+  "numeric_valid": true,
+  "contact_success": true,
+  "n_approach": 43,
+  "n_push": 90,
+  "n_total": 133,
+  "first_contact_substep": 43,
+  "first_contact_local_error_px": 1.4210854715202004e-14,
+  "first_contact_state": [
+    256.0,
+    196.0,
+    0.0,
+    0.0,
+    -5.8168601591787015,
+    0.06902674054007639,
+    220.4000000079996,
+    240.9911345829816,
+    0.0,
+    0.0,
+    -8.274212121853234,
+    0.0
+  ],
+  "first_contact_center": [
+    220.4000000079996,
+    240.9911345829816
+  ],
+  "previous_pd_target": [
+    220.4000000079996,
+    238.5
+  ],
+  "min_contact_distance_px": -0.13814358558243583,
+  "event_count": 90,
+  "contact_point_count": 90,
+  "execution_id": "dense-95",
+  "role": "dense_midpoint",
+  "parent_pair": [
+    54,
+    55
+  ],
+  "selection_policy_sha256": "138b1f5198f5ad2bb45cbb201439d82ac346d36e2ca2a5953bfe26d44cfd4f09",
+  "state_columns": [
+    "block_x",
+    "block_y",
+    "block_angle",
+    "block_vx",
+    "block_vy",
+    "block_omega",
+    "tool_x",
+    "tool_y",
+    "tool_angle",
+    "tool_vx",
+    "tool_vy",
+    "tool_omega"
+  ],
+  "phase_codes": {
+    "0": "approach",
+    "1": "post_contact_push",
+    "2": "hold"
+  },
+  "contact_normal_convention": "物体指向工具的外法向",
+  "impulse_convention": "每 arbiter/子步存一次，Pymunk total_impulse 对 shape A"
+}

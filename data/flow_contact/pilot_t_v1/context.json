@@ -1,0 +1,105 @@
+{
+  "environment_id": "pusht_legacy_no_wall_v1",
+  "primitive_id": "normal_approach_then_20px_90substeps_v1",
+  "units": {
+    "length": "px",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinates": "Pymunk xy；角度按 rotation=[[cos,-sin],[sin,cos]]；body position 为局部原点",
+  "initial_pose": [
+    256.0,
+    196.0,
+    0.0
+  ],
+  "center": [
+    256.0,
+    239.125
+  ],
+  "physical_parameters": {
+    "mass": 1.0,
+    "moment": 3000.0,
+    "center_of_gravity_local": [
+      0.0,
+      45.0
+    ],
+    "pusher_radius": 15.0,
+    "pusher_body_type": "KINEMATIC",
+    "shape_frictions": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "shape_elasticities": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gravity": [
+      0.0,
+      0.0
+    ],
+    "damping": 0.0,
+    "iterations": 10,
+    "collision_slop": 0.10000000149011612,
+    "collision_bias": 0.0017970074436457143,
+    "collision_persistence": 3,
+    "walls": 0,
+    "initial_state": [
+      256.0,
+      196.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      256.0,
+      179.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "primitive": {
+    "dt": 0.01,
+    "kp": 50.0,
+    "kv": 14.0,
+    "target_substeps": 3,
+    "nominal_control_hz": 30,
+    "actual_control_period_s": 0.03,
+    "precontact_gap_px": 2.0,
+    "approach_target_speed_px_s": 10.0,
+    "approach_max_substeps": 60,
+    "post_contact_targets": 30,
+    "post_contact_substeps": 90,
+    "post_contact_target_distance_px": 20.0,
+    "first_contact_tolerance_px": 2.0,
+    "preserve_velocities_at_contact": true,
+    "clip_targets": false,
+    "end_window": "公共 t0 到实际初触后90子步；无初触在60子步终止；误触即止"
+  },
+  "initialization": "每条新建space，调用_setup但不调用reset；去物理墙；angle后position；零速度与force/torque；刷新索引；t0前无积分",
+  "geometry": {
+    "material_count": 128,
+    "candidate_count": 64,
+    "length_scale": 169.7056274847714,
+    "material_sampling": "外轮廓半格等弧长",
+    "candidate_sampling": "合法区间分层、按长度分配"
+  },
+  "versions": {
+    "gym-pusht": "0.1.8",
+    "pymunk": "6.11.1",
+    "numpy": "1.26.4",
+    "shapely": "2.1.1"
+  },
+  "python": "3.12.15",
+  "git_commit": "e57f8ed8bd97f9f8bc9fe7cac5218dd53ff2172f",
+  "source_hashes": {
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/flow_contact_bank.py": "1bc9bfee6c3d6587d15a58a567a35efb505daf803df0e2c0d77aff79c6dcf686",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/.venv/lib/python3.12/site-packages/gym_pusht/envs/pusht.py": "8d3b6b7d065e46fb2bf945b196068cd6c96c107e9644b2606f5ac4d8e7452ff2"
+  },
+  "random_seed": null,
+  "randomness": "无随机采样；候选、执行、QC变换均显式固定",
+  "postprocessing_source_sha256": "d2436686192a8c5e88616b2ae6c5466cd4fad8c9f2d5f13a7483a78a1a3ceb3e",
+  "collection_source_snapshot": "source/flow_contact_bank_at_collection.py"
+}

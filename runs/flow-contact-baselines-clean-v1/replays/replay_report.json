@@ -1,0 +1,111 @@
+{
+  "execution_count": 8,
+  "requested_count": 8,
+  "passed": true,
+  "records": [
+    {
+      "execution": 1,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01250",
+      "candidate": 64,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 0.00020539719247677542,
+      "replayed_error": 0.00020539719247677542,
+      "absolute_score_difference": 0.0,
+      "passed": true
+    },
+    {
+      "execution": 2,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01308",
+      "candidate": 65,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 2.531572096701821e-05,
+      "replayed_error": 2.5315720967018217e-05,
+      "absolute_score_difference": 6.776263578034403e-21,
+      "passed": true
+    },
+    {
+      "execution": 3,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01397",
+      "candidate": 70,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 0.0011351448911500392,
+      "replayed_error": 0.001135144891150039,
+      "absolute_score_difference": 2.168404344971009e-19,
+      "passed": true
+    },
+    {
+      "execution": 4,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01256",
+      "candidate": 79,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 0.00015456619415482592,
+      "replayed_error": 0.00015456619415482592,
+      "absolute_score_difference": 0.0,
+      "passed": true
+    },
+    {
+      "execution": 5,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01255",
+      "candidate": 0,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 3.52799409297028e-05,
+      "replayed_error": 3.52799409297028e-05,
+      "absolute_score_difference": 0.0,
+      "passed": true
+    },
+    {
+      "execution": 6,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01259",
+      "candidate": 17,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 0.00018741838757086008,
+      "replayed_error": 0.00018741838757086005,
+      "absolute_score_difference": 2.710505431213761e-20,
+      "passed": true
+    },
+    {
+      "execution": 7,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01310",
+      "candidate": 22,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 3.0504384847773236e-05,
+      "replayed_error": 3.0504384847773232e-05,
+      "absolute_score_difference": 3.3881317890172014e-21,
+      "passed": true
+    },
+    {
+      "execution": 8,
+      "regime": "dense96",
+      "method": "lookup",
+      "query_id": "clean_01338",
+      "candidate": 27,
+      "status": "ok",
+      "flow_difference_rms_px": 0.0,
+      "offline_error": 3.8296571911209336e-05,
+      "replayed_error": 3.8296571911209336e-05,
+      "absolute_score_difference": 0.0,
+      "passed": true
+    }
+  ]
+}

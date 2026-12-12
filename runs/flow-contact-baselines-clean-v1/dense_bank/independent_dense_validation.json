@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "checksum_files": 73,
+  "source_hashes_unchanged": true,
+  "original_64_all_fields_exactly_preserved": true,
+  "selection_reproduced_from_original_bank_and_validation_only": true,
+  "eligible_midpoints": 56,
+  "selected_unique_midpoints": 32,
+  "new_real_executions": 32,
+  "event_count": 2880,
+  "max_midpoint_error_px": 0.0,
+  "max_initial_error_px": 0.0,
+  "max_flow_reconstruction_error_px": 5.684341886080802e-14,
+  "max_pd_target_error_px": 0.0,
+  "max_time_grid_error_s": 0.0,
+  "min_contact_normal_alignment": 0.9999999999999997,
+  "new_flow_minus_endpoint_interpolation_rms_px": {
+    "min": 0.014009657778152908,
+    "max": 0.04605323386182927
+  },
+  "test_used": false
+}

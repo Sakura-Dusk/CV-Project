@@ -1,0 +1,70 @@
+{
+  "candidate_id": 55,
+  "initial_pose": [
+    256.0,
+    196.0,
+    0.0
+  ],
+  "end_pose": [
+    262.02711726767114,
+    186.91752056919017,
+    0.12169834922120357
+  ],
+  "status": "ok",
+  "numeric_valid": true,
+  "contact_success": true,
+  "n_approach": 43,
+  "n_push": 90,
+  "n_total": 133,
+  "first_contact_substep": 43,
+  "first_contact_local_error_px": 7.105427357601002e-15,
+  "first_contact_state": [
+    256.0,
+    196.0,
+    0.0,
+    0.0,
+    -5.54750330055735,
+    0.07100804223419052,
+    217.60000000699966,
+    240.9911345829816,
+    0.0,
+    0.0,
+    -8.274212121853234,
+    0.0
+  ],
+  "first_contact_center": [
+    217.60000000699966,
+    240.9911345829816
+  ],
+  "previous_pd_target": [
+    217.60000000699966,
+    238.5
+  ],
+  "min_contact_distance_px": -0.13813880479551924,
+  "event_count": 90,
+  "contact_point_count": 90,
+  "execution_id": "058-bank-55",
+  "role": "response_bank",
+  "pilot": false,
+  "state_columns": [
+    "block_x",
+    "block_y",
+    "block_angle",
+    "block_vx",
+    "block_vy",
+    "block_omega",
+    "tool_x",
+    "tool_y",
+    "tool_angle",
+    "tool_vx",
+    "tool_vy",
+    "tool_omega"
+  ],
+  "phase_codes": {
+    "0": "approach",
+    "1": "post_contact_push",
+    "2": "hold"
+  },
+  "contact_normal_convention": "物体指向工具的外法向",
+  "impulse_convention": "每 arbiter/子步存一次，Pymunk total_impulse 对 shape A"
+}

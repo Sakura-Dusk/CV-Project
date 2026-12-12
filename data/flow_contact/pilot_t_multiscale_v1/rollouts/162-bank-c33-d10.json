@@ -1,0 +1,74 @@
+{
+  "candidate_id": 33,
+  "distance_px": 10.0,
+  "initial_pose": [
+    256.0,
+    196.0,
+    0.0
+  ],
+  "end_pose": [
+    254.38577464558028,
+    195.95057755273677,
+    0.06224262811902637
+  ],
+  "status": "ok",
+  "numeric_valid": true,
+  "contact_success": true,
+  "n_approach": 43,
+  "n_push": 90,
+  "n_total": 133,
+  "first_contact_substep": 43,
+  "first_contact_local_error_px": 0.0,
+  "first_contact_state": [
+    256.0,
+    196.0,
+    0.0,
+    -5.106754609813914,
+    0.0,
+    0.07342894127657351,
+    285.9911345829816,
+    284.13636363227323,
+    0.0,
+    -8.274212121853026,
+    0.0,
+    0.0
+  ],
+  "first_contact_center": [
+    285.9911345829816,
+    284.13636363227323
+  ],
+  "previous_pd_target": [
+    283.5,
+    284.13636363227323
+  ],
+  "min_contact_distance_px": -0.10397661076477935,
+  "event_count": 90,
+  "contact_point_count": 90,
+  "execution_id": "162-bank-c33-d10",
+  "role": "bank",
+  "primitive_id": "normal_approach_then_distance_90substeps_v1",
+  "collector_sha256": "bb6a8206c3e63d83d6648aec2c7a330d48eb27f42224a6ea99247aab9a170dc5",
+  "reused_recorder_sha256": "d2436686192a8c5e88616b2ae6c5466cd4fad8c9f2d5f13a7483a78a1a3ceb3e",
+  "base_response_bank_sha256": "6e149e13ca1dc4ed3f3f88a18610d5fccf41e9f5d89e771c302bd3bba1467099",
+  "state_columns": [
+    "block_x",
+    "block_y",
+    "block_angle",
+    "block_vx",
+    "block_vy",
+    "block_omega",
+    "tool_x",
+    "tool_y",
+    "tool_angle",
+    "tool_vx",
+    "tool_vy",
+    "tool_omega"
+  ],
+  "phase_codes": {
+    "0": "approach",
+    "1": "post_contact_push",
+    "2": "hold"
+  },
+  "contact_normal_convention": "物体指向工具的外法向",
+  "impulse_convention": "每 arbiter/子步存一次，Pymunk total_impulse 对 shape A"
+}

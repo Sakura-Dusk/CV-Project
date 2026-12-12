@@ -1,0 +1,279 @@
+{
+  "passed": true,
+  "schema_version": 1,
+  "counts": {
+    "candidate_contacts": 64,
+    "distance_scales": 4,
+    "responses": 256,
+    "new_response_executions": 192,
+    "reused_20px_responses": 64,
+    "repeat_qc_executions": 6,
+    "equivariance_qc_executions": 4,
+    "qc_executions": 10,
+    "total_new_physics_executions": 202,
+    "new_hold_executions": 0,
+    "debug_pushes": 0
+  },
+  "distance_reports": [
+    {
+      "distance_px": 2.0,
+      "provenance": "new_real_execution",
+      "observed": 64,
+      "numeric_valid": 64,
+      "contact_success": 64,
+      "status_counts": {
+        "ok": 64
+      },
+      "rms_flow_px": {
+        "min": 0.844084469691961,
+        "median": 1.2088010649157321,
+        "max": 1.4260891662915098
+      },
+      "total_substeps": [
+        133
+      ],
+      "linear_scaling_error_rms_px": {
+        "min": 0.007997337044209907,
+        "median": 0.062226740848413786,
+        "max": 0.08685017942288195
+      }
+    },
+    {
+      "distance_px": 5.0,
+      "provenance": "new_real_execution",
+      "observed": 64,
+      "numeric_valid": 64,
+      "contact_success": 64,
+      "status_counts": {
+        "ok": 64
+      },
+      "rms_flow_px": {
+        "min": 2.097302940648907,
+        "median": 3.0042115515110224,
+        "max": 3.5355091585637615
+      },
+      "total_substeps": [
+        133
+      ],
+      "linear_scaling_error_rms_px": {
+        "min": 0.009720414554203582,
+        "median": 0.1281808647052065,
+        "max": 0.187281850027731
+      }
+    },
+    {
+      "distance_px": 10.0,
+      "provenance": "new_real_execution",
+      "observed": 64,
+      "numeric_valid": 64,
+      "contact_success": 64,
+      "status_counts": {
+        "ok": 64
+      },
+      "rms_flow_px": {
+        "min": 4.196880159775213,
+        "median": 6.023275237445009,
+        "max": 7.052385739004308
+      },
+      "total_substeps": [
+        133
+      ],
+      "linear_scaling_error_rms_px": {
+        "min": 0.03807340723162156,
+        "median": 0.17193742060106348,
+        "max": 0.2565830106941558
+      }
+    },
+    {
+      "distance_px": 20.0,
+      "provenance": "reused_base",
+      "observed": 64,
+      "numeric_valid": 64,
+      "contact_success": 64,
+      "status_counts": {
+        "ok": 64
+      },
+      "rms_flow_px": {
+        "min": 8.474277933824355,
+        "median": 12.214993395076238,
+        "max": 14.180918292471857
+      },
+      "total_substeps": [
+        133
+      ],
+      "linear_scaling_error_rms_px": null
+    }
+  ],
+  "qc": [
+    {
+      "execution": "193-repeat-c08-d02",
+      "role": "repeat",
+      "candidate_id": 8,
+      "distance_px": 2.0,
+      "rotation": 0.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "flow_rms_difference_px": 0.0,
+      "passed": true
+    },
+    {
+      "execution": "194-repeat-c45-d02",
+      "role": "repeat",
+      "candidate_id": 45,
+      "distance_px": 2.0,
+      "rotation": 0.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "flow_rms_difference_px": 0.0,
+      "passed": true
+    },
+    {
+      "execution": "195-repeat-c24-d05",
+      "role": "repeat",
+      "candidate_id": 24,
+      "distance_px": 5.0,
+      "rotation": 0.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "flow_rms_difference_px": 0.0,
+      "passed": true
+    },
+    {
+      "execution": "196-repeat-c48-d05",
+      "role": "repeat",
+      "candidate_id": 48,
+      "distance_px": 5.0,
+      "rotation": 0.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "flow_rms_difference_px": 0.0,
+      "passed": true
+    },
+    {
+      "execution": "197-repeat-c40-d10",
+      "role": "repeat",
+      "candidate_id": 40,
+      "distance_px": 10.0,
+      "rotation": 0.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "flow_rms_difference_px": 0.0,
+      "passed": true
+    },
+    {
+      "execution": "198-repeat-c56-d10",
+      "role": "repeat",
+      "candidate_id": 56,
+      "distance_px": 10.0,
+      "rotation": 0.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "flow_rms_difference_px": 0.0,
+      "passed": true
+    },
+    {
+      "execution": "199-equivariance-c08-d02",
+      "role": "equivariance",
+      "candidate_id": 8,
+      "distance_px": 2.0,
+      "rotation": 0.37,
+      "translation": [
+        23.0,
+        -17.0
+      ],
+      "flow_rms_difference_px": 1.4742870979396932e-13,
+      "passed": true
+    },
+    {
+      "execution": "200-equivariance-c32-d05",
+      "role": "equivariance",
+      "candidate_id": 32,
+      "distance_px": 5.0,
+      "rotation": -0.83,
+      "translation": [
+        -31.0,
+        12.0
+      ],
+      "flow_rms_difference_px": 3.1525934419979787e-13,
+      "passed": true
+    },
+    {
+      "execution": "201-equivariance-c40-d10",
+      "role": "equivariance",
+      "candidate_id": 40,
+      "distance_px": 10.0,
+      "rotation": 1.29,
+      "translation": [
+        10.0,
+        25.0
+      ],
+      "flow_rms_difference_px": 3.61120794129857e-14,
+      "passed": true
+    },
+    {
+      "execution": "202-equivariance-c56-d20",
+      "role": "equivariance",
+      "candidate_id": 56,
+      "distance_px": 20.0,
+      "rotation": -1.11,
+      "translation": [
+        -19.0,
+        -21.0
+      ],
+      "flow_rms_difference_px": 1.6667484651427439e-13,
+      "passed": true
+    }
+  ],
+  "max_trajectory_validation_errors": {
+    "flow_additivity_px": 0.0,
+    "tool_pd_px_s": 0.0,
+    "initial_material_px": 0.0,
+    "target_sequence_px": 0.0,
+    "tool_integration_px": 2.83176260218454e-14,
+    "flow_reconstruction_px": 5.684341886080802e-14
+  },
+  "twenty_px_reused_fields_exact": [
+    "flow_exec",
+    "flow_approach",
+    "flow_post",
+    "end_poses",
+    "observed_mask",
+    "numeric_valid_mask",
+    "contact_success",
+    "status",
+    "n_total",
+    "n_approach",
+    "n_push",
+    "first_contact_error",
+    "rollout_id"
+  ],
+  "geometry_byte_identical": true,
+  "hold_note": "flow_hold取原实测hold轨迹第133步；flow_hold_by_window保留每个响应n_total的严格同窗值；原静止hold全为0",
+  "all_windows_equal": true,
+  "physical_scaling_note": "2/5/10px响应全部真实执行；和20px线性缩放的差值仅用于诊断，不参与标签生成",
+  "source_input_sha256": {
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/manifest-bank.json": "fa7b089f7e330e6275b53e93a4e3b16bd05a184839d629300a0972e63de3b85a",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/geometry.npz": "4d12b36e1ce3b1fec47fbf9b99c731f0f07da744c275fc8c7278253c24ae7e66",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/response_bank.npz": "6e149e13ca1dc4ed3f3f88a18610d5fccf41e9f5d89e771c302bd3bba1467099",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1/context.json": "1f681604ff9853c7851d275c38462d322f3630ffc94d6ff65efa90f0badc96ab",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/flow_contact_bank.py": "d2436686192a8c5e88616b2ae6c5466cd4fad8c9f2d5f13a7483a78a1a3ceb3e",
+    "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/.venv/lib/python3.12/site-packages/gym_pusht/envs/pusht.py": "8d3b6b7d065e46fb2bf945b196068cd6c96c107e9644b2606f5ac4d8e7452ff2"
+  },
+  "limitations": [
+    "固定T/固定物理/静止初态；多推距是控制原语扩展，不是新物理上下文",
+    "本响应覆盖完整90子步终态；中途命中提前结束与制动停稳需闭环单独评测",
+    "原始arbiter冲量保留solver缓存语义，仅用于诊断，不能直接按事件累加净冲量"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "candidate_id": 8,
+  "initial_pose": [
+    279.0,
+    179.0,
+    0.37
+  ],
+  "end_pose": [
+    273.8719611060081,
+    192.2212579098764,
+    0.37
+  ],
+  "status": "ok",
+  "numeric_valid": true,
+  "contact_success": true,
+  "n_approach": 43,
+  "n_push": 90,
+  "n_total": 133,
+  "first_contact_substep": 43,
+  "first_contact_local_error_px": 1.7112135109858138e-13,
+  "first_contact_state": [
+    279.0,
+    179.0,
+    0.37,
+    -2.992082790613566,
+    7.714274224548404,
+    -3.3158661002138005e-16,
+    284.42102560786964,
+    165.02335528662599,
+    0.0,
+    -2.9920827906132796,
+    7.714274224548516,
+    0.0
+  ],
+  "first_contact_center": [
+    284.42102560786964,
+    165.02335528662599
+  ],
+  "previous_pd_target": [
+    283.520192899562,
+    167.34590817992458
+  ],
+  "min_contact_distance_px": -0.1382253266547897,
+  "event_count": 90,
+  "contact_point_count": 90,
+  "execution_id": "072-equivariance-08",
+  "role": "equivariance",
+  "rotation": 0.37,
+  "translation": [
+    23.0,
+    -17.0
+  ],
+  "state_columns": [
+    "block_x",
+    "block_y",
+    "block_angle",
+    "block_vx",
+    "block_vy",
+    "block_omega",
+    "tool_x",
+    "tool_y",
+    "tool_angle",
+    "tool_vx",
+    "tool_vy",
+    "tool_omega"
+  ],
+  "phase_codes": {
+    "0": "approach",
+    "1": "post_contact_push",
+    "2": "hold"
+  },
+  "contact_normal_convention": "物体指向工具的外法向",
+  "impulse_convention": "每 arbiter/子步存一次，Pymunk total_impulse 对 shape A",
+  "rotation_pivot_world": [
+    256.0,
+    196.0
+  ],
+  "effective_se2_translation": [
+    111.20082418998771,
+    -96.30971032181304
+  ],
+  "transform_convention": "x'=R(x-pivot)+pivot+translation=R*x+effective_se2_translation"
+}

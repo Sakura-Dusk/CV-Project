@@ -41,6 +41,7 @@ from pusht_rhp_adapter import (
     draw_overlay,
     load_official_rhp,
 )
+from pusht_contact_pipeline import BANK_BACKENDS, DEFAULT_BANK, DEFAULT_RHP, make_adapter, configure_environment, executor_options
 
 
 def parse_args() -> argparse.Namespace:
@@ -49,10 +50,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
         "--backend",
-        choices=("rhp", "geometry", "compare", "dry-run"),
+        choices=("rhp", "geometry", "compare", "dry-run", "lookup", "lookup-multiscale", "rhp-contact"),
         help="prediction backend; geometry is a 2D model-driven baseline",
     )
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--bank-dir", type=Path, default=DEFAULT_BANK)
     parser.add_argument("--points", type=int, default=64)
     parser.add_argument(
         "--damping",
@@ -277,7 +279,12 @@ def main() -> None:
     args = parse_args()
     selected_backend = "dry-run" if args.dry_run else args.backend
     secondary_backend = None
-    if selected_backend == "dry-run":
+    if selected_backend in BANK_BACKENDS:
+        if args.flow_planner != "linear":
+            raise SystemExit("响应库演示当前只支持无墙 linear 短目标；BIT* 的墙约束需单独适配")
+        adapter = make_adapter(selected_backend, args.points, args.bank_dir, args.rhp_root or DEFAULT_RHP)
+        backend = adapter.predictor
+    elif selected_backend == "dry-run":
         backend = DryRunRHPBackend()
     elif selected_backend == "geometry":
         backend = PlanarFlowGeometryBackend()
@@ -310,8 +317,13 @@ def main() -> None:
     env.control_hz = 30
     env.k_p = 50.0
     env.k_v = 14.0
-    adapter = RHP2DAdapter(backend, point_count=args.points)
-    executor = ContactAwareExecutor(env)
+    if selected_backend not in BANK_BACKENDS:
+        adapter = RHP2DAdapter(backend, point_count=args.points)
+        executor = ContactAwareExecutor(env)
+    else:
+        from pusht_lookup_executor import BankPrimitiveExecutor
+        # 在reset之后构造，逐物理控制窗口绘制真实连续轨迹。
+        executor = None
     if args.flow_planner == "bitstar":
         if args.rhp_root is None:
             raise SystemExit("--flow-planner bitstar requires --rhp-root")
@@ -335,6 +347,9 @@ def main() -> None:
 
     try:
         env.reset(seed=args.seed)
+        configure_environment(env, adapter, selected_backend)
+        if selected_backend in BANK_BACKENDS:
+            executor = BankPrimitiveExecutor(env, frame_callback=lambda inp, pred, exe: exe._draw(inp, pred), **executor_options(selected_backend))
         prediction: RHP2DPrediction | None = None
         secondary_prediction: RHP2DPrediction | None = None
         adapter_input: RHPInput | None = None
@@ -370,7 +385,11 @@ def main() -> None:
                         auto_requested = True
                     elif event.key == pygame.K_r:
                         env.reset()
-                        executor.reset()
+                        configure_environment(env, adapter, selected_backend)
+                        if selected_backend in BANK_BACKENDS:
+                            executor = BankPrimitiveExecutor(env, frame_callback=lambda inp, pred, exe: exe._draw(inp, pred), **executor_options(selected_backend))
+                        else:
+                            executor.reset()
                         prediction = None
                         secondary_prediction = None
                         adapter_input = None
@@ -383,7 +402,12 @@ def main() -> None:
 
             if auto_requested:
                 for _ in range(args.max_replans):
-                    if flow_planner.reached(env.current_pose(), env.goal_pose):
+                    if selected_backend in BANK_BACKENDS and not executor.prepare_for_observation():
+                        break
+                    if getattr(executor, "first_hit_success", False):
+                        terminated = True
+                        break
+                    if selected_backend not in BANK_BACKENDS and flow_planner.reached(env.current_pose(), env.goal_pose):
                         break
                     adapter_input, prediction, short_target = predict_short_flow(
                         env,
@@ -397,22 +421,36 @@ def main() -> None:
                             short_target,
                         )
                     executor.execute(adapter_input, prediction)
-                    if env._get_coverage() > env.success_threshold:
+                    if getattr(executor, "last_result", {}).get("stopped"):
+                        break
+                    if getattr(executor, "first_hit_success", False) or env._get_coverage() > env.success_threshold:
                         terminated = True
                         break
             elif execute_requested and prediction is not None and adapter_input is not None:
-                executor.execute(adapter_input, prediction)
-                terminated = env._get_coverage() > env.success_threshold
-            else:
+                if selected_backend not in BANK_BACKENDS or executor.prepare_for_observation():
+                    if selected_backend in BANK_BACKENDS:
+                        adapter_input, prediction, short_target = predict_short_flow(env, adapter, flow_planner)
+                    executor.execute(adapter_input, prediction)
+                terminated = getattr(executor, "first_hit_success", False) or env._get_coverage() > env.success_threshold
+            elif not (selected_backend in BANK_BACKENDS and (
+                    getattr(executor, "first_hit_success", False) or env._get_coverage() > env.success_threshold)):
                 mouse_x, mouse_y = pygame.mouse.get_pos()
-                _, _, terminated, _, _ = env.step(
-                    np.array([mouse_x, mouse_y], dtype=np.float32)
-                )
+                manual_target = np.array([mouse_x, mouse_y], dtype=np.float32)
+                if selected_backend in BANK_BACKENDS:
+                    for _ in range(3):
+                        executor._advance(manual_target, "MANUAL")
+                    terminated = env._get_coverage() > env.success_threshold
+                else:
+                    _, _, terminated, _, _ = env.step(manual_target)
                 env.render()
 
-            if terminated:
+            if terminated and selected_backend not in BANK_BACKENDS:
                 env.reset()
-                executor.reset()
+                configure_environment(env, adapter, selected_backend)
+                if selected_backend in BANK_BACKENDS:
+                    executor = BankPrimitiveExecutor(env, frame_callback=lambda inp, pred, exe: exe._draw(inp, pred), **executor_options(selected_backend))
+                else:
+                    executor.reset()
                 prediction = None
                 secondary_prediction = None
                 adapter_input = None

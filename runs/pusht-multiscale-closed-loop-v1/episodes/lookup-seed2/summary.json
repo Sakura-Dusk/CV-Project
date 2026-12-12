@@ -1,0 +1,4662 @@
+{
+  "method": "lookup",
+  "label": "固定20px检索 · 在线停止",
+  "seed": 2,
+  "flow_source": "ShortFlowPlanner 的参考flow，非独立模型预测",
+  "environment": "pusht_legacy_no_wall_v1",
+  "success_threshold": 0.95,
+  "success_check_substeps": 3,
+  "success_protocol": "first_hit_then_separate_physical_stop_probe",
+  "initial_pose": [
+    173.38540649414062,
+    251.6705322265625,
+    1.9743385314941406
+  ],
+  "initial_tool": [
+    385.0,
+    154.0
+  ],
+  "goal_pose": [
+    256.0,
+    256.0,
+    0.7853981633974483
+  ],
+  "initial_coverage": 0.0,
+  "terminal_pose": [
+    254.6758575439453,
+    254.8680877685547,
+    0.7910785675048828
+  ],
+  "terminal_coverage": 0.9568149089408078,
+  "terminal_time": 122.22000000002562,
+  "terminal_substep": 12222,
+  "terminal_frame": 4111,
+  "first_hit": {
+    "substep": 12222,
+    "simulation_time": 122.22000000002562,
+    "coverage": 0.9568149089408078,
+    "pose": [
+      254.67586199205672,
+      254.86808287619627,
+      0.7910785478638864
+    ],
+    "state": [
+      254.67586199205672,
+      254.86808287619627,
+      0.7910785478638864,
+      15.074264269338316,
+      -14.903974515841217,
+      -0.053371227784262044,
+      164.06862956731266,
+      355.0734089453789,
+      0.0,
+      15.87719402925294,
+      -14.665238766441698,
+      0.0
+    ],
+    "phase": "PUSH",
+    "success_threshold": 0.95,
+    "check_interval_substeps": 3
+  },
+  "first_hit_success": true,
+  "task_success": true,
+  "stable_success": false,
+  "stability_probe": {
+    "role": "post_first_hit_physical_stop_probe",
+    "first_hit_success": true,
+    "first_hit": {
+      "substep": 12222,
+      "simulation_time": 122.22000000002562,
+      "coverage": 0.9568149089408078,
+      "pose": [
+        254.67586199205672,
+        254.86808287619627,
+        0.7910785478638864
+      ],
+      "state": [
+        254.67586199205672,
+        254.86808287619627,
+        0.7910785478638864,
+        15.074264269338316,
+        -14.903974515841217,
+        -0.053371227784262044,
+        164.06862956731266,
+        355.0734089453789,
+        0.0,
+        15.87719402925294,
+        -14.665238766441698,
+        0.0
+      ],
+      "phase": "PUSH",
+      "success_threshold": 0.95,
+      "check_interval_substeps": 3
+    },
+    "stable_success": false,
+    "failure": null,
+    "initial_state": [
+      254.67586199205672,
+      254.86808287619627,
+      0.7910785478638864,
+      15.074264269338316,
+      -14.903974515841217,
+      -0.053371227784262044,
+      164.06862956731266,
+      355.0734089453789,
+      0.0,
+      15.87719402925294,
+      -14.665238766441698,
+      0.0
+    ],
+    "start_substep": 12222,
+    "start_time": 122.22000000002562,
+    "start_coverage": 0.9568149089408078,
+    "pusher_teleports": 0,
+    "block_teleports": 0,
+    "response_bank_comparable": false,
+    "stable_window_substeps": 30,
+    "stable_window_seconds": 0.3,
+    "thresholds": {
+      "coverage": 0.95,
+      "body_speed_px_s": 1e-07,
+      "body_angular_speed_rad_s": 1e-08,
+      "tool_speed_px_s": 0.0001
+    },
+    "end_substep": 12608,
+    "end_time": 126.0800000000276,
+    "n_total": 386,
+    "end_state": [
+      255.35886037696235,
+      254.02076480571012,
+      0.7883883475319211,
+      0.0,
+      0.0,
+      0.0,
+      156.04041966492062,
+      363.0875731789696,
+      0.0,
+      4.763270894059994e-07,
+      -4.73836716817639e-07,
+      0.0
+    ],
+    "end_coverage": 0.9439046141873316,
+    "minimum_coverage": 0.9439046141873316,
+    "maximum_coverage": 0.9576435995408874,
+    "tail_minimum_coverage": 0.9439046141873316,
+    "stable_tail_substeps": 0,
+    "phase_counts": {
+      "BRAKE": 30,
+      "RETRACT": 176,
+      "SETTLE": 0,
+      "VERIFY": 180
+    }
+  },
+  "post_stop_coverage": 0.9439046141873316,
+  "final_pose": [
+    255.35885620117188,
+    254.02076721191406,
+    0.7883883714675903
+  ],
+  "final_coverage": 0.9439046141873316,
+  "peak_coverage": 0.9568149089408078,
+  "reason": "first_hit_during_execution",
+  "replans": 12,
+  "started_pushes": 12,
+  "completed_pushes": 11,
+  "budget": 30,
+  "budget_unit": "started_push_primitives",
+  "distance_histogram": {
+    "20.0": 12
+  },
+  "hold_count": 0,
+  "control_substeps_logged": 12608,
+  "frame_count": 4242,
+  "wall_clock_seconds": 7.005751173943281,
+  "pushes": [
+    {
+      "replan": 1,
+      "observation_pose": [
+        173.38540649414062,
+        251.6705322265625,
+        1.9743385314941406
+      ],
+      "short_target": [
+        185.5129852294922,
+        252.30609130859375,
+        1.7998056411743164
+      ],
+      "contact": [
+        132.915283203125,
+        270.0555419921875
+      ],
+      "direction": [
+        0.9196758270263672,
+        0.39267846941947937
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 26,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.0010338981347427733,
+        "rms_error_px": 5.456763352078948,
+        "hold_normalized_error": 0.008322266241347628,
+        "effective_normalized_error": 0.0010338981347427733,
+        "effective_rms_error_px": 5.456763352078948,
+        "gap_over_hold": -0.007288368106604854,
+        "improvement_over_hold": 0.007288368106604854,
+        "desired_flow_rms_px": 15.48164292802323,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 47,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 0,
+        "initial_state": [
+          173.38541141585057,
+          251.67053258792123,
+          1.9743385564396059,
+          0.0,
+          0.0,
+          0.0,
+          385.0,
+          154.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "initial_time": 0.0,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 5,
+        "n_total": 5,
+        "n_retract": 0,
+        "n_settle": 5,
+        "end_state": [
+          173.38541141585057,
+          251.67053258792123,
+          1.9743385564396059,
+          0.0,
+          0.0,
+          0.0,
+          385.0,
+          154.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_time": 0.05,
+        "contact_event_count": 0,
+        "object_drift_max_px": 0.0,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          173.38541141585057,
+          251.67053258792123,
+          1.9743385564396059,
+          0.0,
+          0.0,
+          0.0,
+          385.0,
+          154.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "observation_time": 0.05,
+        "start_substep": 5,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 1346,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          173.38541141585057,
+          251.67053258792123,
+          1.9743385564396059,
+          5.600999651086316,
+          2.3914863589238062,
+          -0.06658606524645555,
+          119.12829904016084,
+          264.1688464567199,
+          0.0,
+          7.609594523771566,
+          3.2491007317922422,
+          0.0
+        ],
+        "primitive_initial_state": [
+          173.38541141585057,
+          251.67053258792123,
+          1.9743385564396059,
+          0.0,
+          0.0,
+          0.0,
+          117.28079075850822,
+          263.38001658211937,
+          0.0,
+          2.1873451190666814e-05,
+          -5.47095994706243e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 15.485091409168898,
+        "primitive_initial_time": 13.539999999999756,
+        "primitive_start_substep": 1354,
+        "precontact_target": [
+          117.28079441186593,
+          263.3800074443874
+        ],
+        "precontact_position_error_px": 9.840994272428001e-06,
+        "precontact_tool_speed_px_s": 5.892018449756092e-05,
+        "candidate_local": [
+          32.799997722225754,
+          30.0
+        ],
+        "normal_local": [
+          0.0,
+          1.0
+        ],
+        "first_contact_substep": 1397,
+        "first_contact_time": 13.969999999999747,
+        "previous_pd_target": [
+          121.41933555345098,
+          265.14706070317953
+        ],
+        "first_contact_local_error_px": 8.072363471001154e-07,
+        "initial_pose": [
+          173.38541141585057,
+          251.67053258792123,
+          1.9743385564396059
+        ],
+        "end_pose": [
+          184.87650384513304,
+          250.36329772683953,
+          1.8600363388040466
+        ],
+        "flow_exec_vertices": [
+          [
+            5.043815637465542,
+            -3.6343414476187945
+          ],
+          [
+            17.938369221099407,
+            1.0198717254554026
+          ],
+          [
+            16.774815927830886,
+            4.24351012136384
+          ],
+          [
+            11.939358333968158,
+            2.4981801814610662
+          ],
+          [
+            8.448698454162567,
+            12.169095369186465
+          ],
+          [
+            5.225060058254073,
+            11.00554207591793
+          ],
+          [
+            8.715719938059692,
+            1.3346268881925027
+          ],
+          [
+            3.8802623441969786,
+            -0.41070305171029986
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            5.043815637465542,
+            -3.6343414476187945
+          ],
+          [
+            17.938369221099407,
+            1.0198717254554026
+          ],
+          [
+            16.774815927830886,
+            4.24351012136384
+          ],
+          [
+            11.939358333968158,
+            2.4981801814610662
+          ],
+          [
+            8.448698454162567,
+            12.169095369186465
+          ],
+          [
+            5.225060058254073,
+            11.00554207591793
+          ],
+          [
+            8.715719938059692,
+            1.3346268881925027
+          ],
+          [
+            3.8802623441969786,
+            -0.41070305171029986
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          184.87650384513304,
+          250.36329772683953,
+          1.8600363388040466,
+          15.074143133913381,
+          4.4858435425233365,
+          -0.17621994331901963,
+          132.26220000974607,
+          269.7766927207051,
+          0.0,
+          20.042571768962365,
+          8.557675451408555,
+          0.0
+        ],
+        "end_time": 14.869999999999727,
+        "end_substep": 1487,
+        "n_total": 1482,
+        "contact_event_count": 90,
+        "contact_log_start": 0,
+        "contact_log_end": 90,
+        "object_observation_drift_max_px": 17.96733782865091,
+        "last_transit_path": [
+          [
+            385.0,
+            154.0
+          ],
+          [
+            158.25665821521937,
+            327.84875012150746
+          ],
+          [
+            101.23675804226967,
+            303.5026830003716
+          ],
+          [
+            117.28079441186593,
+            263.3800074443874
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.0,
+      "final_pose": [
+        184.8765106201172,
+        250.36329650878906,
+        1.8600363731384277
+      ],
+      "frame_start": 3,
+      "frame_end": 498,
+      "started_pushes_so_far": 1,
+      "completed_pushes_so_far": 1
+    },
+    {
+      "replan": 2,
+      "observation_pose": [
+        185.474365234375,
+        250.25401306152344,
+        1.8539481163024902
+      ],
+      "short_target": [
+        196.99375915527344,
+        251.19253540039062,
+        1.679415225982666
+      ],
+      "contact": [
+        147.5052032470703,
+        273.36639404296875
+      ],
+      "direction": [
+        0.9601796269416809,
+        0.2793833017349243
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 26,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.0016753601411511226,
+        "rms_error_px": 6.946248776508968,
+        "hold_normalized_error": 0.008803376929393831,
+        "effective_normalized_error": 0.0016753601411511226,
+        "effective_rms_error_px": 6.946248776508968,
+        "gap_over_hold": -0.007128016788242708,
+        "improvement_over_hold": 0.007128016788242708,
+        "desired_flow_rms_px": 15.922853248288837,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 48,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 1487,
+        "initial_state": [
+          184.87650384513304,
+          250.36329772683953,
+          1.8600363388040466,
+          15.074143133913381,
+          4.4858435425233365,
+          -0.17621994331901963,
+          132.26220000974607,
+          269.7766927207051,
+          0.0,
+          20.042571768962365,
+          8.557675451408555,
+          0.0
+        ],
+        "initial_time": 14.869999999999727,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 1767,
+        "n_total": 280,
+        "n_retract": 176,
+        "n_settle": 104,
+        "end_state": [
+          185.47436132337504,
+          250.25401015466767,
+          1.8539480675763935,
+          0.0,
+          0.0,
+          0.0,
+          120.32877138941447,
+          271.015840131055,
+          0.0,
+          5.2426314940317765e-05,
+          -3.220696533048814e-06,
+          0.0
+        ],
+        "end_time": 17.669999999999963,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.9483147139643632,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          185.47436132337504,
+          250.25401015466767,
+          1.8539480675763935,
+          0.0,
+          0.0,
+          0.0,
+          120.32877138941447,
+          271.015840131055,
+          0.0,
+          5.2426314940317765e-05,
+          -3.220696533048814e-06,
+          0.0
+        ],
+        "observation_time": 17.669999999999963,
+        "start_substep": 1767,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 268,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          185.47436132337504,
+          250.25401015466767,
+          1.8539480675763935,
+          5.847679780517087,
+          1.7014981155343207,
+          -0.06658609107358306,
+          133.11101999947633,
+          269.1781220740228,
+          0.0,
+          7.944734948085321,
+          2.3116753833679846,
+          0.0
+        ],
+        "primitive_initial_state": [
+          185.47436132337504,
+          250.25401015466767,
+          1.8539480675763935,
+          0.0,
+          0.0,
+          0.0,
+          131.18213944917719,
+          268.6168806387347,
+          0.0,
+          5.757205949868626e-05,
+          -1.2725364531851823e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 15.92620595228566,
+        "primitive_initial_time": 20.380000000000386,
+        "primitive_start_substep": 2038,
+        "precontact_target": [
+          131.18214906518142,
+          268.61687851327383
+        ],
+        "precontact_position_error_px": 9.848102423184698e-06,
+        "precontact_tool_speed_px_s": 5.896165650139745e-05,
+        "candidate_local": [
+          32.79998850981886,
+          30.0
+        ],
+        "normal_local": [
+          0.0,
+          1.0
+        ],
+        "first_contact_substep": 2081,
+        "first_contact_time": 20.810000000000453,
+        "previous_pd_target": [
+          135.50295755804726,
+          269.87410322189936
+        ],
+        "first_contact_local_error_px": 3.8788999745520414e-07,
+        "initial_pose": [
+          185.47436132337504,
+          250.25401015466767,
+          1.8539480675763935
+        ],
+        "end_pose": [
+          196.72528123662227,
+          247.57615978841338,
+          1.7396458711177847
+        ],
+        "flow_exec_vertices": [
+          [
+            4.570825744216108,
+            -4.213795546945221
+          ],
+          [
+            17.931014082278352,
+            -1.1419051855634166
+          ],
+          [
+            17.16304149193286,
+            2.1981418989522012
+          ],
+          [
+            12.152970865159546,
+            1.0461830134340175
+          ],
+          [
+            9.849053094123164,
+            11.066324266980672
+          ],
+          [
+            6.509006009607603,
+            10.298351676635207
+          ],
+          [
+            8.812923780644013,
+            0.27821042308852384
+          ],
+          [
+            3.802853153870643,
+            -0.8737484624296599
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            4.570825744216108,
+            -4.213795546945221
+          ],
+          [
+            17.931014082278352,
+            -1.1419051855634166
+          ],
+          [
+            17.16304149193286,
+            2.1981418989522012
+          ],
+          [
+            12.152970865159546,
+            1.0461830134340175
+          ],
+          [
+            9.849053094123164,
+            11.066324266980672
+          ],
+          [
+            6.509006009607603,
+            10.298351676635207
+          ],
+          [
+            8.812923780644013,
+            0.27821042308852384
+          ],
+          [
+            3.802853153870643,
+            -0.8737484624296599
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          196.72528123662227,
+          247.57615978841338,
+          1.7396458711177847,
+          15.503785383944068,
+          2.642972161038573,
+          -0.17621992016859267,
+          146.82335701112552,
+          273.1679977924685,
+          0.0,
+          20.925275661551762,
+          6.0886229332086215,
+          0.0
+        ],
+        "end_time": 21.710000000000594,
+        "end_substep": 2171,
+        "n_total": 404,
+        "contact_event_count": 90,
+        "contact_log_start": 95,
+        "contact_log_end": 185,
+        "object_observation_drift_max_px": 17.967337406295936,
+        "last_transit_path": [
+          [
+            120.32877255311169,
+            271.0158400595658
+          ],
+          [
+            131.18214906518142,
+            268.61687851327383
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.007562563262041049,
+      "final_pose": [
+        196.72528076171875,
+        247.57615661621094,
+        1.7396458387374878
+      ],
+      "frame_start": 594,
+      "frame_end": 729,
+      "started_pushes_so_far": 2,
+      "completed_pushes_so_far": 2
+    },
+    {
+      "replan": 3,
+      "observation_pose": [
+        197.30567932128906,
+        247.39585876464844,
+        1.7335575819015503
+      ],
+      "short_target": [
+        208.10986328125,
+        248.97967529296875,
+        1.559024691581726
+      ],
+      "contact": [
+        162.38714599609375,
+        274.90106201171875
+      ],
+      "direction": [
+        0.9867836236953735,
+        0.16204358637332916
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 26,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.0026747088186936476,
+        "rms_error_px": 8.776765576132078,
+        "hold_normalized_error": 0.009394423415292605,
+        "effective_normalized_error": 0.0026747088186936476,
+        "effective_rms_error_px": 8.776765576132078,
+        "gap_over_hold": -0.006719714596598958,
+        "improvement_over_hold": 0.006719714596598958,
+        "desired_flow_rms_px": 16.44868974600795,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 49,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 2171,
+        "initial_state": [
+          196.72528123662227,
+          247.57615978841338,
+          1.7396458711177847,
+          15.503785383944068,
+          2.642972161038573,
+          -0.17621992016859267,
+          146.82335701112552,
+          273.1679977924685,
+          0.0,
+          20.925275661551762,
+          6.0886229332086215,
+          0.0
+        ],
+        "initial_time": 21.710000000000594,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 2451,
+        "n_total": 280,
+        "n_retract": 176,
+        "n_settle": 104,
+        "end_state": [
+          197.30568597085403,
+          247.39586071175358,
+          1.7335576006906326,
+          0.0,
+          0.0,
+          0.0,
+          135.12512616569268,
+          275.83137910727163,
+          0.0,
+          5.166003874851983e-05,
+          -9.493777629132001e-06,
+          0.0
+        ],
+        "end_time": 24.510000000001032,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.9483147409976774,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          197.30568597085403,
+          247.39586071175358,
+          1.7335576006906326,
+          0.0,
+          0.0,
+          0.0,
+          135.12512616569268,
+          275.83137910727163,
+          0.0,
+          5.166003874851983e-05,
+          -9.493777629132001e-06,
+          0.0
+        ],
+        "observation_time": 24.510000000001032,
+        "start_substep": 2451,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 268,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          197.30568597085403,
+          247.39586071175358,
+          1.7335576006906326,
+          6.009701046691455,
+          0.9868765529246317,
+          -0.06658610925587462,
+          147.5941401811697,
+          272.4718449657641,
+          0.0,
+          8.164861381902611,
+          1.340781521245518,
+          0.0
+        ],
+        "primitive_initial_state": [
+          197.30568597085403,
+          247.39586071175358,
+          1.7335576006906326,
+          0.0,
+          0.0,
+          0.0,
+          145.6118162060634,
+          272.14632417729524,
+          0.0,
+          5.562700316831203e-05,
+          -1.954750136554097e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 16.4519369939901,
+        "primitive_initial_time": 27.220000000001455,
+        "primitive_start_substep": 2722,
+        "precontact_target": [
+          145.61182549719356,
+          272.1463209123633
+        ],
+        "precontact_position_error_px": 9.848090188117114e-06,
+        "precontact_tool_speed_px_s": 5.896158318026427e-05,
+        "candidate_local": [
+          32.80000748189306,
+          30.0
+        ],
+        "normal_local": [
+          0.0,
+          1.0
+        ],
+        "first_contact_substep": 2765,
+        "first_contact_time": 27.650000000001523,
+        "previous_pd_target": [
+          150.0523516931836,
+          272.8755171155393
+        ],
+        "first_contact_local_error_px": 3.878879226704168e-07,
+        "initial_pose": [
+          197.30568597085403,
+          247.39586071175358,
+          1.7335576006906326
+        ],
+        "end_pose": [
+          208.15355711236765,
+          243.3861573761001,
+          1.619255373702884
+        ],
+        "flow_exec_vertices": [
+          [
+            4.031660093518298,
+            -4.732252797262049
+          ],
+          [
+            17.664082189508946,
+            -3.287153874044918
+          ],
+          [
+            17.302807458704677,
+            0.12095164995275809
+          ],
+          [
+            12.190649172708191,
+            -0.4209604462536731
+          ],
+          [
+            11.106824980295372,
+            9.803356125739356
+          ],
+          [
+            7.698719456297695,
+            9.442081394935059
+          ],
+          [
+            8.782543648710543,
+            -0.7822351770579701
+          ],
+          [
+            3.6703853627140006,
+            -1.3241472732643729
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            4.031660093518298,
+            -4.732252797262049
+          ],
+          [
+            17.664082189508946,
+            -3.287153874044918
+          ],
+          [
+            17.302807458704677,
+            0.12095164995275809
+          ],
+          [
+            12.190649172708191,
+            -0.4209604462536731
+          ],
+          [
+            11.106824980295372,
+            9.803356125739356
+          ],
+          [
+            7.698719456297695,
+            9.442081394935059
+          ],
+          [
+            8.782543648710543,
+            -0.7822351770579701
+          ],
+          [
+            3.6703853627140006,
+            -1.3241472732643729
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          208.15355711236765,
+          243.3861573761001,
+          1.619255373702884,
+          15.708981779466276,
+          0.7618387149827268,
+          -0.1762199651152491,
+          161.6864082849957,
+          274.7859915167792,
+          0.0,
+          21.505057420814317,
+          3.531429747596438,
+          0.0
+        ],
+        "end_time": 28.550000000001663,
+        "end_substep": 2855,
+        "n_total": 404,
+        "contact_event_count": 90,
+        "contact_log_start": 190,
+        "contact_log_end": 280,
+        "object_observation_drift_max_px": 17.967336480106773,
+        "last_transit_path": [
+          [
+            135.125127312381,
+            275.83137889654
+          ],
+          [
+            145.61182549719356,
+            272.1463209123633
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.06700473687870098,
+      "final_pose": [
+        208.153564453125,
+        243.3861541748047,
+        1.6192554235458374
+      ],
+      "frame_start": 825,
+      "frame_end": 960,
+      "started_pushes_so_far": 3,
+      "completed_pushes_so_far": 3
+    },
+    {
+      "replan": 4,
+      "observation_pose": [
+        208.70809936523438,
+        243.137451171875,
+        1.6131670475006104
+      ],
+      "short_target": [
+        218.67947387695312,
+        245.8494873046875,
+        1.4386341571807861
+      ],
+      "contact": [
+        121.28620910644531,
+        224.41763305664062
+      ],
+      "direction": [
+        -0.042358044534921646,
+        0.9991024732589722
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 47,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.0038841343406162882,
+        "rms_error_px": 10.576533884489242,
+        "hold_normalized_error": 0.010210842493455687,
+        "effective_normalized_error": 0.0038841343406162882,
+        "effective_rms_error_px": 10.576533884489242,
+        "gap_over_hold": -0.0063267081528393995,
+        "improvement_over_hold": 0.0063267081528393995,
+        "desired_flow_rms_px": 17.14853532554672,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 50,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 2855,
+        "initial_state": [
+          208.15355711236765,
+          243.3861573761001,
+          1.619255373702884,
+          15.708981779466276,
+          0.7618387149827268,
+          -0.1762199651152491,
+          161.6864082849957,
+          274.7859915167792,
+          0.0,
+          21.505057420814317,
+          3.531429747596438,
+          0.0
+        ],
+        "initial_time": 28.550000000001663,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 3135,
+        "n_total": 280,
+        "n_retract": 176,
+        "n_settle": 104,
+        "end_state": [
+          208.70810670074374,
+          243.13745671708128,
+          1.6131671017329823,
+          0.0,
+          0.0,
+          0.0,
+          150.3927232196223,
+          278.83505098600347,
+          0.0,
+          5.01459117928308e-05,
+          -1.562942456896812e-05,
+          0.0
+        ],
+        "end_time": 31.3500000000021,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.9483146848742042,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          208.70810670074374,
+          243.13745671708128,
+          1.6131671017329823,
+          0.0,
+          0.0,
+          0.0,
+          150.3927232196223,
+          278.83505098600347,
+          0.0,
+          5.01459117928308e-05,
+          -1.562942456896812e-05,
+          0.0
+        ],
+        "observation_time": 31.3500000000021,
+        "start_substep": 3135,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 944,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          208.70810670074374,
+          243.13745671708128,
+          1.6131671017329823,
+          -0.21631237528004746,
+          5.102170371474464,
+          -0.07342894401796445,
+          121.92120436390768,
+          209.43995027529814,
+          0.0,
+          -0.35047502365021943,
+          8.266786062849572,
+          0.0
+        ],
+        "primitive_initial_state": [
+          208.70810670074374,
+          243.13745671708128,
+          1.6131671017329823,
+          0.0,
+          0.0,
+          0.0,
+          122.00628699091259,
+          207.43288763418542,
+          0.0,
+          5.929831105506223e-05,
+          1.2709929426853166e-06,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 17.1516485590844,
+        "primitive_initial_time": 40.82000000000045,
+        "primitive_start_substep": 4082,
+        "precontact_target": [
+          122.00629689506158,
+          207.43288784646978
+        ],
+        "precontact_position_error_px": 9.906423773814173e-06,
+        "precontact_tool_speed_px_s": 5.931193064673642e-05,
+        "candidate_local": [
+          -15.0,
+          88.13637195742132
+        ],
+        "normal_local": [
+          -1.0,
+          -0.0
+        ],
+        "first_contact_substep": 4125,
+        "first_contact_time": 41.25000000000036,
+        "previous_pd_target": [
+          121.81568545335458,
+          211.9288490649736
+        ],
+        "first_contact_local_error_px": 8.126438331146346e-07,
+        "initial_pose": [
+          208.70810670074374,
+          243.13745671708128,
+          1.6131671017329823
+        ],
+        "end_pose": [
+          208.77420094755252,
+          246.51314423379236,
+          1.4888083329131716
+        ],
+        "flow_exec_vertices": [
+          [
+            -7.389161869087246,
+            3.5233850920365057
+          ],
+          [
+            7.521350362704794,
+            3.2279899413856583
+          ],
+          [
+            7.595199150367506,
+            6.95561799933364
+          ],
+          [
+            2.0037570634454767,
+            7.066391180827736
+          ],
+          [
+            2.2253034264336264,
+            18.249275354671795
+          ],
+          [
+            -1.5023246315143979,
+            18.32312414233448
+          ],
+          [
+            -1.7238709945025334,
+            7.140239968490448
+          ],
+          [
+            -7.315313081424534,
+            7.251013149984516
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            -7.389161869087246,
+            3.5233850920365057
+          ],
+          [
+            7.521350362704794,
+            3.2279899413856583
+          ],
+          [
+            7.595199150367506,
+            6.95561799933364
+          ],
+          [
+            2.0037570634454767,
+            7.066391180827736
+          ],
+          [
+            2.2253034264336264,
+            18.249275354671795
+          ],
+          [
+            -1.5023246315143979,
+            18.32312414233448
+          ],
+          [
+            -1.7238709945025334,
+            7.140239968490448
+          ],
+          [
+            -7.315313081424534,
+            7.251013149984516
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          208.77420094755252,
+          246.51314423379236,
+          1.4888083329131716,
+          1.1490447505229693,
+          13.983376144716852,
+          -0.1884600461283093,
+          121.316287876341,
+          223.708144640488,
+          0.0,
+          -0.9231136124184536,
+          21.773524140585504,
+          0.0
+        ],
+        "end_time": 42.15000000000018,
+        "end_substep": 4215,
+        "n_total": 1080,
+        "contact_event_count": 90,
+        "contact_log_start": 285,
+        "contact_log_end": 375,
+        "object_observation_drift_max_px": 18.384609259754626,
+        "last_transit_path": [
+          [
+            150.39272433270182,
+            278.83505063908
+          ],
+          [
+            71.51706660975769,
+            268.34893265074015
+          ],
+          [
+            74.14326869549875,
+            206.40457808468753
+          ],
+          [
+            122.00629689506158,
+            207.43288784646978
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.10654577449728803,
+      "final_pose": [
+        208.77420043945312,
+        246.5131378173828,
+        1.488808274269104
+      ],
+      "frame_start": 1056,
+      "frame_end": 1417,
+      "started_pushes_so_far": 4,
+      "completed_pushes_so_far": 4
+    },
+    {
+      "replan": 5,
+      "observation_pose": [
+        208.7899932861328,
+        246.7019805908203,
+        1.48239004611969
+      ],
+      "short_target": [
+        220.61180114746094,
+        249.03028869628906,
+        1.3078571557998657
+      ],
+      "contact": [
+        126.28390502929688,
+        238.95628356933594
+      ],
+      "direction": [
+        0.08829116821289062,
+        0.9960947036743164
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 48,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.0050636380226253145,
+        "rms_error_px": 12.076124173409656,
+        "hold_normalized_error": 0.012171269245786393,
+        "effective_normalized_error": 0.0050636380226253145,
+        "effective_rms_error_px": 12.076124173409656,
+        "gap_over_hold": -0.007107631223161079,
+        "improvement_over_hold": 0.007107631223161079,
+        "desired_flow_rms_px": 18.722514635557054,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 51,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 4215,
+        "initial_state": [
+          208.77420094755252,
+          246.51314423379236,
+          1.4888083329131716,
+          1.1490447505229693,
+          13.983376144716852,
+          -0.1884600461283093,
+          121.316287876341,
+          223.708144640488,
+          0.0,
+          -0.9231136124184536,
+          21.773524140585504,
+          0.0
+        ],
+        "initial_time": 42.15000000000018,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 4495,
+        "n_total": 280,
+        "n_retract": 176,
+        "n_settle": 104,
+        "end_state": [
+          208.7899980298343,
+          246.70198789127218,
+          1.4823899922777353,
+          0.0,
+          0.0,
+          0.0,
+          120.33370725613452,
+          211.75088123107474,
+          0.0,
+          3.778952251615112e-06,
+          5.288437235810945e-05,
+          0.0
+        ],
+        "end_time": 44.949999999999626,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.9645524062261985,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          208.7899980298343,
+          246.70198789127218,
+          1.4823899922777353,
+          0.0,
+          0.0,
+          0.0,
+          120.33370725613452,
+          211.75088123107474,
+          0.0,
+          3.778952251615112e-06,
+          5.288437235810945e-05,
+          0.0
+        ],
+        "observation_time": 44.949999999999626,
+        "start_substep": 4495,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 268,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          208.7899980298343,
+          246.70198789127218,
+          1.4823899922777353,
+          0.5058853709379444,
+          5.707359550837024,
+          -0.06971179568406047,
+          124.96032079056313,
+          224.02371166279258,
+          0.0,
+          0.7305422213839574,
+          8.24190334985972,
+          0.0
+        ],
+        "primitive_initial_state": [
+          208.7899980298343,
+          246.70198789127218,
+          1.4823899922777353,
+          0.0,
+          0.0,
+          0.0,
+          124.78295199304337,
+          222.0226831047433,
+          0.0,
+          2.3601174997822934e-05,
+          5.448712095163791e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 18.72536720585497,
+        "primitive_initial_time": 47.65999999999909,
+        "primitive_start_substep": 4766,
+        "precontact_target": [
+          124.78295593504235,
+          222.02269220548405
+        ],
+        "precontact_position_error_px": 9.917804105217126e-06,
+        "precontact_tool_speed_px_s": 5.937896774849055e-05,
+        "candidate_local": [
+          -15.0,
+          81.50000464455636
+        ],
+        "normal_local": [
+          -1.0,
+          -0.0
+        ],
+        "first_contact_substep": 4809,
+        "first_contact_time": 48.089999999999,
+        "previous_pd_target": [
+          125.18026642612843,
+          226.50511837594942
+        ],
+        "first_contact_local_error_px": 2.5625529076478574e-07,
+        "initial_pose": [
+          208.7899980298343,
+          246.70198789127218,
+          1.4823899922777353
+        ],
+        "end_pose": [
+          209.48789665828215,
+          251.41478786192863,
+          1.3651574296188844
+        ],
+        "flow_exec_vertices": [
+          [
+            -6.256186413873934,
+            5.742638670117515
+          ],
+          [
+            7.651983670769653,
+            3.6829612711953814
+          ],
+          [
+            8.1669030205002,
+            7.160003792356292
+          ],
+          [
+            2.9513392387588624,
+            7.9323828169520425
+          ],
+          [
+            4.496097287950434,
+            18.363510380434775
+          ],
+          [
+            1.0190547667895515,
+            18.878429730165323
+          ],
+          [
+            -0.5257032824020484,
+            8.447302166682618
+          ],
+          [
+            -5.741267064143386,
+            9.219681191278397
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            -6.256186413873934,
+            5.742638670117515
+          ],
+          [
+            7.651983670769653,
+            3.6829612711953814
+          ],
+          [
+            8.1669030205002,
+            7.160003792356292
+          ],
+          [
+            2.9513392387588624,
+            7.9323828169520425
+          ],
+          [
+            4.496097287950434,
+            18.363510380434775
+          ],
+          [
+            1.0190547667895515,
+            18.878429730165323
+          ],
+          [
+            -0.5257032824020484,
+            8.447302166682618
+          ],
+          [
+            -5.741267064143386,
+            9.219681191278397
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          209.48789665828215,
+          251.41478786192863,
+          1.3651574296188844,
+          3.1993576330303046,
+          15.3382096815908,
+          -0.17665494995210176,
+          126.22120874010228,
+          238.24895177195276,
+          0.0,
+          1.9241379272607504,
+          21.707975120672355,
+          0.0
+        ],
+        "end_time": 48.98999999999882,
+        "end_substep": 4899,
+        "n_total": 404,
+        "contact_event_count": 90,
+        "contact_log_start": 380,
+        "contact_log_end": 470,
+        "object_observation_drift_max_px": 18.90591393438853,
+        "last_transit_path": [
+          [
+            120.33370734001522,
+            211.75088240493938
+          ],
+          [
+            124.78295593504235,
+            222.02269220548405
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.14962339431008156,
+      "final_pose": [
+        209.48789978027344,
+        251.414794921875,
+        1.3651574850082397
+      ],
+      "frame_start": 1512,
+      "frame_end": 1648,
+      "started_pushes_so_far": 5,
+      "completed_pushes_so_far": 5
+    },
+    {
+      "replan": 6,
+      "observation_pose": [
+        209.54324340820312,
+        251.67779541015625,
+        1.3590209484100342
+      ],
+      "short_target": [
+        223.67837524414062,
+        252.99288940429688,
+        1.18448805809021
+      ],
+      "contact": [
+        187.10789489746094,
+        290.0509033203125
+      ],
+      "direction": [
+        0.977659285068512,
+        -0.21019594371318817
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 26,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.006324530809790892,
+        "rms_error_px": 13.496165652583615,
+        "hold_normalized_error": 0.014682664714622684,
+        "effective_normalized_error": 0.006324530809790892,
+        "effective_rms_error_px": 13.496165652583615,
+        "gap_over_hold": -0.008358133904831791,
+        "improvement_over_hold": 0.008358133904831791,
+        "desired_flow_rms_px": 20.563578087996586,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 52,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 4899,
+        "initial_state": [
+          209.48789665828215,
+          251.41478786192863,
+          1.3651574296188844,
+          3.1993576330303046,
+          15.3382096815908,
+          -0.17665494995210176,
+          126.22120874010228,
+          238.24895177195276,
+          0.0,
+          1.9241379272607504,
+          21.707975120672355,
+          0.0
+        ],
+        "initial_time": 48.98999999999882,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 5180,
+        "n_total": 281,
+        "n_retract": 178,
+        "n_settle": 103,
+        "end_state": [
+          209.54324166827524,
+          251.67780167578385,
+          1.3590209387606929,
+          0.0,
+          0.0,
+          0.0,
+          123.77136412790611,
+          226.5041286596672,
+          0.0,
+          1.0770618494439463e-05,
+          5.409333753526425e-05,
+          0.0
+        ],
+        "end_time": 51.79999999999826,
+        "contact_event_count": 5,
+        "object_drift_max_px": 1.009389207171703,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          209.54324166827524,
+          251.67780167578385,
+          1.3590209387606929,
+          0.0,
+          0.0,
+          0.0,
+          123.77136412790611,
+          226.5041286596672,
+          0.0,
+          1.0770618494439463e-05,
+          5.409333753526425e-05,
+          0.0
+        ],
+        "observation_time": 51.79999999999826,
+        "start_substep": 5180,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 986,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          209.54324166827524,
+          251.67780167578385,
+          1.3590209387606929,
+          5.9541333945299195,
+          -1.2801338708447916,
+          -0.06658610618271261,
+          172.4516680394672,
+          293.201980240619,
+          0.0,
+          8.089364991025564,
+          -1.7392068391965052,
+          0.0
+        ],
+        "primitive_initial_state": [
+          209.54324166827524,
+          251.67780167578385,
+          1.3590209387606929,
+          0.0,
+          0.0,
+          0.0,
+          170.4876732432711,
+          293.6242373480685,
+          0.0,
+          5.796017139029244e-05,
+          -1.1238628392607268e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 20.566177069630506,
+        "primitive_initial_time": 61.689999999996296,
+        "primitive_start_substep": 6169,
+        "precontact_target": [
+          170.48768292391932,
+          293.6242354709655
+        ],
+        "precontact_position_error_px": 9.860956625537498e-06,
+        "precontact_tool_speed_px_s": 5.903971744291459e-05,
+        "candidate_local": [
+          32.79999964889322,
+          30.0
+        ],
+        "normal_local": [
+          0.0,
+          1.0
+        ],
+        "first_contact_substep": 6212,
+        "first_contact_time": 62.11999999999621,
+        "previous_pd_target": [
+          174.8871496674005,
+          292.67835367443746
+        ],
+        "first_contact_local_error_px": 1.6382614376198035e-08,
+        "initial_pose": [
+          209.54324166827524,
+          251.67780167578385,
+          1.3590209387606929
+        ],
+        "end_pose": [
+          218.1721945425242,
+          243.97746257218472,
+          1.244718725737546
+        ],
+        "flow_exec_vertices": [
+          [
+            2.0209227799106486,
+            -5.87914785057805
+          ],
+          [
+            15.236982968587284,
+            -9.52153035662019
+          ],
+          [
+            16.147578595097826,
+            -6.217515309451073
+          ],
+          [
+            11.191556024344095,
+            -4.851621869685289
+          ],
+          [
+            13.923342903875707,
+            5.060423271822231
+          ],
+          [
+            10.619327856706562,
+            5.9710188983327726
+          ],
+          [
+            7.88754097717495,
+            -3.9410262431747185
+          ],
+          [
+            2.9315184064211905,
+            -2.5751328034089056
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            2.0209227799106486,
+            -5.87914785057805
+          ],
+          [
+            15.236982968587284,
+            -9.52153035662019
+          ],
+          [
+            16.147578595097826,
+            -6.217515309451073
+          ],
+          [
+            11.191556024344095,
+            -4.851621869685289
+          ],
+          [
+            13.923342903875707,
+            5.060423271822231
+          ],
+          [
+            10.619327856706562,
+            5.9710188983327726
+          ],
+          [
+            7.88754097717495,
+            -3.9410262431747185
+          ],
+          [
+            2.9315184064211905,
+            -2.5751328034089056
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          218.1721945425242,
+          243.97746257218472,
+          1.244718725737546,
+          14.898705868540292,
+          -5.0379696425996405,
+          -0.17621994557716364,
+          186.41363158342952,
+          290.20016935547335,
+          0.0,
+          21.30621029028322,
+          -4.580818004807061,
+          0.0
+        ],
+        "end_time": 63.01999999999603,
+        "end_substep": 6302,
+        "n_total": 1122,
+        "contact_event_count": 90,
+        "contact_log_start": 475,
+        "contact_log_end": 565,
+        "object_observation_drift_max_px": 17.967336761942732,
+        "last_transit_path": [
+          [
+            123.77136436697953,
+            226.50412986036702
+          ],
+          [
+            70.06550548920646,
+            249.95701396020507
+          ],
+          [
+            83.09765468581487,
+            310.5718890926124
+          ],
+          [
+            170.48768292391932,
+            293.6242354709655
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.23221844843597889,
+      "final_pose": [
+        218.1721954345703,
+        243.9774627685547,
+        1.2447186708450317
+      ],
+      "frame_start": 1743,
+      "frame_end": 2118,
+      "started_pushes_so_far": 6,
+      "completed_pushes_so_far": 6
+    },
+    {
+      "replan": 7,
+      "observation_pose": [
+        218.6050567626953,
+        243.53517150878906,
+        1.238519310951233
+      ],
+      "short_target": [
+        233.00881958007812,
+        248.33636474609375,
+        1.0639864206314087
+      ],
+      "contact": [
+        149.21673583984375,
+        251.6111297607422
+      ],
+      "direction": [
+        0.3261963427066803,
+        0.9453020691871643
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 50,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.00660040677106993,
+        "rms_error_px": 13.787375203671438,
+        "hold_normalized_error": 0.0182111609210847,
+        "effective_normalized_error": 0.00660040677106993,
+        "effective_rms_error_px": 13.787375203671438,
+        "gap_over_hold": -0.011610754150014769,
+        "improvement_over_hold": 0.011610754150014769,
+        "desired_flow_rms_px": 22.901559652723204,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 53,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 6302,
+        "initial_state": [
+          218.1721945425242,
+          243.97746257218472,
+          1.244718725737546,
+          14.898705868540292,
+          -5.0379696425996405,
+          -0.17621994557716364,
+          186.41363158342952,
+          290.20016935547335,
+          0.0,
+          21.30621029028322,
+          -4.580818004807061,
+          0.0
+        ],
+        "initial_time": 63.01999999999603,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 6583,
+        "n_total": 281,
+        "n_retract": 178,
+        "n_settle": 103,
+        "end_state": [
+          218.6050529064402,
+          243.53517085476506,
+          1.2385192915341634,
+          0.0,
+          0.0,
+          0.0,
+          177.3841326748549,
+          298.1002509275849,
+          0.0,
+          4.2496337985732495e-05,
+          -3.441256780100563e-05,
+          0.0
+        ],
+        "end_time": 65.82999999999677,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.965628825256649,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          218.6050529064402,
+          243.53517085476506,
+          1.2385192915341634,
+          0.0,
+          0.0,
+          0.0,
+          177.3841326748549,
+          298.1002509275849,
+          0.0,
+          4.2496337985732495e-05,
+          -3.441256780100563e-05,
+          0.0
+        ],
+        "observation_time": 65.82999999999677,
+        "start_substep": 6583,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 986,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          218.6050529064402,
+          243.53517085476506,
+          1.2385192915341634,
+          2.2876225459348314,
+          6.629424858692812,
+          -0.05429778423626081,
+          144.32668025637216,
+          237.4399761890875,
+          0.0,
+          2.69902238446591,
+          7.821627914214493,
+          0.0
+        ],
+        "primitive_initial_state": [
+          218.6050529064402,
+          243.53517085476506,
+          1.2385192915341634,
+          0.0,
+          0.0,
+          0.0,
+          143.67138722179104,
+          235.5409946808646,
+          0.0,
+          5.5122904507401404e-05,
+          -1.9938426913097644e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 22.903892497452016,
+        "primitive_initial_time": 75.72000000000183,
+        "primitive_start_substep": 7572,
+        "precontact_target": [
+          143.67139642855216,
+          235.5409913507002
+        ],
+        "precontact_position_error_px": 9.790528340867541e-06,
+        "precontact_tool_speed_px_s": 5.861804729860105e-05,
+        "candidate_local": [
+          -15.0,
+          68.22726565742865
+        ],
+        "normal_local": [
+          -1.0,
+          -0.0
+        ],
+        "first_contact_substep": 7615,
+        "first_contact_time": 76.15000000000205,
+        "previous_pd_target": [
+          145.13928004065198,
+          239.79485050461312
+        ],
+        "first_contact_local_error_px": 8.032247933442704e-07,
+        "initial_pose": [
+          218.6050529064402,
+          243.53517085476506,
+          1.2385192915341634
+        ],
+        "end_pose": [
+          221.60421228334073,
+          251.10326240577984,
+          1.1488248177753115
+        ],
+        "flow_exec_vertices": [
+          [
+            -2.002648479860767,
+            9.549217828962355
+          ],
+          [
+            8.00096723366184,
+            5.5869652730672215
+          ],
+          [
+            8.991530372635623,
+            8.087869201447916
+          ],
+          [
+            5.240174480064638,
+            9.573713909908577
+          ],
+          [
+            8.211863896985975,
+            17.076425695050546
+          ],
+          [
+            5.710959968605309,
+            18.0669888340243
+          ],
+          [
+            2.7392705516839726,
+            10.564277048882332
+          ],
+          [
+            -1.0120853408870119,
+            12.050121757342993
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            -2.002648479860767,
+            9.549217828962355
+          ],
+          [
+            8.00096723366184,
+            5.5869652730672215
+          ],
+          [
+            8.991530372635623,
+            8.087869201447916
+          ],
+          [
+            5.240174480064638,
+            9.573713909908577
+          ],
+          [
+            8.211863896985975,
+            17.076425695050546
+          ],
+          [
+            5.710959968605309,
+            18.0669888340243
+          ],
+          [
+            2.7392705516839726,
+            10.564277048882332
+          ],
+          [
+            -1.0120853408870119,
+            12.050121757342993
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          221.60421228334073,
+          251.10326240577984,
+          1.1488248177753115,
+          7.733105819222237,
+          17.22528095082048,
+          -0.13331775585734734,
+          148.98509426233483,
+          250.93984557178968,
+          0.0,
+          7.1088244648313195,
+          20.60104625885863,
+          0.0
+        ],
+        "end_time": 77.05000000000251,
+        "end_substep": 7705,
+        "n_total": 1122,
+        "contact_event_count": 90,
+        "contact_log_start": 570,
+        "contact_log_end": 660,
+        "object_observation_drift_max_px": 18.94832507587951,
+        "last_transit_path": [
+          [
+            177.38413361813826,
+            298.1002501637355
+          ],
+          [
+            100.15606336042642,
+            317.2022386362936
+          ],
+          [
+            79.9318891492731,
+            258.5935125157156
+          ],
+          [
+            143.67139642855216,
+            235.5409913507002
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.24452720240271633,
+      "final_pose": [
+        221.60421752929688,
+        251.10325622558594,
+        1.1488248109817505
+      ],
+      "frame_start": 2214,
+      "frame_end": 2589,
+      "started_pushes_so_far": 7,
+      "completed_pushes_so_far": 7
+    },
+    {
+      "replan": 8,
+      "observation_pose": [
+        221.784912109375,
+        251.50408935546875,
+        1.144283652305603
+      ],
+      "short_target": [
+        238.42437744140625,
+        253.69053649902344,
+        0.969750702381134
+      ],
+      "contact": [
+        153.46437072753906,
+        266.0733947753906
+      ],
+      "direction": [
+        0.4136984050273895,
+        0.9104139804840088
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 50,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.008506953777710932,
+        "rms_error_px": 15.65248442893571,
+        "hold_normalized_error": 0.019897805927245885,
+        "effective_normalized_error": 0.008506953777710932,
+        "effective_rms_error_px": 15.65248442893571,
+        "gap_over_hold": -0.011390852149534954,
+        "improvement_over_hold": 0.011390852149534954,
+        "desired_flow_rms_px": 23.93860502837794,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 54,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 7705,
+        "initial_state": [
+          221.60421228334073,
+          251.10326240577984,
+          1.1488248177753115,
+          7.733105819222237,
+          17.22528095082048,
+          -0.13331775585734734,
+          148.98509426233483,
+          250.93984557178968,
+          0.0,
+          7.1088244648313195,
+          20.60104625885863,
+          0.0
+        ],
+        "initial_time": 77.05000000000251,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 7985,
+        "n_total": 280,
+        "n_retract": 176,
+        "n_settle": 104,
+        "end_state": [
+          221.78491313464184,
+          251.5040968908489,
+          1.14428368471291,
+          0.0,
+          0.0,
+          0.0,
+          144.07135610969016,
+          239.99467441192107,
+          0.0,
+          2.134814125683966e-05,
+          4.854821790089246e-05,
+          0.0
+        ],
+        "end_time": 79.85000000000394,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.9869934070816403,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          221.78491313464184,
+          251.5040968908489,
+          1.14428368471291,
+          0.0,
+          0.0,
+          0.0,
+          144.07135610969016,
+          239.99467441192107,
+          0.0,
+          2.134814125683966e-05,
+          4.854821790089246e-05,
+          0.0
+        ],
+        "observation_time": 79.85000000000394,
+        "start_substep": 7985,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 268,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          221.78491313464184,
+          251.5040968908489,
+          1.14428368471291,
+          2.901277667970502,
+          6.384757335628345,
+          -0.054297825597132955,
+          147.2625645964471,
+          252.42526010446235,
+          0.0,
+          3.4230292195068337,
+          7.532963145756791,
+          0.0
+        ],
+        "primitive_initial_state": [
+          221.78491313464184,
+          251.5040968908489,
+          1.14428368471291,
+          0.0,
+          0.0,
+          0.0,
+          146.4314982981898,
+          250.5963522881058,
+          0.0,
+          1.2519451346755783e-05,
+          5.623696115388027e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 23.9408367618057,
+        "primitive_initial_time": 82.56000000000533,
+        "primitive_start_substep": 8256,
+        "precontact_target": [
+          146.43150038925793,
+          250.59636168111456
+        ],
+        "precontact_position_error_px": 9.622950656682515e-06,
+        "precontact_tool_speed_px_s": 5.761364822545803e-05,
+        "candidate_local": [
+          -15.0,
+          68.22727310678025
+        ],
+        "normal_local": [
+          -1.0,
+          -0.0
+        ],
+        "first_contact_substep": 8299,
+        "first_contact_time": 82.99000000000555,
+        "previous_pd_target": [
+          148.29314312189769,
+          254.69322466832924
+        ],
+        "first_contact_local_error_px": 1.6263791735583337e-07,
+        "initial_pose": [
+          221.78491313464184,
+          251.5040968908489,
+          1.14428368471291
+        ],
+        "end_pose": [
+          225.4828932089823,
+          258.75639812725404,
+          1.0545891971705208
+        ],
+        "flow_exec_vertices": [
+          [
+            -1.0952195871839194,
+            9.69528896854328
+          ],
+          [
+            8.491179735864819,
+            4.809313504267038
+          ],
+          [
+            9.712673601933886,
+            7.205913335029209
+          ],
+          [
+            6.1177738557906025,
+            9.03815413413281
+          ],
+          [
+            9.782255453997806,
+            16.22795362641932
+          ],
+          [
+            7.385655623235621,
+            17.44944749248839
+          ],
+          [
+            3.7211740250284038,
+            10.259648000201878
+          ],
+          [
+            0.1262742788851483,
+            12.091888799305451
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            -1.0952195871839194,
+            9.69528896854328
+          ],
+          [
+            8.491179735864819,
+            4.809313504267038
+          ],
+          [
+            9.712673601933886,
+            7.205913335029209
+          ],
+          [
+            6.1177738557906025,
+            9.03815413413281
+          ],
+          [
+            9.782255453997806,
+            16.22795362641932
+          ],
+          [
+            7.385655623235621,
+            17.44944749248839
+          ],
+          [
+            3.7211740250284038,
+            10.259648000201878
+          ],
+          [
+            0.1262742788851483,
+            12.091888799305451
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          225.4828932089823,
+          258.75639812725404,
+          1.0545891971705208,
+          9.319627765056302,
+          16.421197033296217,
+          -0.13331778408220432,
+          153.17059606357418,
+          265.42689303144715,
+          0.0,
+          9.01576347639391,
+          19.840728301652437,
+          0.0
+        ],
+        "end_time": 83.89000000000601,
+        "end_substep": 8389,
+        "n_total": 404,
+        "contact_event_count": 90,
+        "contact_log_start": 665,
+        "contact_log_end": 755,
+        "object_observation_drift_max_px": 18.94832448182387,
+        "last_transit_path": [
+          [
+            144.07135658355088,
+            239.9946754895369
+          ],
+          [
+            146.43150038925793,
+            250.59636168111456
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.23069993727536062,
+      "final_pose": [
+        225.48289489746094,
+        258.75640869140625,
+        1.0545891523361206
+      ],
+      "frame_start": 2684,
+      "frame_end": 2820,
+      "started_pushes_so_far": 8,
+      "completed_pushes_so_far": 8
+    },
+    {
+      "replan": 9,
+      "observation_pose": [
+        225.70486450195312,
+        259.14605712890625,
+        1.0499577522277832
+      ],
+      "short_target": [
+        245.69090270996094,
+        257.070556640625,
+        0.8754248023033142
+      ],
+      "contact": [
+        126.79171752929688,
+        327.8799743652344
+      ],
+      "direction": [
+        0.867402195930481,
+        -0.4976077079772949
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 38,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.011550715918593977,
+        "rms_error_px": 18.23898622334878,
+        "hold_normalized_error": 0.023945633173208233,
+        "effective_normalized_error": 0.011550715918593977,
+        "effective_rms_error_px": 18.23898622334878,
+        "gap_over_hold": -0.012394917254614257,
+        "improvement_over_hold": 0.012394917254614257,
+        "desired_flow_rms_px": 26.260887939831683,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 55,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 8389,
+        "initial_state": [
+          225.4828932089823,
+          258.75639812725404,
+          1.0545891971705208,
+          9.319627765056302,
+          16.421197033296217,
+          -0.13331778408220432,
+          153.17059606357418,
+          265.42689303144715,
+          0.0,
+          9.01576347639391,
+          19.840728301652437,
+          0.0
+        ],
+        "initial_time": 83.89000000000601,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 8670,
+        "n_total": 281,
+        "n_retract": 178,
+        "n_settle": 103,
+        "end_state": [
+          225.70486901613697,
+          259.1460626285995,
+          1.0499577000095068,
+          0.0,
+          0.0,
+          0.0,
+          147.2487417142978,
+          254.99261121930743,
+          0.0,
+          2.6894475659977386e-05,
+          4.816663167991621e-05,
+          0.0
+        ],
+        "end_time": 86.70000000000745,
+        "contact_event_count": 5,
+        "object_drift_max_px": 1.0066560700052318,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          225.70486901613697,
+          259.1460626285995,
+          1.0499577000095068,
+          0.0,
+          0.0,
+          0.0,
+          147.2487417142978,
+          254.99261121930743,
+          0.0,
+          2.6894475659977386e-05,
+          4.816663167991621e-05,
+          0.0
+        ],
+        "observation_time": 86.70000000000745,
+        "start_substep": 8670,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 633,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          225.70486901613697,
+          259.1460626285995,
+          1.0499577000095068,
+          6.9273169239067505,
+          -3.9740348872102764,
+          -0.027685756271924298,
+          113.78838254767622,
+          335.33967355953456,
+          0.0,
+          7.1770718958069475,
+          -4.117307775730585,
+          0.0
+        ],
+        "primitive_initial_state": [
+          225.70486901613697,
+          259.1460626285995,
+          1.0499577000095068,
+          0.0,
+          0.0,
+          0.0,
+          112.04588404341887,
+          336.3392926647546,
+          0.0,
+          2.7831618551799047e-05,
+          5.135580409726786e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 26.262921145723308,
+        "primitive_initial_time": 93.0600000000107,
+        "primitive_start_substep": 9306,
+        "precontact_target": [
+          112.04588869192457,
+          336.33930124232785
+        ],
+        "precontact_position_error_px": 9.756196378030182e-06,
+        "precontact_tool_speed_px_s": 5.841247816768091e-05,
+        "candidate_local": [
+          10.39999500075379,
+          120.0
+        ],
+        "normal_local": [
+          0.0,
+          1.0
+        ],
+        "first_contact_substep": 9349,
+        "first_contact_time": 93.49000000001092,
+        "previous_pd_target": [
+          115.94919849097784,
+          334.10006641484443
+        ],
+        "first_contact_local_error_px": 8.002616027624755e-07,
+        "initial_pose": [
+          225.70486901613697,
+          259.1460626285995,
+          1.0499577000095068
+        ],
+        "end_pose": [
+          236.63376863723576,
+          250.4817747274383,
+          1.0102054969667091
+        ],
+        "flow_exec_vertices": [
+          [
+            8.88416266133109,
+            -7.436624597223755
+          ],
+          [
+            12.973636580866469,
+            -9.891951205098621
+          ],
+          [
+            13.58746823283522,
+            -8.869582725214798
+          ],
+          [
+            12.053915513009457,
+            -7.948835247261684
+          ],
+          [
+            13.895410468915628,
+            -4.881729807610213
+          ],
+          [
+            12.87304198903179,
+            -4.267898155641433
+          ],
+          [
+            11.031547033125605,
+            -7.335003595293017
+          ],
+          [
+            9.497994313299841,
+            -6.414256117339903
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            8.88416266133109,
+            -7.436624597223755
+          ],
+          [
+            12.973636580866469,
+            -9.891951205098621
+          ],
+          [
+            13.58746823283522,
+            -8.869582725214798
+          ],
+          [
+            12.053915513009457,
+            -7.948835247261684
+          ],
+          [
+            13.895410468915628,
+            -4.881729807610213
+          ],
+          [
+            12.87304198903179,
+            -4.267898155641433
+          ],
+          [
+            11.031547033125605,
+            -7.335003595293017
+          ],
+          [
+            9.497994313299841,
+            -6.414256117339903
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          236.63376863723576,
+          250.4817747274383,
+          1.0102054969667091,
+          18.13624138172675,
+          -11.385440936560157,
+          -0.05083596887064572,
+          126.17576317380914,
+          328.2333316297848,
+          0.0,
+          18.90336814063819,
+          -10.844407092436697,
+          0.0
+        ],
+        "end_time": 94.39000000001138,
+        "end_substep": 9439,
+        "n_total": 769,
+        "contact_event_count": 90,
+        "contact_log_start": 760,
+        "contact_log_end": 850,
+        "object_observation_drift_max_px": 16.314593000637455,
+        "last_transit_path": [
+          [
+            147.2487423112695,
+            254.99261228845324
+          ],
+          [
+            92.31233294430798,
+            299.9312476879541
+          ],
+          [
+            112.04588869192457,
+            336.33930124232785
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.3732147353783382,
+      "final_pose": [
+        236.63377380371094,
+        250.48178100585938,
+        1.0102055072784424
+      ],
+      "frame_start": 2916,
+      "frame_end": 3173,
+      "started_pushes_so_far": 9,
+      "completed_pushes_so_far": 9
+    },
+    {
+      "replan": 10,
+      "observation_pose": [
+        237.2227020263672,
+        250.0181121826172,
+        1.0084487199783325
+      ],
+      "short_target": [
+        251.91558837890625,
+        254.69882202148438,
+        0.8339157700538635
+      ],
+      "contact": [
+        177.11883544921875,
+        270.16668701171875
+      ],
+      "direction": [
+        0.5331737399101257,
+        0.8460057377815247
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 51,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.006031558422527548,
+        "rms_error_px": 13.17986656111485,
+        "hold_normalized_error": 0.019696972574365208,
+        "effective_normalized_error": 0.006031558422527548,
+        "effective_rms_error_px": 13.17986656111485,
+        "gap_over_hold": -0.013665414151837661,
+        "improvement_over_hold": 0.013665414151837661,
+        "desired_flow_rms_px": 23.817489585212755,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 56,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 9439,
+        "initial_state": [
+          236.63376863723576,
+          250.4817747274383,
+          1.0102054969667091,
+          18.13624138172675,
+          -11.385440936560157,
+          -0.05083596887064572,
+          126.17576317380914,
+          328.2333316297848,
+          0.0,
+          18.90336814063819,
+          -10.844407092436697,
+          0.0
+        ],
+        "initial_time": 94.39000000001138,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 9720,
+        "n_total": 281,
+        "n_retract": 178,
+        "n_settle": 103,
+        "end_state": [
+          237.22270402236967,
+          250.01810483959008,
+          1.0084487608371044,
+          0.0,
+          0.0,
+          0.0,
+          116.01450009143933,
+          334.61230600067177,
+          0.0,
+          4.682398455302401e-05,
+          -2.919352771293268e-05,
+          0.0
+        ],
+        "end_time": 97.20000000001282,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.8544466974373153,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          237.22270402236967,
+          250.01810483959008,
+          1.0084487608371044,
+          0.0,
+          0.0,
+          0.0,
+          116.01450009143933,
+          334.61230600067177,
+          0.0,
+          4.682398455302401e-05,
+          -2.919352771293268e-05,
+          0.0
+        ],
+        "observation_time": 97.20000000001282,
+        "start_substep": 9720,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 636,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          237.22270402236967,
+          250.01810483959008,
+          1.0084487608371044,
+          4.040834432883614,
+          6.4117363101580285,
+          -0.041913258265162914,
+          169.12594839027147,
+          257.48408917702056,
+          0.0,
+          4.411596529681481,
+          7.000028658064149,
+          0.0
+        ],
+        "primitive_initial_state": [
+          237.22270402236967,
+          250.01810483959008,
+          1.0084487608371044,
+          0.0,
+          0.0,
+          0.0,
+          168.05486652837857,
+          255.78458236103663,
+          0.0,
+          4.9669404037505616e-05,
+          -3.2245682654670755e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 23.819733228662084,
+        "primitive_initial_time": 103.59000000001609,
+        "primitive_start_substep": 10359,
+        "precontact_target": [
+          168.0548748242828,
+          255.78457697528455
+        ],
+        "precontact_position_error_px": 9.890821618922454e-06,
+        "precontact_tool_speed_px_s": 5.921852537261219e-05,
+        "candidate_local": [
+          -15.0,
+          61.590914889027744
+        ],
+        "normal_local": [
+          -1.0,
+          -0.0
+        ],
+        "first_contact_substep": 10402,
+        "first_contact_time": 104.02000000001631,
+        "previous_pd_target": [
+          170.4541565627067,
+          259.59160299826704
+        ],
+        "first_contact_local_error_px": 8.114680838389197e-07,
+        "initial_pose": [
+          237.22270402236967,
+          250.01810483959008,
+          1.0084487608371044
+        ],
+        "end_pose": [
+          242.8437311365526,
+          258.2906210793128,
+          0.9398438198786716
+        ],
+        "flow_exec_vertices": [
+          [
+            2.216601751594254,
+            10.584904569355643
+          ],
+          [
+            9.025452476771648,
+            5.9601279100897955
+          ],
+          [
+            10.181646641588088,
+            7.662340591384179
+          ],
+          [
+            7.628327619646569,
+            9.396631838608869
+          ],
+          [
+            11.09691011409592,
+            14.503269882491963
+          ],
+          [
+            9.394697432801593,
+            15.659464047308347
+          ],
+          [
+            5.926114938352214,
+            10.552826003425281
+          ],
+          [
+            3.372795916410695,
+            12.287117250649999
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            2.216601751594254,
+            10.584904569355643
+          ],
+          [
+            9.025452476771648,
+            5.9601279100897955
+          ],
+          [
+            10.181646641588088,
+            7.662340591384179
+          ],
+          [
+            7.628327619646569,
+            9.396631838608869
+          ],
+          [
+            11.09691011409592,
+            14.503269882491963
+          ],
+          [
+            9.394697432801593,
+            15.659464047308347
+          ],
+          [
+            5.926114938352214,
+            10.552826003425281
+          ],
+          [
+            3.372795916410695,
+            12.287117250649999
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          242.8437311365526,
+          258.2906210793128,
+          0.9398438198786716,
+          11.927894962427992,
+          16.326730743445896,
+          -0.10128591340807937,
+          176.7402085098938,
+          269.5659076341867,
+          0.0,
+          11.619499406004675,
+          18.437074762101012,
+          0.0
+        ],
+        "end_time": 104.92000000001677,
+        "end_substep": 10492,
+        "n_total": 772,
+        "contact_event_count": 90,
+        "contact_log_start": 855,
+        "contact_log_end": 945,
+        "object_observation_drift_max_px": 18.26160593608138,
+        "last_transit_path": [
+          [
+            116.01450113078266,
+            334.6123053526684
+          ],
+          [
+            105.63753224086852,
+            296.30355144252167
+          ],
+          [
+            168.0548748242828,
+            255.78457697528455
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.5313922568147633,
+      "final_pose": [
+        242.84373474121094,
+        258.2906188964844,
+        0.9398438334465027
+      ],
+      "frame_start": 3269,
+      "frame_end": 3527,
+      "started_pushes_so_far": 10,
+      "completed_pushes_so_far": 10
+    },
+    {
+      "replan": 11,
+      "observation_pose": [
+        243.16592407226562,
+        258.7304382324219,
+        0.9363247752189636
+      ],
+      "short_target": [
+        256.0,
+        256.0,
+        0.7853981852531433
+      ],
+      "contact": [
+        173.9805908203125,
+        291.0252380371094
+      ],
+      "direction": [
+        0.5927519798278809,
+        0.8053850531578064
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 49,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.005115394671870347,
+        "rms_error_px": 12.137683739077486,
+        "hold_normalized_error": 0.012453282862570405,
+        "effective_normalized_error": 0.005115394671870347,
+        "effective_rms_error_px": 12.137683739077486,
+        "gap_over_hold": -0.007337888190700058,
+        "improvement_over_hold": 0.007337888190700058,
+        "desired_flow_rms_px": 18.93817695666686,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 57,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 10492,
+        "initial_state": [
+          242.8437311365526,
+          258.2906210793128,
+          0.9398438198786716,
+          11.927894962427992,
+          16.326730743445896,
+          -0.10128591340807937,
+          176.7402085098938,
+          269.5659076341867,
+          0.0,
+          11.619499406004675,
+          18.437074762101012,
+          0.0
+        ],
+        "initial_time": 104.92000000001677,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 10773,
+        "n_total": 281,
+        "n_retract": 178,
+        "n_settle": 103,
+        "end_state": [
+          243.16592039783222,
+          258.7304431738524,
+          0.9363247603581859,
+          0.0,
+          0.0,
+          0.0,
+          169.66263980892327,
+          259.8782551987447,
+          0.0,
+          3.230943867002613e-05,
+          4.472320983918128e-05,
+          0.0
+        ],
+        "end_time": 107.73000000001821,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.9689457879611566,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          243.16592039783222,
+          258.7304431738524,
+          0.9363247603581859,
+          0.0,
+          0.0,
+          0.0,
+          169.66263980892327,
+          259.8782551987447,
+          0.0,
+          3.230943867002613e-05,
+          4.472320983918128e-05,
+          0.0
+        ],
+        "observation_time": 107.73000000001821,
+        "start_substep": 10773,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 287,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 90,
+        "first_contact_state": [
+          243.16592039783222,
+          258.7304431738524,
+          0.9363247603581859,
+          3.7806500710518285,
+          5.136851467200582,
+          -0.06349139032203913,
+          165.09456490890324,
+          278.9516003239168,
+          0.0,
+          4.9045543654829284,
+          6.663931067334537,
+          0.0
+        ],
+        "primitive_initial_state": [
+          243.16592039783222,
+          258.7304431738524,
+          0.9363247603581859,
+          0.0,
+          0.0,
+          0.0,
+          163.90380862767154,
+          277.33368192186094,
+          0.0,
+          -1.7752373574312166e-05,
+          5.380868917316836e-05,
+          0.0
+        ],
+        "primitive_completed": true,
+        "response_bank_comparable": true,
+        "first_hit_success": false,
+        "first_hit": null,
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 18.94028857647576,
+        "primitive_initial_time": 110.63000000001969,
+        "primitive_start_substep": 11063,
+        "precontact_target": [
+          163.90380566260745,
+          277.33369090917824
+        ],
+        "precontact_position_error_px": 9.463798248690873e-06,
+        "precontact_tool_speed_px_s": 5.666146660700359e-05,
+        "candidate_local": [
+          -15.0,
+          74.86363375232224
+        ],
+        "normal_local": [
+          -1.0,
+          -0.0
+        ],
+        "first_contact_substep": 11106,
+        "first_contact_time": 111.06000000001991,
+        "previous_pd_target": [
+          166.5711896835338,
+          280.9579235845051
+        ],
+        "first_contact_local_error_px": 6.33042873232628e-07,
+        "initial_pose": [
+          243.16592039783222,
+          258.7304431738524,
+          0.9363247603581859
+        ],
+        "end_pose": [
+          247.20642575767204,
+          263.65072954236626,
+          0.8304559432056269
+        ],
+        "flow_exec_vertices": [
+          [
+            -0.8667284695449666,
+            8.949048741328625
+          ],
+          [
+            8.947739189224592,
+            0.8915239956991172
+          ],
+          [
+            10.962120375631969,
+            3.3451409103914784
+          ],
+          [
+            7.28169500359337,
+            6.366712690002544
+          ],
+          [
+            13.324838562815529,
+            13.727563434079741
+          ],
+          [
+            10.871221648123111,
+            15.741944620487175
+          ],
+          [
+            4.828078088901009,
+            8.381093876409977
+          ],
+          [
+            1.1476527168624102,
+            11.402665656021043
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            -0.8667284695449666,
+            8.949048741328625
+          ],
+          [
+            8.947739189224592,
+            0.8915239956991172
+          ],
+          [
+            10.962120375631969,
+            3.3451409103914784
+          ],
+          [
+            7.28169500359337,
+            6.366712690002544
+          ],
+          [
+            13.324838562815529,
+            13.727563434079741
+          ],
+          [
+            10.871221648123111,
+            15.741944620487175
+          ],
+          [
+            4.828078088901009,
+            8.381093876409977
+          ],
+          [
+            1.1476527168624102,
+            11.402665656021043
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "n_primitive": 133,
+        "early_detach": false,
+        "end_state": [
+          247.20642575767204,
+          263.65072954236626,
+          0.8304559432056269,
+          11.683764901044256,
+          12.787115204872721,
+          -0.15847833425933283,
+          173.55966320450173,
+          290.4533134726123,
+          0.0,
+          12.91789399498054,
+          17.551823438245883,
+          0.0
+        ],
+        "end_time": 111.96000000002037,
+        "end_substep": 11196,
+        "n_total": 423,
+        "contact_event_count": 90,
+        "contact_log_start": 950,
+        "contact_log_end": 1040,
+        "object_observation_drift_max_px": 19.131056441341126,
+        "last_transit_path": [
+          [
+            169.66264052608992,
+            259.8782561914575
+          ],
+          [
+            163.90380566260745,
+            277.33369090917824
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "fixed primitive completed",
+      "coverage_after": 0.7263535697674438,
+      "final_pose": [
+        247.2064208984375,
+        263.6507263183594,
+        0.8304559588432312
+      ],
+      "frame_start": 3623,
+      "frame_end": 3765,
+      "started_pushes_so_far": 11,
+      "completed_pushes_so_far": 11
+    },
+    {
+      "replan": 12,
+      "observation_pose": [
+        247.44146728515625,
+        263.9070739746094,
+        0.8250584006309509
+      ],
+      "short_target": [
+        256.0,
+        256.0,
+        0.7853981852531433
+      ],
+      "contact": [
+        166.34751892089844,
+        352.9684753417969
+      ],
+      "direction": [
+        0.7345874309539795,
+        -0.6785140633583069
+      ],
+      "command_distance_px": 20.0,
+      "diagnostics": {
+        "backend": "ResponseBankLookup64",
+        "candidate_index": 38,
+        "candidate_count": 64,
+        "material_point_count": 128,
+        "normalized_error": 0.00030794710165514305,
+        "rms_error_px": 2.9780659038490267,
+        "hold_normalized_error": 0.004992832550904701,
+        "effective_normalized_error": 0.00030794710165514305,
+        "effective_rms_error_px": 2.9780659038490267,
+        "gap_over_hold": -0.004684885449249558,
+        "improvement_over_hold": 0.004684885449249558,
+        "desired_flow_rms_px": 11.991395976534818,
+        "stop": false,
+        "stop_threshold_px": 0.5,
+        "primitive_id": "normal_approach_then_20px_90substeps_v1",
+        "prediction_calls": 58,
+        "bank_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/data/flow_contact/pilot_t_v1"
+      },
+      "prepare": {
+        "success": true,
+        "failure": null,
+        "start_substep": 11196,
+        "initial_state": [
+          247.20642575767204,
+          263.65072954236626,
+          0.8304559432056269,
+          11.683764901044256,
+          12.787115204872721,
+          -0.15847833425933283,
+          173.55966320450173,
+          290.4533134726123,
+          0.0,
+          12.91789399498054,
+          17.551823438245883,
+          0.0
+        ],
+        "initial_time": 111.96000000002037,
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "end_substep": 11476,
+        "n_total": 280,
+        "n_retract": 176,
+        "n_settle": 104,
+        "end_state": [
+          247.44146381694742,
+          263.9070789934136,
+          0.8250583915484818,
+          0.0,
+          0.0,
+          0.0,
+          165.46681756340948,
+          281.5962568679437,
+          0.0,
+          3.541283926966374e-05,
+          3.9470318354227156e-05,
+          0.0
+        ],
+        "end_time": 114.7600000000218,
+        "contact_event_count": 5,
+        "object_drift_max_px": 0.998810023595818,
+        "first_hit_success": false,
+        "first_hit": null
+      },
+      "executor": {
+        "success": true,
+        "stopped": false,
+        "failure": null,
+        "observation_state": [
+          247.44146381694742,
+          263.9070789934136,
+          0.8250583915484818,
+          0.0,
+          0.0,
+          0.0,
+          165.46681756340948,
+          281.5962568679437,
+          0.0,
+          3.541283926966374e-05,
+          3.9470318354227156e-05,
+          0.0
+        ],
+        "observation_time": 114.7600000000218,
+        "start_substep": 11476,
+        "history_resolution": "physical_substep_dt_0.01",
+        "stop_rule": "无接触PD等待，物体速度<=1e-7和角速度<=1e-8；预接触工具速度<=1e-4px/s",
+        "pusher_teleports": 0,
+        "block_teleports": 0,
+        "primitive_version": "normal_approach_then_20px_90substeps_v1",
+        "n_retract": 0,
+        "n_transit": 621,
+        "n_settle": 3,
+        "n_approach": 43,
+        "n_push": 79,
+        "first_contact_state": [
+          247.44146381694742,
+          263.9070789934136,
+          0.8250583915484818,
+          5.86662082763342,
+          -5.418803503597666,
+          -0.027685761213718664,
+          155.33522063051308,
+          363.140169732954,
+          0.0,
+          6.078135160229625,
+          -5.614165769879222,
+          0.0
+        ],
+        "primitive_initial_state": [
+          247.44146381694742,
+          263.9070789934136,
+          0.8250583915484818,
+          0.0,
+          0.0,
+          0.0,
+          153.85952748531477,
+          364.50320646543344,
+          0.0,
+          3.8583539894437066e-05,
+          4.3855832608628045e-05,
+          0.0
+        ],
+        "primitive_completed": false,
+        "response_bank_comparable": false,
+        "first_hit_success": true,
+        "first_hit": {
+          "substep": 12222,
+          "simulation_time": 122.22000000002562,
+          "coverage": 0.9568149089408078,
+          "pose": [
+            254.67586199205672,
+            254.86808287619627,
+            0.7910785478638864
+          ],
+          "state": [
+            254.67586199205672,
+            254.86808287619627,
+            0.7910785478638864,
+            15.074264269338316,
+            -14.903974515841217,
+            -0.053371227784262044,
+            164.06862956731266,
+            355.0734089453789,
+            0.0,
+            15.87719402925294,
+            -14.665238766441698,
+            0.0
+          ],
+          "phase": "PUSH",
+          "success_threshold": 0.95,
+          "check_interval_substeps": 3
+        },
+        "command_distance_px": 20.0,
+        "allowed_push_distances_px": [
+          20.0
+        ],
+        "visible_flow_rms_px": 11.991627855129865,
+        "primitive_initial_time": 121.000000000025,
+        "primitive_start_substep": 12100,
+        "precontact_target": [
+          153.85953392963296,
+          364.5032137903429
+        ],
+        "precontact_position_error_px": 9.756204975725008e-06,
+        "precontact_tool_speed_px_s": 5.841252951706183e-05,
+        "candidate_local": [
+          10.399996995970469,
+          120.0
+        ],
+        "normal_local": [
+          0.0,
+          1.0
+        ],
+        "first_contact_substep": 12143,
+        "first_contact_time": 121.43000000002522,
+        "previous_pd_target": [
+          157.16517724307116,
+          361.44990046146205
+        ],
+        "first_contact_local_error_px": 8.00262228040083e-07,
+        "interrupted_by_task_success": true,
+        "n_primitive": 122,
+        "end_state": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864,
+          15.074264269338316,
+          -14.903974515841217,
+          -0.053371227784262044,
+          164.06862956731266,
+          355.0734089453789,
+          0.0,
+          15.87719402925294,
+          -14.665238766441698,
+          0.0
+        ],
+        "end_time": 122.22000000002562,
+        "end_substep": 12222,
+        "n_total": 746,
+        "contact_event_count": 79,
+        "contact_log_start": 1045,
+        "contact_log_end": 1124,
+        "object_observation_drift_max_px": 13.60091243673639,
+        "last_transit_path": [
+          [
+            165.4668183494617,
+            281.5962577440591
+          ],
+          [
+            126.50364074519187,
+            333.4127834403492
+          ],
+          [
+            153.85953392963296,
+            364.5032137903429
+          ]
+        ],
+        "initial_pose": [
+          247.44146381694742,
+          263.9070789934136,
+          0.8250583915484818
+        ],
+        "end_pose": [
+          254.67586199205672,
+          254.86808287619627,
+          0.7910785478638864
+        ],
+        "flow_exec_vertices": [
+          [
+            5.760517175181548,
+            -7.630471336088306
+          ],
+          [
+            8.708279175037092,
+            -10.447520898346454
+          ],
+          [
+            9.4125415656016,
+            -9.71058039838249
+          ],
+          [
+            8.307130815655768,
+            -8.654186812535727
+          ],
+          [
+            10.419917987349379,
+            -6.443365312644062
+          ],
+          [
+            9.682977487385472,
+            -5.73910292207961
+          ],
+          [
+            7.570190315691889,
+            -7.949924421971161
+          ],
+          [
+            6.464779565746056,
+            -6.893530836124398
+          ]
+        ],
+        "flow_material_points_local": [
+          [
+            -60.0,
+            0.0
+          ],
+          [
+            60.0,
+            0.0
+          ],
+          [
+            60.0,
+            30.0
+          ],
+          [
+            15.0,
+            30.0
+          ],
+          [
+            15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            120.0
+          ],
+          [
+            -15.0,
+            30.0
+          ],
+          [
+            -60.0,
+            30.0
+          ]
+        ],
+        "flow_approach_vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "flow_post_vertices": [
+          [
+            5.760517175181548,
+            -7.630471336088306
+          ],
+          [
+            8.708279175037092,
+            -10.447520898346454
+          ],
+          [
+            9.4125415656016,
+            -9.71058039838249
+          ],
+          [
+            8.307130815655768,
+            -8.654186812535727
+          ],
+          [
+            10.419917987349379,
+            -6.443365312644062
+          ],
+          [
+            9.682977487385472,
+            -5.73910292207961
+          ],
+          [
+            7.570190315691889,
+            -7.949924421971161
+          ],
+          [
+            6.464779565746056,
+            -6.893530836124398
+          ]
+        ],
+        "requires_reobservation": false
+      },
+      "executor_status": "first online coverage hit; primitive truncated",
+      "coverage_after": 0.9568149089408078,
+      "final_pose": [
+        254.6758575439453,
+        254.8680877685547,
+        0.7910785675048828
+      ],
+      "frame_start": 3860,
+      "frame_end": 4110,
+      "started_pushes_so_far": 12,
+      "completed_pushes_so_far": 11
+    }
+  ]
+}

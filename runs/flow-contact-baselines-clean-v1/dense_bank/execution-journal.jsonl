@@ -1,0 +1,64 @@
+{"id": "dense-64", "candidate_id": 64, "parent_pair": [36, 37], "status": "started"}
+{"id": "dense-64", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-65", "candidate_id": 65, "parent_pair": [52, 53], "status": "started"}
+{"id": "dense-65", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-66", "candidate_id": 66, "parent_pair": [27, 28], "status": "started"}
+{"id": "dense-66", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-67", "candidate_id": 67, "parent_pair": [28, 29], "status": "started"}
+{"id": "dense-67", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-68", "candidate_id": 68, "parent_pair": [43, 44], "status": "started"}
+{"id": "dense-68", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-69", "candidate_id": 69, "parent_pair": [51, 52], "status": "started"}
+{"id": "dense-69", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-70", "candidate_id": 70, "parent_pair": [7, 8], "status": "started"}
+{"id": "dense-70", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-71", "candidate_id": 71, "parent_pair": [10, 11], "status": "started"}
+{"id": "dense-71", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-72", "candidate_id": 72, "parent_pair": [11, 12], "status": "started"}
+{"id": "dense-72", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-73", "candidate_id": 73, "parent_pair": [8, 9], "status": "started"}
+{"id": "dense-73", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-74", "candidate_id": 74, "parent_pair": [29, 30], "status": "started"}
+{"id": "dense-74", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-75", "candidate_id": 75, "parent_pair": [9, 10], "status": "started"}
+{"id": "dense-75", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-76", "candidate_id": 76, "parent_pair": [6, 7], "status": "started"}
+{"id": "dense-76", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-77", "candidate_id": 77, "parent_pair": [30, 31], "status": "started"}
+{"id": "dense-77", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-78", "candidate_id": 78, "parent_pair": [50, 51], "status": "started"}
+{"id": "dense-78", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-79", "candidate_id": 79, "parent_pair": [41, 42], "status": "started"}
+{"id": "dense-79", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-80", "candidate_id": 80, "parent_pair": [5, 6], "status": "started"}
+{"id": "dense-80", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-81", "candidate_id": 81, "parent_pair": [49, 50], "status": "started"}
+{"id": "dense-81", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-82", "candidate_id": 82, "parent_pair": [12, 13], "status": "started"}
+{"id": "dense-82", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-83", "candidate_id": 83, "parent_pair": [2, 3], "status": "started"}
+{"id": "dense-83", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-84", "candidate_id": 84, "parent_pair": [38, 39], "status": "started"}
+{"id": "dense-84", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-85", "candidate_id": 85, "parent_pair": [4, 5], "status": "started"}
+{"id": "dense-85", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-86", "candidate_id": 86, "parent_pair": [3, 4], "status": "started"}
+{"id": "dense-86", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-87", "candidate_id": 87, "parent_pair": [48, 49], "status": "started"}
+{"id": "dense-87", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-88", "candidate_id": 88, "parent_pair": [13, 14], "status": "started"}
+{"id": "dense-88", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-89", "candidate_id": 89, "parent_pair": [39, 40], "status": "started"}
+{"id": "dense-89", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-90", "candidate_id": 90, "parent_pair": [40, 41], "status": "started"}
+{"id": "dense-90", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-91", "candidate_id": 91, "parent_pair": [59, 60], "status": "started"}
+{"id": "dense-91", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-92", "candidate_id": 92, "parent_pair": [31, 32], "status": "started"}
+{"id": "dense-92", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-93", "candidate_id": 93, "parent_pair": [32, 33], "status": "started"}
+{"id": "dense-93", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-94", "candidate_id": 94, "parent_pair": [0, 1], "status": "started"}
+{"id": "dense-94", "status": "finished", "outcome": "ok", "n_total": 133}
+{"id": "dense-95", "candidate_id": 95, "parent_pair": [54, 55], "status": "started"}
+{"id": "dense-95", "status": "finished", "outcome": "ok", "n_total": 133}

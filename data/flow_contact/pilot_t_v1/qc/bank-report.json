@@ -1,0 +1,152 @@
+{
+  "execution_count": 75,
+  "bank_rollouts": 64,
+  "hold_rollouts": 1,
+  "repeat_rollouts": 6,
+  "equivariance_rollouts": 4,
+  "debugging_rollouts": 0,
+  "initial_state_probe_before_collection": "一次独立环境reset用于读质量参数；无短推；reset内隐含1子步；不属于本采集器75条rollout",
+  "pilot_candidate_ids": [
+    8,
+    19,
+    24,
+    32,
+    40,
+    48,
+    56,
+    61
+  ],
+  "all_observed": true,
+  "numeric_valid_count": 64,
+  "contact_success_count": 64,
+  "status_counts": {
+    "ok": 64
+  },
+  "max_initial_material_error_px": 0.0,
+  "initial_material_tolerance_px": 0.0016970562748477142,
+  "max_hold_flow_rms_px": 0.0,
+  "flow_rms_px": {
+    "min": 8.474277933824355,
+    "median": 12.214993395076238,
+    "p95": 14.13103178058363,
+    "max": 14.180918292471857
+  },
+  "rotation_deg": {
+    "min": -7.39678314729496,
+    "max": 7.396783147294948,
+    "abs_p95": 7.392656768782989
+  },
+  "approach_substeps": {
+    "min": 43,
+    "max": 43
+  },
+  "total_substeps": {
+    "min": 133,
+    "max": 133
+  },
+  "first_contact_error_max_px": 7.105427357601002e-14,
+  "min_contact_distance_px": -0.13899965372600123,
+  "checks": [
+    {
+      "execution": "066-repeat-08",
+      "kind": "repeat",
+      "candidate_id": 8,
+      "flow_rms_difference_px": 0.0,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "067-repeat-19",
+      "kind": "repeat",
+      "candidate_id": 19,
+      "flow_rms_difference_px": 0.0,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "068-repeat-24",
+      "kind": "repeat",
+      "candidate_id": 24,
+      "flow_rms_difference_px": 0.0,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "069-repeat-32",
+      "kind": "repeat",
+      "candidate_id": 32,
+      "flow_rms_difference_px": 0.0,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "070-repeat-40",
+      "kind": "repeat",
+      "candidate_id": 40,
+      "flow_rms_difference_px": 0.0,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "071-repeat-56",
+      "kind": "repeat",
+      "candidate_id": 56,
+      "flow_rms_difference_px": 0.0,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "072-equivariance-08",
+      "kind": "equivariance",
+      "candidate_id": 8,
+      "flow_rms_difference_px": 1.4850888758997172e-13,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "073-equivariance-32",
+      "kind": "equivariance",
+      "candidate_id": 32,
+      "flow_rms_difference_px": 1.2356581022631744e-13,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "074-equivariance-40",
+      "kind": "equivariance",
+      "candidate_id": 40,
+      "flow_rms_difference_px": 5.4991048846993884e-14,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    },
+    {
+      "execution": "075-equivariance-56",
+      "kind": "equivariance",
+      "candidate_id": 56,
+      "flow_rms_difference_px": 1.6667484651427439e-13,
+      "tolerance_px": 0.016970562748477143,
+      "passed": true,
+      "status": "ok",
+      "n_total": 133
+    }
+  ],
+  "passed": true
+}

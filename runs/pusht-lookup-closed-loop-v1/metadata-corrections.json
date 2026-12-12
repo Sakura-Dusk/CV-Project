@@ -1,0 +1,116 @@
+{
+  "physics_rerun": false,
+  "changed_native_summaries": [
+    {
+      "path": "episodes/rhp-seed0/summary.json",
+      "before": {
+        "actual_pushes": 30,
+        "reason": "push_budget_exhausted"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "replan_budget_exhausted"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed1/summary.json",
+      "before": {
+        "actual_pushes": 1,
+        "reason": "input_stop_rule"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "native_predicted_zero_distance"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed2/summary.json",
+      "before": {
+        "actual_pushes": 30,
+        "reason": "push_budget_exhausted"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "replan_budget_exhausted"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed3/summary.json",
+      "before": {
+        "actual_pushes": 30,
+        "reason": "push_budget_exhausted"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "replan_budget_exhausted"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed4/summary.json",
+      "before": {
+        "actual_pushes": 30,
+        "reason": "push_budget_exhausted"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "replan_budget_exhausted"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed5/summary.json",
+      "before": {
+        "actual_pushes": 30,
+        "reason": "push_budget_exhausted"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "replan_budget_exhausted"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed6/summary.json",
+      "before": {
+        "actual_pushes": 1,
+        "reason": "input_stop_rule"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "native_predicted_zero_distance"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed7/summary.json",
+      "before": {
+        "actual_pushes": 30,
+        "reason": "push_budget_exhausted"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "replan_budget_exhausted"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed8/summary.json",
+      "before": {
+        "actual_pushes": 1,
+        "reason": "input_stop_rule"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "native_predicted_zero_distance"
+      }
+    },
+    {
+      "path": "episodes/rhp-seed9/summary.json",
+      "before": {
+        "actual_pushes": 30,
+        "reason": "push_budget_exhausted"
+      },
+      "after": {
+        "actual_pushes": null,
+        "reason": "replan_budget_exhausted"
+      }
+    }
+  ],
+  "unchanged": "所有frames/episode/executor_trace和lookup/rhp-contact summary，及全部覆盖率"
+}

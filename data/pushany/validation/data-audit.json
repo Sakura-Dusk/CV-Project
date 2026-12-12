@@ -1,0 +1,22 @@
+{
+  "dataset_version": "pushany_mixed_static_v1",
+  "shape_count": 30,
+  "split_shape_counts": {
+    "validation": 5,
+    "train": 20,
+    "test": 5
+  },
+  "ordinary_query_count": 3840,
+  "valid_score_count": 983040,
+  "independent_peak_checks": 1200,
+  "max_peak_area_error": 1.6653345369377348e-15,
+  "strict_equivariance_failed_shapes": [
+    "upper-C",
+    "upper-G",
+    "upper-O",
+    "upper-Q",
+    "upper-S",
+    "upper-U"
+  ],
+  "label_consistency_checks_passed": true
+}

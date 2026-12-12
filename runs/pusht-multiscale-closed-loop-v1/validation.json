@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-04",
+  "complete_test_suite": {
+    "passed": 63,
+    "failed": 0,
+    "log": "tests.log"
+  },
+  "final_multiscale_http_smoke": {
+    "passed": 1,
+    "failed": 0,
+    "log": "multiscale-web-test.log",
+    "episode": "../lookup-multiscale-web-final-v1.npz"
+  },
+  "original_headless_multiscale_smoke": {
+    "passed": true,
+    "confirmed_contact": true,
+    "push_substeps": 90,
+    "output": "../lookup-multiscale-headless-v1/"
+  },
+  "javascript": {
+    "syntax": "passed",
+    "default": "lookup-multiscale seed0",
+    "episodes": 30,
+    "phase_boundary_renders": 4810,
+    "controls": "passed",
+    "scope": "Node DOM mock；未用真实浏览器做画面自动化"
+  },
+  "physical_audit": {
+    "passed": true,
+    "path": "physics_audit.json",
+    "episodes": 30,
+    "physical_substeps": 606249,
+    "full_response_comparisons": 649,
+    "truncated_endpoints_excluded": 18
+  },
+  "media": {
+    "input_and_output_hashes_verified": true,
+    "complete_decode": "media/media-manifest.json"
+  },
+  "python_compile": "passed",
+  "git_diff_check": "passed",
+  "markdown_links": "passed",
+  "postprocessing": {
+    "physics_rerun": false,
+    "execution_sources": "source/",
+    "display_script_sha256": "3bb82c68ce9eeaa55f3c01503c7d7d5ef97551c18e4dc414ea14c523202cbe44",
+    "changes": "完整实验后仅调整HTML红箭头为实际命令推距、停止检查完成文案和默认选择多推距seed0；物理记录未变。浏览器/headless另澄清contact_confirmed字段语义。"
+  },
+  "limitations": [
+    "只有固定T、同物理、真值位姿与既有10个初态",
+    "上游为ShortFlowPlanner参考flow，非learned flow网络",
+    "seed2首次到达后停止检查失败；未进行控制重试",
+    "本轮闭环未选hold，其逻辑已由测试与离线请求验证"
+  ]
+}

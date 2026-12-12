@@ -1,0 +1,66 @@
+{
+  "intervals": [
+    {
+      "edge_id": 0,
+      "s_edge_start": 2.0,
+      "s_edge_end": 118.0,
+      "candidate_count": 17
+    },
+    {
+      "edge_id": 1,
+      "s_edge_start": 2.0,
+      "s_edge_end": 28.0,
+      "candidate_count": 5
+    },
+    {
+      "edge_id": 2,
+      "s_edge_start": 2.0,
+      "s_edge_end": 30.000000009999525,
+      "candidate_count": 5
+    },
+    {
+      "edge_id": 3,
+      "s_edge_start": 14.999999990001214,
+      "s_edge_end": 88.0,
+      "candidate_count": 11
+    },
+    {
+      "edge_id": 4,
+      "s_edge_start": 2.0,
+      "s_edge_end": 28.0,
+      "candidate_count": 5
+    },
+    {
+      "edge_id": 5,
+      "s_edge_start": 2.0,
+      "s_edge_end": 75.00000000999879,
+      "candidate_count": 11
+    },
+    {
+      "edge_id": 6,
+      "s_edge_start": 14.999999990000475,
+      "s_edge_end": 43.0,
+      "candidate_count": 5
+    },
+    {
+      "edge_id": 7,
+      "s_edge_start": 2.0,
+      "s_edge_end": 28.0,
+      "candidate_count": 5
+    }
+  ],
+  "excluded_reasons": [
+    "角点 2 px 邻域",
+    "圆工具与其他边段重叠或接近路径不可达"
+  ],
+  "candidate_edge_counts": [
+    17,
+    5,
+    5,
+    11,
+    5,
+    11,
+    5,
+    5
+  ]
+}

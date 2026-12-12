@@ -1,0 +1,179 @@
+{
+  "status": "offline_render_of_actual_multiscale_recording",
+  "physics_executed": false,
+  "run_directory": "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-multiscale-closed-loop-v1",
+  "renderer_sha256": "60f5b114659241ba6ec43c3bf234331c944b47539ee00b20f372501312b00d65",
+  "shared_renderer_sha256": "f3e4e779bea24df2bb35902ab3d1d0b42eb819ef9f5bd002e072c99c679c1245",
+  "seeds": [
+    0,
+    2
+  ],
+  "mp4_speed": 8.0,
+  "mp4_fps": 30,
+  "time_source": "Recorded simulation_time array, including the entire separate physical stop probe",
+  "resampling": "Previous recorded frame at each playback timestamp; no pose interpolation, cuts or appended final state",
+  "episodes": {
+    "0": {
+      "input_sha256": {
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-multiscale-closed-loop-v1/episodes/lookup-multiscale-seed0/summary.json": "2a240c7acc536e838144cda5ee88251e13cbbbcdd0709b894ab4ed51bae2d406",
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-multiscale-closed-loop-v1/episodes/lookup-multiscale-seed0/frames.npz": "d2710762f5f3dde60cf51a2e2716d25b0238f606e5aca164936f83f9e5e32b7c"
+      },
+      "source_frames": 5893,
+      "terminal_frame": 5781,
+      "terminal_time_s": 171.509999999989,
+      "simulation_duration_s": 174.77999999998602,
+      "terminal_coverage": 0.9505036951921599,
+      "post_stop_coverage": 0.9544687998143142,
+      "first_hit_success": true,
+      "stable_success": true,
+      "started_pushes": 21,
+      "distance_histogram": {
+        "20.0": 20,
+        "5.0": 1
+      },
+      "scene_world_bounds": [
+        [
+          64.42422861044669,
+          122.41910823097521
+        ],
+        [
+          423.0,
+          398.77467097343475
+        ]
+      ],
+      "scene_px_per_world_px": 1.941012348109466
+    },
+    "2": {
+      "input_sha256": {
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-multiscale-closed-loop-v1/episodes/lookup-multiscale-seed2/summary.json": "9661e49539e80de7441528e6a85f519724dab4705277a3f16b121c9c15086449",
+        "/mnt/cloudstorfs/sjtu_home/junhao.tan/CV_work/CV-Project/runs/pusht-multiscale-closed-loop-v1/episodes/lookup-multiscale-seed2/frames.npz": "bd585ff1e8ce166a0dc94c6d7ad04fff731d5023acd3692f6d712d7f3b67f12d"
+      },
+      "source_frames": 4242,
+      "terminal_frame": 4111,
+      "terminal_time_s": 122.22000000002562,
+      "simulation_duration_s": 126.0800000000276,
+      "terminal_coverage": 0.9568149089408078,
+      "post_stop_coverage": 0.9439046141873316,
+      "first_hit_success": true,
+      "stable_success": false,
+      "started_pushes": 12,
+      "distance_histogram": {
+        "20.0": 12
+      },
+      "scene_world_bounds": [
+        [
+          37.067870522827434,
+          121.0
+        ],
+        [
+          418.0,
+          397.5032060268751
+        ]
+      ],
+      "scene_px_per_world_px": 1.827097128707039
+    }
+  },
+  "files": {
+    "multiscale-seed0-initial.png": {
+      "sha256": "d05a52063dd77ede544a8ffd422d4b8e3eb501f69d167f95101f616ff697c571",
+      "bytes": 142861,
+      "source_frame": 0,
+      "simulation_time_s": 0.0,
+      "coverage": 0.2657831144772234
+    },
+    "multiscale-seed0-terminal.png": {
+      "sha256": "dc222608dffd8705b724f30b9176f6d46d67ade7bea4e8df9da5b31176cde5a0",
+      "bytes": 136397,
+      "source_frame": 5781,
+      "simulation_time_s": 171.509999999989,
+      "coverage": 0.9505036951921599
+    },
+    "multiscale-seed0-poststop.png": {
+      "sha256": "ac4bcf92e9f162c05a79608bd0d6cc6c868250af5a720b65b24eb5462527d4e0",
+      "bytes": 139902,
+      "source_frame": 5892,
+      "simulation_time_s": 174.77999999998602,
+      "coverage": 0.9544687998143142
+    },
+    "multiscale-seed0.mp4": {
+      "sha256": "51c8674d4dfe4ed5857ae31e0d533a934df45ee8fa6018a80fea3c95e8996aa3",
+      "bytes": 644937,
+      "simulation_speed": 8.0,
+      "output_frames": 657,
+      "source_frame_range": [
+        0,
+        5892
+      ],
+      "codec_name": "h264",
+      "width": 768,
+      "height": 832,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "30/1",
+      "duration": "21.900000",
+      "nb_frames": "657",
+      "decoded_frames": 657,
+      "complete_decode_passed": true
+    },
+    "multiscale-preview.gif": {
+      "sha256": "91df07d3a4beb66a8e34bc4adb0e4e45313556d801fcea02947d6eeb165f4386",
+      "bytes": 135792,
+      "simulation_speed": 4.0,
+      "source_frame_range": [
+        0,
+        702
+      ],
+      "source_simulation_duration_s": 20.810000000000453,
+      "scope": "Only the continuous first three actual pushes; no terminal frame appended",
+      "output_frames": 64,
+      "codec_name": "gif",
+      "width": 512,
+      "height": 554,
+      "pix_fmt": "bgra",
+      "r_frame_rate": "12/1",
+      "duration": "5.330000",
+      "nb_frames": "64",
+      "decoded_frames": 64,
+      "complete_decode_passed": true
+    },
+    "multiscale-seed2-initial.png": {
+      "sha256": "477c35dc1fb8009a94c99bc03983ea40567bdf227e83042e1a12d2930b01ae46",
+      "bytes": 145171,
+      "source_frame": 0,
+      "simulation_time_s": 0.0,
+      "coverage": 0.0
+    },
+    "multiscale-seed2-terminal.png": {
+      "sha256": "110944343d94fb772a1b0fe0b4bf385ec8a28c92d624e6c1c797c36450fc48a8",
+      "bytes": 135893,
+      "source_frame": 4111,
+      "simulation_time_s": 122.22000000002562,
+      "coverage": 0.9568149089408078
+    },
+    "multiscale-seed2-poststop.png": {
+      "sha256": "769740a85fb2fab33481a4fb4565e1617a9655fe985f5ebb972a122c087020ea",
+      "bytes": 140085,
+      "source_frame": 4241,
+      "simulation_time_s": 126.0800000000276,
+      "coverage": 0.9439046141873316
+    },
+    "multiscale-seed2.mp4": {
+      "sha256": "713172d42832726961c01072b313b8edac197c8ff84881c05764af69f28eb880",
+      "bytes": 415365,
+      "simulation_speed": 8.0,
+      "output_frames": 474,
+      "source_frame_range": [
+        0,
+        4241
+      ],
+      "codec_name": "h264",
+      "width": 768,
+      "height": 832,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "30/1",
+      "duration": "15.800000",
+      "nb_frames": "474",
+      "decoded_frames": 474,
+      "complete_decode_passed": true
+    }
+  }
+}
