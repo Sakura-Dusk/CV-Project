@@ -151,6 +151,107 @@ python pusht_rhp_visualize.py \
   --rhp-root third_party/Receding-Horizon-Pushing
 ```
 
+## Flow → Contact 接触热区
+
+训练好的 `outputs/flow_contact/best.pt` 可以接入 PushT：BIT* 先给出一个短步目标位姿，`FlowContactModel` 预测 256 个边界点的接触分数，窗口用蓝→红热区标出。
+
+```bash
+python pusht_flow_contact_viz.py \
+  --checkpoint outputs/flow_contact/best.pt \
+  --rhp-root third_party/Receding-Horizon-Pushing
+```
+
+按 `P` 规划一次短步 flow 并显示热区，`R` 重置，`Esc` 退出，鼠标移动推杆。脚本默认从 `train/sample_000.npz` 读取 256 点边界模板；训练数据使用面积质心坐标系，不能改用 `tee_boundary_local()` 重新采样。
+
+短步规划默认使用 `flow_contact_generator` 的约定：以 thin-solid 点云中心为规划参考点，取 `path[1]`，平移和旋转分别截断到 17 px 和 0.21 rad；`--flow-step` 和 `--flow-angle-deg` 的默认值也相应为 17 和 12.03。需要旧行为时用 `--flow-planner bitstar`（body 原点、第一个超容差节点、30 px/10°），纯线性短步用 `--flow-planner linear`。
+
+在 `--env feedback` 模式下，按 `P` 后可以按 `E` 执行一次推动：按模型分数从高到低取**第一个**通过过滤的点（默认跳过内凹/reflex 角点、遮挡点和推杆无法无碰撞接近的点；外凸/convex 角点会正常尝试），只推一次，不再做多候选模拟。相关参数为 `--push-backend`、`--push-top-k`、`--push-allow-corners`、`--push-allow-occluded` 和 `--normal-*`。推动结束后热区会被清空，需要重新按 `P`。
+
+`--push-backend normal`（默认）是单次缓慢法向推动控制器：从数据采集器的 `ready` 点出发，沿内法向以 `--normal-step-pixels`（默认 0.75 px / 0.1 s）推进。推多远由短 flow 在接触点内法向上的分量给出：
+
+```text
+flow_push = dot(flow_ref_world[index], inward_normal)
+push_distance = clip(flow_push, --normal-min-push, --normal-max-push)
+max_travel = contact_travel + push_distance + --normal-overshoot
+```
+
+默认 `--normal-overshoot 0`，即推到 feed-forward 估计的位置就停。实际推动时每个物理子步仍然测量短目标覆盖率：连续 `--normal-patience` 步不提升，或覆盖率比历史最佳下降 `--normal-drop-tolerance`，就停止。
+
+转移和回退优先使用 `PusherTransitPlanner(safety_margin=8.0)`：由于 `ready` 只有约 2 px 余量，先规划到 `ready` 外侧 12 px 的 pre-ready 点，再沿外法向以小步直线接近 `ready`；回退时先沿外法向释放，直到推杆中心在 8 px 裕量下自由，再规划到安全点。
+
+如果 T 形凹槽把沿法向的可用距离压在 8 px 以下（例如 seed 4 的 19.69 px），规划裕量会自动降级为 4/2/1 px；仍无法规划时返回 `normal_transit_failed`。如果推杆初始位置已经和方块重叠（例如 seed 6），返回 `normal_start_in_collision`，需要先重置或移开推杆。`transit_contacts` 记录转移阶段的实际接触事件数，正常应为 0。
+
+`--push-backend generator` 复现数据采集器的固定开环推动：预计算 `ready`/`end`，以 10 Hz、`k_p=100, k_v=20` 直线推到 `end`，共 10 个 control steps。`--push-backend mpc` 使用 `feedback_pusht_baseline.py` 的 Family-of-Modes MPC，`--push-steps` 控制其步数预算。
+
+距离方案在 seed 1 上的对比（feedback，同一个 top-1 接触点）：
+
+| 方案 | push distance | peak coverage | final coverage |
+|---|---:|---:|---:|
+| flow 投影 | 25.36 px | 0.856 | **0.843** |
+| fixed 10 px | 10 px | 0.745 | 0.746 |
+| fixed 20 px | 20 px | 0.856 | 0.833 |
+| fixed 30 px | 30 px | 0.856 | 0.809 |
+
+四个 seed 的 flow 距离方案（同一个 top-1 接触点）：
+
+| seed | initial | peak | final | flow distance | transit contacts |
+|---|---:|---:|---:|---:|---:|
+| 0 | 0.645 | 0.761 | 0.761 | 17.09 px | 0 |
+| 1 | 0.525 | 0.856 | 0.843 | 25.36 px | 0 |
+| 2 | 0.534 | 0.848 | 0.849 | 24.64 px | 0 |
+| 3 | 0.524 | 0.809 | 0.808 | 24.89 px | 0 |
+
+在修复转移路径之前，推杆会在到达 `ready` 前擦到方块，使 seed 0/2/3 的推动结果明显变差；现在 `transit_contacts=0`，四个 seed 都能提升 short coverage。
+
+角点法向：`flow_contact_generator` 的 `probe_geometry` 只使用面法向，没有径向角点法向；`active_tee_face` 在默认 `corner_tolerance=1.0` 时会把离顶点约 1 px 的材料点吸附到角点，并返回从 gym COG 指向角点的径向法向。两者并不一致。当前 normal/generator 后端的实际推动使用 `probe_geometry` 的材料点和面法向，红色接触标记也绑定该材料点；MPC 候选同样用 generator 点/面法向构造 `ContactApproach`，并用 `corner_tolerance=1e-4` 做面分类。
+
+模型输入不受这个角点法向问题影响：`predict_heatmap()` 的 `normals_local` 直接来自 `train/sample_000.npz` 的训练模板（面法向），feedback 环境只影响当前位姿和 world 坐标，不会改写模型输入的 `normals_local`。
+
+flow 投影给出 25.36 px，实测峰值出现在 25.31 px，误差约 0.05 px。seed 0/2/3 的 top-1 接触点本身不能提升短目标覆盖率，最终 coverage 会下降；这是接触选择的问题，不是距离估计的问题。
+
+`generator` 模式复用了 `flow_contact_generator` 的参考点和短步规则，但 `--env feedback` 仍是 1024 无墙场景；生成器数据是 512 有墙场景。需要更接近数据场景时用 `--env gym`。
+
+热区颜色默认按当前预测的 min/max 归一化到 0–1：最低分映射为蓝色，最高分映射为红色（1.0），图例固定标 `0.00`–`1.00`，面板中的 `score range` 仍显示本次 raw min/max。按 `P` 时只绘制热区色带，不绘制选点圆圈或 top-k 标记。需要直接按 raw 0–1 分数着色时加 `--score-scale absolute`。
+
+无窗口环境可以导出单帧：
+
+```bash
+python pusht_flow_contact_viz.py \
+  --headless --once \
+  --save-frame outputs/flow_contact/heatmap.png
+```
+
+使用 Feedback baseline 的 1024 像素无墙环境（`PushTFeedbackEnv` + `FeedbackVisualizer`）：
+
+```bash
+python pusht_flow_contact_viz.py \
+  --env feedback \
+  --checkpoint outputs/flow_contact/best.pt \
+  --rhp-root third_party/Receding-Horizon-Pushing
+```
+
+`--env feedback` 使用 `goal_pose=[512, 512, π/4]`、关闭墙体，并让 BIT* 使用 `world_size=1024`；鼠标坐标会从 768 像素窗口缩放到 1024 像素工作空间。
+
+### 自动 replan 与视频
+
+`--auto-replan` 会从指定 seed 开始自动重复 P 和 E，直到全局 coverage ≥ 0.95 或达到 `--max-replans`：
+
+```bash
+python pusht_flow_contact_viz.py \
+  --env feedback \
+  --auto-replan \
+  --seed 0 \
+  --max-replans 40 \
+  --checkpoint outputs/flow_contact/best.pt \
+  --rhp-root third_party/Receding-Horizon-Pushing \
+  --video outputs/flow_contact/auto_seed0.mp4
+```
+
+- `--video` 使用 `FeedbackVisualizer` 的 1024×1024 MP4 writer，记录热区、转移、推动和回退帧；
+- `--video-fps` 默认 10；
+- 无桌面环境可以加 `--headless`，SDL 使用 dummy driver，视频仍会保存；
+- 自动模式使用与 E 相同的 top-1 normal 推动；如果推杆初始与方块重叠或所有候选都无法规划，会打印原因并停止。
+
 ## 常用参数
 
 ```bash

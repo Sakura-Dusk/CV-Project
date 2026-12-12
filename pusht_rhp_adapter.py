@@ -415,6 +415,8 @@ class BITStar2DPlanner:
         include_walls: bool = True,
         max_batches: int = 20,
         samples_per_batch: int = 200,
+        point_inflation: float = 0.004,
+        collision_check_resolution: float = 0.002,
     ) -> None:
         root = Path(rhp_root).expanduser().resolve()
         module_root = root / "RHP_OCP"
@@ -447,6 +449,8 @@ class BITStar2DPlanner:
         )
         self.max_batches = int(max_batches)
         self.samples_per_batch = int(samples_per_batch)
+        self.point_inflation = float(point_inflation)
+        self.collision_check_resolution = float(collision_check_resolution)
         self.last_path: np.ndarray | None = None
         self.last_status = "uninitialized"
 
@@ -454,11 +458,11 @@ class BITStar2DPlanner:
             {
                 "max_batches": self.max_batches,
                 "samples_per_batch": self.samples_per_batch,
-                "collision_check_resolution": 0.002,
+                "collision_check_resolution": self.collision_check_resolution,
                 "simplify_path": True,
                 "simplify_max_relative_cost_increase": 0.0,
                 "simplify_absolute_cost_tolerance": 1e-9,
-                "point_inflation": 0.004,
+                "point_inflation": self.point_inflation,
             }
         )
 
@@ -515,7 +519,7 @@ class BITStar2DPlanner:
             "map_x_bounds": bounds,
             "map_y_bounds": bounds,
             "map_theta_bound": (-np.pi, np.pi),
-            "point_inflation": 0.004,
+            "point_inflation": self.point_inflation,
         }
 
     def _plan(self, current_pose: np.ndarray, goal_pose: np.ndarray) -> np.ndarray:

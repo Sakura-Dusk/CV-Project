@@ -2,6 +2,8 @@
 
 整理日期：2026-12-10。
 
+![Flow → Contact 模型架构](Project/assets/model-architecture.svg)
+
 本文定义与 [`data_format.md`](/home/ming/2026_Fall/CV/data_format.md) 对齐的第一版 Flow → Contact 模型。模型面向二维平面刚体，输入使用推动开始时的物体局部坐标，输出边界采样点上的 Contact score。
 
 本文只确定数据编码、网络结构和跨二维几何泛化所需的归纳偏置。训练数据按照 [`data_format.md`](/home/ming/2026_Fall/CV/data_format.md) 提供，训练损失和 `contact_score` 的具体变换 `g` 暂时单独确定。

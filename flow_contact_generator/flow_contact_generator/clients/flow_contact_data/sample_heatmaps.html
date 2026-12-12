@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PushT · 10 个场景的接触热图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f3;color:#1c3038;font:16px/1.5 "Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,44px) 45px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px)}h2{font-size:20px}p,small,label{color:#4c5c63}.head{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}.head p{margin-top:3px}
+a{color:#125f73;text-underline-offset:.2em}button,input,select{font:inherit;color:inherit}button,select,input{border:1px solid #adbac0;border-radius:5px;background:white}button,select{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #167b9a;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(340px,1fr);gap:18px;align-items:start}.panel{background:white;border:1px solid #d9dfe0;border-radius:12px;padding:clamp(12px,1.7vw,22px);min-width:0}.overviewhead,.detailhead,.tools,.pointrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}.scene{width:100%;min-width:0;background:#fff;text-align:left;border:1px solid #d7dee1;border-radius:7px;padding:7px}.scene:hover{background:#f5f9f9}.scene[aria-pressed=true]{border:2px solid #17637b;background:#f0f6f7;padding:6px}
+.ident,.numbers,output,.score,.stat b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}.ident{display:block;font-size:12px;font-weight:700}.numbers{display:block;font-size:11px;color:#475b60;white-space:nowrap}.mini{display:block;width:100%;height:auto;aspect-ratio:1 / 1;margin:4px 0}
+select,input,button.action{padding:3px 7px;font-size:14px}.legend{margin-top:14px;width:min(320px,100%)}.bar{height:11px;border-radius:2px;border:1px solid #757179}.ticks{display:flex;justify-content:space-between;font:12px/1.8 ui-monospace,monospace}.hint{font-size:13px;margin:4px 0}
+#detailMap{width:100%;height:clamp(245px,25vw,320px);display:block;cursor:crosshair}.scalecontrol,.tools label,.pointrow label{font-size:14px}.tools{margin:8px 0}.stats{display:flex;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-top:1px solid #dde2e5;border-bottom:1px solid #dde2e5;gap:8px}.stat{display:grid}.stat b{font-size:15px}.stat small{font-size:12px}
+.pointrow{margin:15px 0 7px}.score{color:#115d72;font-size:25px}#point{width:4.4em}.coords{display:grid;grid-template-columns:max-content 1fr;column-gap:1.1em;row-gap:.2em;margin:8px 0 0;font-size:13px}.coords dt{color:#53636a}.coords dd{margin:0;font-family:ui-monospace,monospace}.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+@media(max-width:1080px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.layout{grid-template-columns:minmax(0,1.1fr) minmax(315px,1fr)}}@media(max-width:760px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.panel{padding:12px}main{padding-top:16px}}@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.head{margin-bottom:12px}.numbers{font-size:10px}}
+</style>
+<main>
+<header class="head"><div><h1>10 个场景的接触热图</h1><p id="sampling"></p></div><a href="heatmaps.png">查看高清总览图</a></header>
+<div class="layout">
+<section class="panel"><div class="overviewhead"><h2>场景总览</h2><label class="scalecontrol">色标 <select id="scale"><option value="absolute">统一 0–1</option><option value="scene">场景内增强</option></select></label></div>
+<div id="grid" class="grid"></div>
+<p class="hint">每格下方是该场景的最低分和最高分。点击场景可查看 256 个材料点。</p>
+<div class="legend"><div class="bar" id="bar"></div><div class="ticks"><span id="lo"></span><span id="half"></span><span id="hi"></span></div></div>
+<p id="scaleNote" class="hint"></p></section>
+<section class="panel" id="details"><div class="detailhead"><h2 id="detailTitle"></h2><a id="file">训练 NPZ</a></div>
+<div class="tools"><label>Flow 箭头 <select id="density"><option value="0">隐藏</option><option>64</option><option selected>128</option><option>256</option></select></label><button class="action" id="best" type="button">定位最高分点</button></div>
+<canvas id="detailMap" tabindex="0" aria-label="逐点接触热图，点击轮廓选点，也可用左右方向键切换材料点"></canvas>
+<div class="stats"><div class="stat"><small>分数范围</small><b id="range"></b></div><div class="stat"><small>中位数</small><b id="median"></b></div><div class="stat"><small>得分 ≥ 0.9</small><b id="high"></b></div></div>
+<div class="pointrow"><label>材料点 <input id="point" type="number" min="0" max="255" step="1"></label><div>接触分数 <output class="score" id="score"></output></div></div>
+<dl class="coords"><dt>局部坐标</dt><dd id="pos"></dd><dt>外法向</dt><dd id="normal"></dd><dt>参考位移</dt><dd id="flow"></dd></dl>
+</section></div></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent);
+const $=id=>document.getElementById(id), n=D.points.length;
+const fmt=(v,d=4)=>v.toFixed(d), vector=xy=>xy.map(v=>fmt(v,3)).join(", ");
+const stats=D.scenes.map(s=>{
+ const a=[...s.scores].sort((a,b)=>a-b);
+ return {low:a[0],high:a[n-1],median:(a[n/2-1]+a[n/2])/2,highCount:a.filter(v=>v>=.9).length,best:s.scores.indexOf(a[n-1])};
+});
+let active=0, point=stats[0].best, detailTransform;
+const outer=D.cells.map(x=>x[0]),inner=D.cells.map(x=>x[3]);
+function bounds(xy){
+ const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);
+ return [Math.min(...xs)-6,Math.min(...ys)-6,Math.max(...xs)+6,Math.max(...ys)+6];
+}
+const miniBounds=bounds(outer);
+const fullBounds=D.scenes.map(s=>bounds(outer.concat(D.points.map(([x,y],i)=>[x+s.flow[i][0],y+s.flow[i][1]]))));
+function polygon(ctx,points,fill,stroke,width){
+ ctx.beginPath();ctx.moveTo(...points[0]);for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill()} if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function arrow(ctx,i,s,selected){
+ const [x,y]=D.points[i], [dx,dy]=s.flow[i],len=Math.hypot(dx,dy);
+ if(len<1e-6)return;
+ const ux=dx/len,uy=dy/len,L=Math.min(selected?3.4:2.2,len*.44),w=.48*L;
+ const tx=x+dx,ty=y+dy,bx=tx-L*ux,by=ty-L*uy,col=selected?"#00748b":"#455b69";
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(bx,by);ctx.strokeStyle=col;ctx.lineWidth=selected?1.1:.48;ctx.stroke();
+ polygon(ctx,[[tx,ty],[bx-w*uy,by+w*ux],[bx+w*uy,by-w*ux]],col);
+}
+function paint(canvas,j,detail){
+ const s=D.scenes[j],t=stats[j], box=detail?fullBounds[j]:miniBounds;
+ const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ const z=Math.min(W/(box[2]-box[0]),H/(box[3]-box[1])),ox=(W-(box[2]+box[0])*z)/2,oy=(H-(box[3]+box[1])*z)/2;
+ const ctx=canvas.getContext("2d");ctx.setTransform(z*dpr,0,0,z*dpr,ox*dpr,oy*dpr);
+ polygon(ctx,outer,"#eeeff1");
+ const density=Number($("density").value);
+ if(detail && density){ctx.globalAlpha=.72;for(let i=0;i<n;i+=n/density)if(i!==point)arrow(ctx,i,s,false);ctx.globalAlpha=1}
+ const relative=$("scale").value==="scene";
+ D.cells.forEach((cell,i)=>{
+  const v=relative ? (t.high===t.low ? 0.5 : (s.scores[i]-t.low)/(t.high-t.low)) : s.scores[i];
+  const ink=D.palette[Math.round(255*Math.min(1,Math.max(0,v)))];
+  polygon(ctx,cell,ink,ink,.18);
+ });
+ for(const line of [outer,inner])polygon(ctx,line,null,"#584f58",.32);
+ if(detail){
+  if(density)arrow(ctx,point,s,true);
+  const [x,y]=D.points[point];
+  ctx.beginPath();ctx.arc(x,y,3.15,0,Math.PI*2);ctx.strokeStyle="white";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,4.05,0,Math.PI*2);ctx.strokeStyle="#173744";ctx.lineWidth=.7;ctx.stroke();
+  detailTransform={z,ox,oy};
+ }
+}
+const tiles=[];
+function renderDetail(){
+ const s=D.scenes[active],t=stats[active];
+ $("detailTitle").textContent=s.id;$("file").href=s.path;
+ $("range").textContent=fmt(t.low)+" – "+fmt(t.high);$("median").textContent=fmt(t.median);$("high").textContent=t.highCount+" / "+n;
+ $("point").value=point;$("score").textContent=fmt(s.scores[point],6);
+ $("pos").textContent=vector(D.points[point]);$("normal").textContent=vector(D.normals[point]);$("flow").textContent=vector(s.flow[point]);
+ paint($("detailMap"),active,true);
+}
+function redraw(){
+ tiles.forEach((tile,j)=>{tile.setAttribute("aria-pressed",String(j===active));paint(tile.querySelector("canvas"),j,false)});
+ const rel=$("scale").value==="scene";
+ [$("lo").textContent,$("half").textContent,$("hi").textContent]=rel?["各场景最低分","中间值","各场景最高分"]:["0","0.5","1"];
+ $("scaleNote").textContent=rel?"每个场景分别按自身分数范围着色。":"全部场景共用 0 到 1 的接触分数色标。";
+ renderDetail();
+}
+D.scenes.forEach((s,j)=>{
+ const tile=document.createElement("button");tile.type="button";tile.className="scene";
+ const name=document.createElement("span");name.className="ident";name.textContent=s.id.replace("sample_","#");
+ const canvas=document.createElement("canvas");canvas.className="mini";canvas.setAttribute("aria-hidden","true");
+ const span=document.createElement("span");span.className="numbers";span.textContent=fmt(stats[j].low)+"–"+fmt(stats[j].high);
+ tile.setAttribute("aria-label",s.id);tile.append(name,canvas,span);$("grid").append(tile);tiles.push(tile);
+ tile.onclick=()=>{active=j;point=stats[j].best;redraw();if(matchMedia("(max-width:760px)").matches)$("details").scrollIntoView()};
+});
+$("sampling").textContent="从 "+D.population.toLocaleString("en-US")+" 个场景等概率、不放回抽取 · 随机种子 "+D.seed+" · Logit T = 0.4，c = 0.9";
+$("bar").style.background="linear-gradient(90deg,"+D.palette.join(",")+")";
+$("scale").onchange=redraw;$("density").onchange=renderDetail;
+$("best").onclick=()=>{point=stats[active].best;renderDetail()};
+$("point").oninput=()=>{const v=$("point").valueAsNumber;if(Number.isInteger(v)&&v>=0&&v<n){point=v;renderDetail()}};
+$("point").onchange=()=>{$("point").value=point};
+$("detailMap").onkeydown=e=>{if(e.key!=="ArrowLeft" && e.key!=="ArrowRight")return;e.preventDefault();point=(point+n+(e.key==="ArrowRight"?1:-1))%n;renderDetail()};
+$("detailMap").onclick=e=>{
+ const {z,ox,oy}=detailTransform,r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left-ox)/z,y=(e.clientY-r.top-oy)/z;
+ let dist=Infinity;D.points.forEach(([px,py],i)=>{const d=(px-x)**2+(py-y)**2;if(d<dist){point=i;dist=d}});renderDetail();
+};
+const observer=new ResizeObserver(redraw);observer.observe($("grid"));observer.observe($("detailMap"));redraw();
+</script></html>

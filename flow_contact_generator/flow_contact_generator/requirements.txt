@@ -1,0 +1,11 @@
+gym-pusht==0.1.8
+gymnasium==1.4.0
+pymunk==6.11.1
+shapely==2.2.0
+numpy==1.26.4
+scipy==1.15.3
+matplotlib==3.11.2
+Pillow==13.0.0
+torch==2.6.0
+pygame==2.6.1
+opencv-python==4.10.0.84
