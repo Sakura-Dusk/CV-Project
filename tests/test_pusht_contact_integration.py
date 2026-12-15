@@ -22,7 +22,7 @@ BANK = ROOT / "data/flow_contact/pilot_t_v1"
 @unittest.skipUnless((BANK / "manifest-bank.json").is_file(),
                      "需要已验收的固定T响应库，合成数据不替代集成验证")
 class LookupWebIntegrationTests(unittest.TestCase):
-    def test_original_web_lookup_execution_reset_and_save(self):
+    def test_web_lookup_execution_reset_and_save(self):
         with tempfile.TemporaryDirectory(prefix="pusht_lookup_web_test_") as temporary:
             directory = Path(temporary)
             configured_save = os.environ.get("PUSHT_WEB_SMOKE_SAVE")
@@ -32,7 +32,7 @@ class LookupWebIntegrationTests(unittest.TestCase):
             log_path = directory / "server.log"
             with log_path.open("w") as log:
                 process = subprocess.Popen(
-                    [sys.executable, "pusht_rhp_web.py", "--backend", backend,
+                    [sys.executable, "pusht_web.py", "--backend", backend,
                      "--port", "0", "--seed", "0", "--max-replans", "2",
                      "--save", str(save)],
                     cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,

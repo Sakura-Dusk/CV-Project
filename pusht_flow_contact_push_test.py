@@ -36,7 +36,7 @@ from pusht_flow_contact_viz import (
     load_model,
     predict_heatmap,
 )
-from pusht_rhp_adapter import PusherTransitPlanner, active_tee_face
+from pusht_adapter import PusherTransitPlanner, active_tee_face
 
 
 def parse_args() -> argparse.Namespace:
@@ -52,7 +52,7 @@ def parse_args() -> argparse.Namespace:
         default=Path("train/sample_000.npz"),
     )
     parser.add_argument(
-        "--rhp-root",
+        "--planner-root",
         type=Path,
         default=Path("third_party/Receding-Horizon-Pushing"),
     )

@@ -17,7 +17,7 @@ from gym_pusht.envs.pusht import pymunk_to_shapely
 import numpy as np
 import pygame
 
-from pusht_rhp_adapter import (
+from pusht_adapter import (
     BoundaryFace,
     BITStar2DPlanner,
     PushTContactEnv,
@@ -1604,7 +1604,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--flow-step", type=float, default=30.0)
     parser.add_argument("--flow-angle-deg", type=float, default=10.0)
     parser.add_argument("--flow-planner", choices=("linear", "bitstar"), default="linear")
-    parser.add_argument("--rhp-root", type=Path)
+    parser.add_argument("--planner-root", type=Path)
     parser.add_argument("--render", action="store_true")
     parser.add_argument(
         "--video",
@@ -1637,13 +1637,13 @@ def main() -> None:
         fps=args.video_fps,
     )
     if args.flow_planner == "bitstar":
-        if args.rhp_root is None:
-            raise SystemExit("--flow-planner bitstar requires --rhp-root")
+        if args.planner_root is None:
+            raise SystemExit("--flow-planner bitstar requires --planner-root")
         local_points, _ = tee_boundary_local()
         try:
             flow_planner = BITStar2DPlanner(
                 local_points,
-                rhp_root=args.rhp_root,
+                planner_root=args.planner_root,
                 max_translation=args.flow_step,
                 max_rotation=np.deg2rad(args.flow_angle_deg),
                 pixel_scale=config.pixel_scale,

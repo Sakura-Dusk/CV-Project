@@ -17,28 +17,23 @@ import cv2
 import numpy as np
 import pygame
 
-from pusht_rhp_adapter import (
-    DryRunRHPBackend,
+from pusht_adapter import (
+    DryRunFlowBackend,
     PlanarFlowGeometryBackend,
     PushTContactEnv,
-    RHP2DAdapter,
+    PushTAdapter,
     ShortFlowPlanner,
     draw_overlay,
-    load_official_rhp,
 )
-from pusht_rhp_visualize import ContactAwareExecutor, predict_short_flow
-from pusht_contact_pipeline import BANK_BACKENDS, DEFAULT_BANK, make_adapter, configure_environment, executor_options
+from pusht_visualize import ContactAwareExecutor, predict_short_flow
+from pusht_contact_pipeline import DEFAULT_BANK, make_adapter, configure_environment, executor_options
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--backend", choices=("rhp", "geometry", "dry-run", "lookup", "lookup-multiscale", "rhp-contact"), default="rhp")
+    parser.add_argument("--backend", choices=("geometry", "dry-run", "lookup", "lookup-multiscale"), default="geometry")
     parser.add_argument("--bank-dir", type=Path, default=DEFAULT_BANK)
-    parser.add_argument(
-        "--rhp-root",
-        type=Path,
-        default=Path(__file__).resolve().parent / "third_party/Receding-Horizon-Pushing",
-    )
+    parser.add_argument("--planner-root", type=Path)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--replans", type=int, default=3)
     parser.add_argument("--points", type=int, default=64)
@@ -74,7 +69,7 @@ class RecordingExecutor(ContactAwareExecutor):
 
 
 def make_recording_executor(env, writer, backend_name):
-    if backend_name not in BANK_BACKENDS:
+    if backend_name not in ("lookup", "lookup-multiscale"):
         return RecordingExecutor(env, writer)
     from pusht_lookup_executor import BankPrimitiveExecutor
 
@@ -103,7 +98,7 @@ def main() -> None:
     artifacts = ("summary.json", "episode.npz", "initial.png", "final.png", "rollout.mp4")
     if any((output_dir / name).exists() for name in artifacts):
         raise SystemExit(f"结果目录已有运行产物，请指定新的 --output-dir：{output_dir}")
-    adapter = make_adapter(args.backend, args.points, args.bank_dir, args.rhp_root)
+    adapter = make_adapter(args.backend, args.points, args.bank_dir)
     backend = adapter.predictor
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -140,7 +135,7 @@ def main() -> None:
         )
         pushes = []
         for index in range(args.replans):
-            if args.backend in BANK_BACKENDS and not executor.prepare_for_observation():
+            if args.backend in ("lookup", "lookup-multiscale") and not executor.prepare_for_observation():
                 break
             if getattr(executor, "first_hit_success", False):
                 break
@@ -151,7 +146,7 @@ def main() -> None:
                 raise RuntimeError("预测包含非有限值")
             contacts_before = len(env.contact_events)
             confirmed = executor.execute(adapter_input, prediction)
-            if args.backend in BANK_BACKENDS:
+            if args.backend in ("lookup", "lookup-multiscale"):
                 confirmed = executor.last_result.get("first_contact_state") is not None
             pushes.append({
                 "replan": index + 1,

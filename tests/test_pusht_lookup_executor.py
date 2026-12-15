@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from flow_contact_bank import rotation
 from pusht_lookup_executor import BankPrimitiveExecutor, make_bank_env
-from pusht_rhp_adapter import DryRunRHPBackend, RHP2DAdapter, RHP2DPrediction
+from pusht_adapter import DryRunFlowBackend, PushTAdapter, PushTPrediction
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +22,7 @@ class ContinuousBankExecutorTests(unittest.TestCase):
     def setUp(self):
         self.env = make_bank_env(seed=0)
         self.executor = BankPrimitiveExecutor(self.env)
-        self.adapter = RHP2DAdapter(DryRunRHPBackend(), point_count=128)
+        self.adapter = PushTAdapter(DryRunFlowBackend(), point_count=128)
         with np.load(BANK / "geometry.npz") as data:
             self.geometry = dict(data)
         with np.load(BANK / "response_bank.npz") as data:
@@ -38,7 +38,7 @@ class ContinuousBankExecutorTests(unittest.TestCase):
         target = pose.copy() if zero_flow else pose + [10, 0, 0]
         adapter_input = self.adapter.make_input_from_poses(pose, target)
         # 方向和推距刻意不同；执行器必须只用contact接统一固定原语。
-        predicted = RHP2DPrediction(contact, np.array([1., 0.]), 90., "test_contact_only")
+        predicted = PushTPrediction(contact, np.array([1., 0.]), 90., "test_contact_only")
         return adapter_input, predicted
 
     def test_two_opposite_contacts_follow_real_paths_and_match_measured_bank(self):
@@ -134,7 +134,7 @@ class ContinuousBankExecutorTests(unittest.TestCase):
                     pose = env.current_pose().astype(float)
                     contact = rotation(pose[2]) @ self.geometry["candidates_local"][8] + pose[:2]
                     adapter_input = self.adapter.make_input_from_poses(pose, pose + [10., 0., 0.])
-                    prediction = RHP2DPrediction(contact, np.array([1., 0.]), distance, "multiscale_test")
+                    prediction = PushTPrediction(contact, np.array([1., 0.]), distance, "multiscale_test")
                     self.assertTrue(executor.execute(adapter_input, prediction), executor.last_result)
                     result = executor.last_result
                     self.assertTrue(result["primitive_completed"])

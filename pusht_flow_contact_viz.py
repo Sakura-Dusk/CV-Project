@@ -15,13 +15,13 @@ corner normals, so the checkpoint would see a different input distribution.
 Usage:
     python pusht_flow_contact_viz.py \
         --checkpoint outputs/flow_contact/best.pt \
-        --rhp-root third_party/Receding-Horizon-Pushing
+        --planner-root third_party/Receding-Horizon-Pushing
 
     # Use feedback_pusht_baseline's 1024px no-wall PushT environment.
     python pusht_flow_contact_viz.py \
         --env feedback \
         --checkpoint outputs/flow_contact/best.pt \
-        --rhp-root third_party/Receding-Horizon-Pushing
+        --planner-root third_party/Receding-Horizon-Pushing
 
 Keys:
     P       plan one BIT* short flow and draw the contact-score heatmap
@@ -54,7 +54,7 @@ import pygame
 import torch
 
 from models import FlowContactModel, FlowContactModelConfig
-from pusht_rhp_adapter import (
+from pusht_adapter import (
     BITStar2DPlanner,
     PushTContactEnv,
     PusherTransitPlanner,
@@ -97,10 +97,10 @@ def parse_args() -> argparse.Namespace:
         help="NPZ sample whose points_local/normals_local define the input frame",
     )
     parser.add_argument(
-        "--rhp-root",
+        "--planner-root",
         type=Path,
         default=Path("third_party/Receding-Horizon-Pushing"),
-        help="RHP checkout used by the BIT* planner",
+        help="planner checkout used by the BIT* planner",
     )
     parser.add_argument(
         "--env",
@@ -706,7 +706,7 @@ class GeneratorAlignedPlanner(BITStar2DPlanner):
         generator_points: np.ndarray,
         center: np.ndarray,
         *,
-        rhp_root: str | Path,
+        planner_root: str | Path,
         max_translation: float,
         max_rotation: float,
         pixel_scale: float,
@@ -715,7 +715,7 @@ class GeneratorAlignedPlanner(BITStar2DPlanner):
     ) -> None:
         super().__init__(
             generator_points - center,
-            rhp_root=rhp_root,
+            planner_root=planner_root,
             max_translation=max_translation,
             max_rotation=max_rotation,
             pixel_scale=pixel_scale,
@@ -1351,7 +1351,7 @@ def build_planner(
             return GeneratorAlignedPlanner(
                 generator_points,
                 center,
-                rhp_root=args.rhp_root,
+                planner_root=args.planner_root,
                 max_translation=args.flow_step,
                 max_rotation=max_rotation,
                 pixel_scale=1.0 / 512.0,
@@ -1362,13 +1362,13 @@ def build_planner(
             raise SystemExit(
                 "Unable to load the generator-aligned BIT* planner.\n"
                 f"{error}\n"
-                "Check --rhp-root and object_planner_py."
+                "Check --planner-root and object_planner_py."
             ) from error
 
     try:
         return BITStar2DPlanner(
             planner_points,
-            rhp_root=args.rhp_root,
+            planner_root=args.planner_root,
             max_translation=args.flow_step,
             max_rotation=max_rotation,
             pixel_scale=args.planner_scale,
@@ -1377,7 +1377,7 @@ def build_planner(
         )
     except (FileNotFoundError, ImportError, ModuleNotFoundError) as error:
         raise SystemExit(
-            "Unable to load the official BIT* planner.\n"
+            "Unable to load the BIT* planner.\n"
             f"{error}\n"
             "Install the planner with:\n"
             "  python -m pip install open3d==0.19.0 scikit-build-core nanobind\n"

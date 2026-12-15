@@ -16,8 +16,8 @@ from flow_contact_bank import (
     OUTLINE, PUSH_DISTANCE, PUSH_TARGETS, RADIUS, TARGET_SUBSTEPS,
     rotation,
 )
-from pusht_rhp_adapter import PushTContactEnv
-from pusht_rhp_visualize import ContactAwareExecutor
+from pusht_adapter import PushTContactEnv
+from pusht_visualize import ContactAwareExecutor
 
 
 def remove_walls(env: PushTContactEnv) -> int:

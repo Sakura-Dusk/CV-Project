@@ -20,17 +20,16 @@ import cv2
 import numpy as np
 import pygame
 
-from pusht_rhp_adapter import (
-    DryRunRHPBackend,
+from pusht_adapter import (
+    DryRunFlowBackend,
     PlanarFlowGeometryBackend,
     PushTContactEnv,
-    RHP2DAdapter,
+    PushTAdapter,
     ShortFlowPlanner,
     draw_overlay,
-    load_official_rhp,
 )
-from pusht_rhp_visualize import ContactAwareExecutor, predict_short_flow
-from pusht_contact_pipeline import BANK_BACKENDS, DEFAULT_BANK, make_adapter, configure_environment, executor_options
+from pusht_visualize import ContactAwareExecutor, predict_short_flow
+from pusht_contact_pipeline import DEFAULT_BANK, make_adapter, configure_environment, executor_options
 
 
 class Bridge:
@@ -193,7 +192,7 @@ class BrowserExecutor(ContactAwareExecutor):
 
 
 def make_browser_executor(env, bridge, backend_name):
-    if backend_name not in BANK_BACKENDS:
+    if backend_name not in ("lookup", "lookup-multiscale"):
         return BrowserExecutor(env, bridge)
     from pusht_lookup_executor import BankPrimitiveExecutor
 
@@ -213,7 +212,7 @@ def make_browser_executor(env, bridge, backend_name):
 
 
 def run_simulation(args: argparse.Namespace, bridge: Bridge) -> None:
-    adapter = make_adapter(args.backend, args.points, args.bank_dir, args.rhp_root)
+    adapter = make_adapter(args.backend, args.points, args.bank_dir)
     env = PushTContactEnv(obs_type="state", render_mode="human", damping=args.damping)
     env.control_hz, env.k_p, env.k_v = 30, 50.0, 14.0
     env.metadata = dict(env.metadata, render_fps=0)
@@ -240,7 +239,7 @@ def run_simulation(args: argparse.Namespace, bridge: Bridge) -> None:
                 if command == "r":
                     env.reset(seed=args.seed)
                     configure_environment(env, adapter, args.backend)
-                    if args.backend in BANK_BACKENDS:
+                    if args.backend in ("lookup", "lookup-multiscale"):
                         executor = make_browser_executor(env, bridge, args.backend)
                     else:
                         executor.reset()
@@ -274,7 +273,7 @@ def run_simulation(args: argparse.Namespace, bridge: Bridge) -> None:
                 bridge.pause_mouse()
                 bridge.update(busy=True)
                 try:
-                    if args.backend in BANK_BACKENDS and not executor.prepare_for_observation():
+                    if args.backend in ("lookup", "lookup-multiscale") and not executor.prepare_for_observation():
                         remaining = 0
                         bridge.update(status=f"退离或等待失败：{executor.status}；请重新预测",
                                       last_result={"contact_confirmed": False, "failure": executor.status})
@@ -285,12 +284,12 @@ def run_simulation(args: argparse.Namespace, bridge: Bridge) -> None:
                                       last_result={"task_success": True})
                         continue
                     # P 只预览；E 也在真实退离后重新观察，避免执行手动移动前的旧 flow。
-                    if remaining or args.backend in BANK_BACKENDS:
+                    if remaining or args.backend in ("lookup", "lookup-multiscale"):
                         adapter_input, prediction, _ = predict_short_flow(env, adapter, planner)
                     if remaining:
                         remaining -= 1
                     confirmed = executor.execute(adapter_input, prediction)
-                    if args.backend in BANK_BACKENDS:
+                    if args.backend in ("lookup", "lookup-multiscale"):
                         confirmed = executor.last_result.get("first_contact_state") is not None
                     bridge.update(last_result={"contact_confirmed": bool(confirmed)}, status=(
                         "已确认实际接触" if confirmed else "本次未确认预测接触，请重置或重新预测"
@@ -310,9 +309,9 @@ def run_simulation(args: argparse.Namespace, bridge: Bridge) -> None:
                 finally:
                     bridge.pause_mouse()
                     bridge.update(busy=bool(remaining), mode="auto" if remaining else "manual")
-            elif not (args.backend in BANK_BACKENDS and episode_success):
+            elif not (args.backend in ("lookup", "lookup-multiscale") and episode_success):
                 target = bridge.target(np.asarray(env.agent.position, dtype=np.float32))
-                if args.backend in BANK_BACKENDS:
+                if args.backend in ("lookup", "lookup-multiscale"):
                     executor._adapter_input, executor._prediction = adapter_input, prediction
                     for _ in range(3):
                         executor._advance(target, "MANUAL")
@@ -334,9 +333,9 @@ def run_simulation(args: argparse.Namespace, bridge: Bridge) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8873, help="本机 HTTP 端口，0 表示自动分配")
-    parser.add_argument("--backend", choices=("rhp", "geometry", "dry-run", "lookup", "lookup-multiscale", "rhp-contact"), default="rhp")
+    parser.add_argument("--backend", choices=("geometry", "dry-run", "lookup", "lookup-multiscale"), default="geometry")
     parser.add_argument("--bank-dir", type=Path, default=DEFAULT_BANK)
-    parser.add_argument("--rhp-root", type=Path, default=Path(__file__).resolve().parent / "third_party/Receding-Horizon-Pushing")
+    parser.add_argument("--planner-root", type=Path)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--points", type=int, default=64)
     parser.add_argument("--flow-step", type=float, default=30.0)

@@ -1,4 +1,4 @@
-# Runtime dependencies for pusht_rhp_visualize.py with the official RHP backend.
+# Runtime dependencies for PushT visualization, lookup, and Feedback baseline.
 --extra-index-url https://download.pytorch.org/whl/cpu
 
 numpy==1.26.4

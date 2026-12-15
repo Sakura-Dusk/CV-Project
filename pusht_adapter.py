@@ -1,15 +1,8 @@
-"""Adapters between gym-pusht and the Receding-Horizon Pushing interface.
-
-The official Receding-Horizon Pushing predictor consumes a 3D object point
-cloud and a 7D relative pose target. This module keeps PushT in its native 2D
-physics while exposing that interface through a thin z=0 embedding.
-"""
+"""Shared PushT geometry, planning, physics, and contact visualization helpers."""
 
 from __future__ import annotations
 
-import importlib
 import heapq
-import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -323,29 +316,6 @@ def pose_from_env(env: PushTEnv) -> np.ndarray:
     )
 
 
-def pose_to_rhp_target(current_pose: np.ndarray, target_pose: np.ndarray) -> np.ndarray:
-    """Convert PushT SE(2) to RHP's [tx, ty, tz, qw, qx, qy, qz]."""
-
-    current_angle = float(current_pose[2])
-    world_delta = np.asarray(target_pose[:2] - current_pose[:2], dtype=np.float32)
-    local_delta = rotation_2d(-current_angle) @ world_delta
-    relative_angle = wrap_angle(float(target_pose[2] - current_angle))
-    half_angle = relative_angle / 2.0
-
-    return np.array(
-        [
-            local_delta[0],
-            local_delta[1],
-            0.0,
-            np.cos(half_angle),
-            0.0,
-            0.0,
-            np.sin(half_angle),
-        ],
-        dtype=np.float32,
-    )
-
-
 @dataclass
 class ShortFlowPlanner:
     """Generate bounded SE(2) subgoals for receding-horizon prediction."""
@@ -407,7 +377,7 @@ class BITStar2DPlanner:
     def __init__(
         self,
         local_points: np.ndarray,
-        rhp_root: str | Path,
+        planner_root: str | Path,
         max_translation: float = 30.0,
         max_rotation: float = np.deg2rad(10.0),
         pixel_scale: float = 0.002,
@@ -418,10 +388,10 @@ class BITStar2DPlanner:
         point_inflation: float = 0.004,
         collision_check_resolution: float = 0.002,
     ) -> None:
-        root = Path(rhp_root).expanduser().resolve()
+        root = Path(planner_root).expanduser().resolve()
         module_root = root / "RHP_OCP"
         if not module_root.is_dir():
-            raise FileNotFoundError(f"RHP_OCP was not found under {root}")
+            raise FileNotFoundError(f"BIT* planner sources were not found under {root}")
 
         sys.path.insert(0, str(module_root))
         try:
@@ -429,7 +399,7 @@ class BITStar2DPlanner:
             import object_planner_py as object_planner
         except ModuleNotFoundError as error:
             raise ImportError(
-                "The official BIT* planner requires the RHP path_planner and "
+                "BIT* requires the path_planner and "
                 "object_planner_py modules"
             ) from error
 
@@ -929,18 +899,16 @@ class PushTContactEnv(PushTEnv):
 
 
 @dataclass
-class RHPInput:
+class PushTInput:
     current_pose: np.ndarray
     target_pose: np.ndarray
     current_points_2d: np.ndarray
     future_points_2d: np.ndarray
     point_motion_2d: np.ndarray
-    current_points_3d: np.ndarray
-    pose7: np.ndarray
 
 
 @dataclass
-class RHP2DPrediction:
+class PushTPrediction:
     contact_point: np.ndarray
     orientation: np.ndarray
     push_distance: float
@@ -949,8 +917,8 @@ class RHP2DPrediction:
     score_points: np.ndarray | None = None
 
 
-class RHP2DAdapter:
-    """Prepare PushT geometry and call an RHP-compatible predictor."""
+class PushTAdapter:
+    """Prepare PushT boundary flow input and normalize contact predictions."""
 
     def __init__(self, predictor: Any, point_count: int = 64) -> None:
         self.predictor = predictor
@@ -960,61 +928,43 @@ class RHP2DAdapter:
         self,
         current_pose: np.ndarray,
         target_pose: np.ndarray,
-    ) -> RHPInput:
+    ) -> PushTInput:
         current_pose = np.asarray(current_pose, dtype=np.float32)
         target_pose = np.asarray(target_pose, dtype=np.float32)
         current_points, _ = transform_boundary(
-            current_pose,
-            self.local_points,
-            self.local_normals,
+            current_pose, self.local_points, self.local_normals
         )
         future_points, _ = transform_boundary(
-            target_pose,
-            self.local_points,
-            self.local_normals,
+            target_pose, self.local_points, self.local_normals
         )
-        point_motion = future_points - current_points
-        current_points_3d = np.column_stack(
-            [current_points, np.zeros(len(current_points), dtype=np.float32)]
-        )
-
-        return RHPInput(
-            current_pose=current_pose,
-            target_pose=np.asarray(target_pose, dtype=np.float32).copy(),
+        return PushTInput(
+            current_pose=current_pose.copy(),
+            target_pose=target_pose.copy(),
             current_points_2d=current_points,
             future_points_2d=future_points,
-            point_motion_2d=point_motion,
-            current_points_3d=current_points_3d,
-            pose7=pose_to_rhp_target(current_pose, target_pose),
+            point_motion_2d=future_points - current_points,
         )
 
-    def make_input(self, env: PushTContactEnv, target_pose: np.ndarray) -> RHPInput:
+    def make_input(self, env: PushTContactEnv, target_pose: np.ndarray) -> PushTInput:
         return self.make_input_from_poses(env.current_pose(), target_pose)
 
     def predict_poses(
         self,
         current_pose: np.ndarray,
         target_pose: np.ndarray,
-    ) -> tuple[RHPInput, RHP2DPrediction]:
-        rhp_input = self.make_input_from_poses(current_pose, target_pose)
-        return self._predict_input(rhp_input)
+    ) -> tuple[PushTInput, PushTPrediction]:
+        flow_input = self.make_input_from_poses(current_pose, target_pose)
+        result = self.predictor.predict(flow_input)
+        return flow_input, self._normalize_prediction(result)
 
     def predict(
         self,
         env: PushTContactEnv,
         target_pose: np.ndarray,
-    ) -> tuple[RHPInput, RHP2DPrediction]:
+    ) -> tuple[PushTInput, PushTPrediction]:
         return self.predict_poses(env.current_pose(), target_pose)
 
-    def _predict_input(
-        self,
-        rhp_input: RHPInput,
-    ) -> tuple[RHPInput, RHP2DPrediction]:
-        result = self.predictor.predict(
-            rhp_input.current_points_3d,
-            rhp_input.pose7,
-        )
-
+    def _normalize_prediction(self, result: Any) -> PushTPrediction:
         if isinstance(result, dict):
             contact_point = result["contact_point"]
             orientation = result["orientation"]
@@ -1026,132 +976,42 @@ class RHP2DAdapter:
             contact_scores = None
             score_points = None
 
-        contact_point = np.asarray(contact_point, dtype=np.float32)[:2]
-        orientation = np.asarray(orientation, dtype=np.float32)[:2]
+        contact_point = np.asarray(contact_point, dtype=np.float32).reshape(-1)[:2]
+        orientation = np.asarray(orientation, dtype=np.float32).reshape(-1)[:2]
         norm = float(np.linalg.norm(orientation))
         if norm < 1e-6:
             orientation = np.array([1.0, 0.0], dtype=np.float32)
         else:
             orientation = orientation / norm
 
-        prediction = RHP2DPrediction(
+        return PushTPrediction(
             contact_point=contact_point,
             orientation=orientation,
             push_distance=max(0.0, float(push_distance)),
             backend_name=type(self.predictor).__name__,
             contact_scores=(
-                None
-                if contact_scores is None
+                None if contact_scores is None
                 else np.asarray(contact_scores, dtype=np.float32).reshape(-1)
             ),
             score_points=(
-                None
-                if score_points is None
+                None if score_points is None
                 else np.asarray(score_points, dtype=np.float32)[:, :2]
             ),
         )
-        return rhp_input, prediction
 
 
-class OfficialRHPBackend:
-    """Thin wrapper around the public RHP contact_predictor class."""
+class DryRunFlowBackend:
+    """Geometry-only backend for checking the PushT visualization."""
 
-    def __init__(self, predictor: Any) -> None:
-        self.predictor = predictor
-
-    def predict(self, current_points_3d: np.ndarray, pose7: np.ndarray):
-        # The original selector assumes a full 3D point cloud and filters
-        # points by height. PushT is a planar z=0 embedding, so use the same
-        # trained network heads and select the highest contact score here.
-        if np.ptp(current_points_3d[:, 2]) < 1e-6:
-            return self._predict_planar(current_points_3d, pose7)
-        return self.predictor.predict(current_points_3d, pose7)
-
-    def _predict_planar(self, current_points_3d: np.ndarray, pose7: np.ndarray):
-        import torch
-        import torch.nn.functional as torch_functional
-
-        furthest_distance = float(np.max(np.linalg.norm(current_points_3d, axis=1)))
-        if furthest_distance <= 1e-8:
-            raise ValueError("The PushT point cloud has zero extent")
-
-        normalized_points = current_points_3d / furthest_distance
-        normalized_pose = np.asarray(pose7, dtype=np.float32).copy()
-        normalized_pose[:3] /= furthest_distance
-
-        points_tensor = torch.tensor(
-            normalized_points,
-            dtype=torch.float32,
-            device=self.predictor.device,
-        ).view(1, -1, 3)
-        pose_tensor = torch.tensor(
-            normalized_pose,
-            dtype=torch.float32,
-            device=self.predictor.device,
-        ).view(1, 7)
-
-        with torch.no_grad():
-            contact_logits, orientations, push_distances = self.predictor.model(
-                points_tensor,
-                pose_tensor,
-            )
-
-        contact_scores = torch.sigmoid(contact_logits[0]).cpu().numpy().squeeze()
-        orientations = torch_functional.normalize(
-            orientations,
-            p=2,
-            dim=-1,
-        )[0].cpu().numpy()
-        push_distances = push_distances[0].cpu().numpy()
-
-        selected_index = int(np.argmax(contact_scores))
-        return {
-            "contact_point": current_points_3d[selected_index],
-            "orientation": orientations[selected_index],
-            "push_distance": float(push_distances[selected_index]) * furthest_distance,
-            "contact_scores": contact_scores,
-            "score_points": current_points_3d[:, :2],
-        }
-
-
-def load_official_rhp(rhp_root: str | Path) -> OfficialRHPBackend:
-    """Load RHP from a checkout of its public repository.
-
-    The RHP repository expects its checkpoint at
-    ``checkpoints/model_100/checkpoint_epoch_149.pth`` relative to its
-    ``RHP_OCP`` working directory. The public repository does not ship that
-    checkpoint, so this function reports the missing file clearly.
-    """
-
-    root = Path(rhp_root).expanduser().resolve()
-    module_root = root / "RHP_OCP"
-    if not module_root.is_dir():
-        raise FileNotFoundError(f"RHP_OCP was not found under {root}")
-
-    sys.path.insert(0, str(module_root))
-    previous_cwd = Path.cwd()
-    try:
-        os.chdir(module_root)
-        module = importlib.import_module("predictor.contact_predictor")
-        predictor = module.contact_predictor()
-    finally:
-        os.chdir(previous_cwd)
-
-    return OfficialRHPBackend(predictor)
-
-
-class DryRunRHPBackend:
-    """Geometry-only backend for checking the adapter visualization."""
-
-    def predict(self, current_points_3d: np.ndarray, pose7: np.ndarray):
-        direction = np.asarray(pose7[:2], dtype=np.float32)
+    def predict(self, flow_input: PushTInput):
+        points = flow_input.current_points_2d
+        direction = np.asarray(flow_input.point_motion_2d.mean(axis=0), dtype=np.float32)
         norm = float(np.linalg.norm(direction))
         if norm < 1e-6:
             direction = np.array([1.0, 0.0], dtype=np.float32)
         else:
             direction = direction / norm
-
-        scores = current_points_3d[:, :2] @ (-direction)
+        scores = points @ (-direction)
         index = int(np.argmax(scores))
         score_min = float(scores.min())
         score_range = float(scores.max() - score_min)
@@ -1161,11 +1021,11 @@ class DryRunRHPBackend:
             else (scores - score_min) / score_range
         )
         return {
-            "contact_point": current_points_3d[index],
+            "contact_point": points[index],
             "orientation": direction,
             "push_distance": 30.0,
             "contact_scores": normalized_scores,
-            "score_points": current_points_3d[:, :2],
+            "score_points": points,
         }
 
 
@@ -1173,27 +1033,13 @@ class PlanarFlowGeometryBackend:
     """A lightweight 2D flow-to-contact baseline.
 
     This is a model-driven baseline for PushT, rather than a learned
-    checkpoint.  It estimates the desired velocity of every sampled boundary
-    point under the requested planar SE(2) change and selects the point whose
-    outward normal is most opposed to that velocity.  A pusher approaching
-    along the selected velocity then implements the same interface as RHP.
+    checkpoint. It scores boundary points against the requested planar flow.
     """
 
-    def predict(self, current_points_3d: np.ndarray, pose7: np.ndarray):
-        points = np.asarray(current_points_3d, dtype=np.float32)[:, :2]
+    def predict(self, flow_input: PushTInput):
+        points = np.asarray(flow_input.current_points_2d, dtype=np.float32)
         if len(points) < 3:
             raise ValueError("PlanarFlowGeometryBackend needs at least three points")
-
-        # The adapter preserves the boundary order.  The first sampled edge is
-        # the horizontal top edge of the T, which gives the current yaw.
-        first_edge = points[1] - points[0]
-        current_angle = float(np.arctan2(first_edge[1], first_edge[0]))
-        rotation = rotation_2d(current_angle)
-
-        translation = rotation @ np.asarray(pose7[:2], dtype=np.float32)
-        relative_angle = float(
-            2.0 * np.arctan2(float(pose7[6]), float(pose7[3]))
-        )
 
         edges = np.roll(points, -1, axis=0) - points
         edge_lengths = np.linalg.norm(edges, axis=1, keepdims=True)
@@ -1202,12 +1048,7 @@ class PlanarFlowGeometryBackend:
         # normal, consistent with tee_boundary_local().
         normals = np.column_stack((edges[:, 1], -edges[:, 0])) / edge_lengths
 
-        center = points.mean(axis=0)
-        radius_vectors = points - center
-        rotational_velocity = np.column_stack(
-            (-radius_vectors[:, 1], radius_vectors[:, 0])
-        )
-        desired_velocity = translation[None, :] + relative_angle * rotational_velocity
+        desired_velocity = flow_input.point_motion_2d
         speeds = np.linalg.norm(desired_velocity, axis=1)
 
         # A valid pushing point has a desired velocity directed into the
@@ -1245,11 +1086,11 @@ class PlanarFlowGeometryBackend:
 
 def draw_overlay(
     env: PushTContactEnv,
-    rhp_input: RHPInput | None,
-    prediction: RHP2DPrediction | None,
+    flow_input: PushTInput | None,
+    prediction: PushTPrediction | None,
     recent_contacts: list[ContactEvent],
     label: str,
-    secondary_prediction: RHP2DPrediction | None = None,
+    secondary_prediction: PushTPrediction | None = None,
     transit_path: np.ndarray | None = None,
 ) -> None:
     """Draw reference Flow, prediction and contacts on the human window."""
@@ -1294,10 +1135,10 @@ def draw_overlay(
                     5,
                 )
 
-    if rhp_input is not None:
+    if flow_input is not None:
         for current, future in zip(
-            rhp_input.current_points_2d[::4],
-            rhp_input.future_points_2d[::4],
+            flow_input.current_points_2d[::4],
+            flow_input.future_points_2d[::4],
         ):
             current_pixel = tuple(np.round(current).astype(int))
             future_pixel = tuple(np.round(future).astype(int))
@@ -1317,7 +1158,7 @@ def draw_overlay(
         )
 
     def draw_prediction(
-        prediction_to_draw: RHP2DPrediction,
+        prediction_to_draw: PushTPrediction,
         color: tuple[int, int, int],
     ) -> None:
         contact = prediction_to_draw.contact_point

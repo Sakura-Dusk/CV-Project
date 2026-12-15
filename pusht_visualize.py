@@ -1,23 +1,4 @@
-"""Interactive PushT viewer with an RHP-compatible prediction overlay.
-
-Usage with the adapter smoke backend:
-    python pusht_rhp_visualize.py --dry-run
-
-Usage with the 2D short-flow geometry baseline:
-    python pusht_rhp_visualize.py --backend geometry
-
-Usage with the official BIT* planner adapted to PushT:
-    python pusht_rhp_visualize.py \
-        --backend rhp \
-        --flow-planner bitstar \
-        --rhp-root third_party/Receding-Horizon-Pushing
-
-Usage with a checkout of Receding-Horizon Pushing:
-    python pusht_rhp_visualize.py --rhp-root /path/to/Receding-Horizon-Pushing
-
-The P key predicts one bounded short flow. The E key executes it. The A key
-repeats prediction and execution with the actual pose after every push.
-"""
+"""Interactive PushT viewer for geometry and response-library backends."""
 
 from __future__ import annotations
 
@@ -28,30 +9,29 @@ from pathlib import Path
 import numpy as np
 import pygame
 
-from pusht_rhp_adapter import (
+from pusht_adapter import (
     BITStar2DPlanner,
-    DryRunRHPBackend,
+    DryRunFlowBackend,
     PlanarFlowGeometryBackend,
     PusherTransitPlanner,
     PushTContactEnv,
-    RHP2DAdapter,
-    RHP2DPrediction,
-    RHPInput,
+    PushTAdapter,
+    PushTPrediction,
+    PushTInput,
     ShortFlowPlanner,
     draw_overlay,
-    load_official_rhp,
 )
-from pusht_contact_pipeline import BANK_BACKENDS, DEFAULT_BANK, DEFAULT_RHP, make_adapter, configure_environment, executor_options
+from pusht_contact_pipeline import BACKENDS, DEFAULT_BANK, make_adapter, configure_environment, executor_options
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--rhp-root", type=Path)
+    parser.add_argument("--planner-root", type=Path)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
         "--backend",
-        choices=("rhp", "geometry", "compare", "dry-run", "lookup", "lookup-multiscale", "rhp-contact"),
-        help="prediction backend; geometry is a 2D model-driven baseline",
+        choices=("geometry", "dry-run", "lookup", "lookup-multiscale"),
+        help="contact backend",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--bank-dir", type=Path, default=DEFAULT_BANK)
@@ -90,17 +70,17 @@ def parse_args() -> argparse.Namespace:
         "--planner-scale",
         type=float,
         default=0.002,
-        help="PushT pixels to metres scale used by the official BIT* planner",
+        help="PushT pixels to metres scale used by the optional BIT* planner",
     )
-    parser.add_argument("--save", type=Path, default=Path("data/pusht_rhp_episode.npz"))
+    parser.add_argument("--save", type=Path, default=Path("runs/pusht-episode.npz"))
     return parser.parse_args()
 
 
 def predict_short_flow(
     env: PushTContactEnv,
-    adapter: RHP2DAdapter,
+    adapter: PushTAdapter,
     flow_planner: ShortFlowPlanner,
-) -> tuple[RHPInput, RHP2DPrediction, np.ndarray]:
+) -> tuple[PushTInput, PushTPrediction, np.ndarray]:
     current_pose = env.current_pose()
     short_target = flow_planner.next_pose(current_pose, env.goal_pose)
     adapter_input, prediction = adapter.predict_poses(current_pose, short_target)
@@ -142,8 +122,8 @@ class ContactAwareExecutor:
 
     def _draw(
         self,
-        adapter_input: RHPInput,
-        prediction: RHP2DPrediction,
+        adapter_input: PushTInput,
+        prediction: PushTPrediction,
     ) -> None:
         self.env.render()
         draw_overlay(
@@ -159,8 +139,8 @@ class ContactAwareExecutor:
         self,
         path: np.ndarray,
         state: str,
-        adapter_input: RHPInput,
-        prediction: RHP2DPrediction,
+        adapter_input: PushTInput,
+        prediction: PushTPrediction,
     ) -> None:
         self.state = state
         self.last_transit_path = np.asarray(path, dtype=np.float32)
@@ -173,8 +153,8 @@ class ContactAwareExecutor:
 
     def _retract(
         self,
-        adapter_input: RHPInput,
-        prediction: RHP2DPrediction,
+        adapter_input: PushTInput,
+        prediction: PushTPrediction,
     ) -> None:
         if self.last_push_direction is None:
             return
@@ -198,8 +178,8 @@ class ContactAwareExecutor:
 
     def execute(
         self,
-        adapter_input: RHPInput,
-        prediction: RHP2DPrediction,
+        adapter_input: PushTInput,
+        prediction: PushTPrediction,
     ) -> bool:
         if (
             self.last_push_direction is not None
@@ -277,59 +257,24 @@ class ContactAwareExecutor:
 
 def main() -> None:
     args = parse_args()
-    selected_backend = "dry-run" if args.dry_run else args.backend
-    secondary_backend = None
-    if selected_backend in BANK_BACKENDS:
-        if args.flow_planner != "linear":
-            raise SystemExit("响应库演示当前只支持无墙 linear 短目标；BIT* 的墙约束需单独适配")
-        adapter = make_adapter(selected_backend, args.points, args.bank_dir, args.rhp_root or DEFAULT_RHP)
-        backend = adapter.predictor
-    elif selected_backend == "dry-run":
-        backend = DryRunRHPBackend()
-    elif selected_backend == "geometry":
-        backend = PlanarFlowGeometryBackend()
-    elif selected_backend == "compare":
-        if args.rhp_root is None:
-            raise SystemExit("--backend compare requires --rhp-root")
-        try:
-            backend = load_official_rhp(args.rhp_root)
-        except (FileNotFoundError, ImportError, ModuleNotFoundError) as error:
-            raise SystemExit(f"Unable to load the official RHP predictor: {error}") from error
-        secondary_backend = PlanarFlowGeometryBackend()
-    elif args.rhp_root is not None:
-        try:
-            backend = load_official_rhp(args.rhp_root)
-        except (FileNotFoundError, ImportError, ModuleNotFoundError) as error:
-            raise SystemExit(
-                f"Unable to load the official RHP predictor: {error}\n"
-                "Use --dry-run to verify the PushT visualization, or add the RHP checkpoint."
-            ) from error
-    else:
-        raise SystemExit(
-            "Choose --backend geometry, --dry-run, or provide --rhp-root with an RHP checkout."
-        )
+    selected_backend = "dry-run" if args.dry_run else (args.backend or "geometry")
+    if selected_backend not in ("geometry", "dry-run", "lookup", "lookup-multiscale"):
+        raise SystemExit(f"未知接触后端：{selected_backend}")
+    if selected_backend in ("lookup", "lookup-multiscale") and args.flow_planner != "linear":
+        raise SystemExit("响应库演示当前只支持 linear 短目标")
 
-    env = PushTContactEnv(
-        obs_type="state",
-        render_mode="human",
-        damping=args.damping,
-    )
+    adapter = make_adapter(selected_backend, args.points, args.bank_dir)
+    env = PushTContactEnv(obs_type="state", render_mode="human", damping=args.damping)
     env.control_hz = 30
     env.k_p = 50.0
     env.k_v = 14.0
-    if selected_backend not in BANK_BACKENDS:
-        adapter = RHP2DAdapter(backend, point_count=args.points)
-        executor = ContactAwareExecutor(env)
-    else:
-        from pusht_lookup_executor import BankPrimitiveExecutor
-        # 在reset之后构造，逐物理控制窗口绘制真实连续轨迹。
-        executor = None
+
     if args.flow_planner == "bitstar":
-        if args.rhp_root is None:
-            raise SystemExit("--flow-planner bitstar requires --rhp-root")
+        if args.planner_root is None:
+            raise SystemExit("--flow-planner bitstar requires --planner-root")
         flow_planner = BITStar2DPlanner(
             adapter.local_points,
-            rhp_root=args.rhp_root,
+            planner_root=args.planner_root,
             max_translation=args.flow_step,
             max_rotation=np.deg2rad(args.flow_angle_deg),
             pixel_scale=args.planner_scale,
@@ -339,29 +284,31 @@ def main() -> None:
             max_translation=args.flow_step,
             max_rotation=np.deg2rad(args.flow_angle_deg),
         )
-    secondary_adapter = (
-        RHP2DAdapter(secondary_backend, point_count=args.points)
-        if secondary_backend is not None
-        else None
-    )
+
+    from pusht_lookup_executor import BankPrimitiveExecutor
+    if selected_backend in ("lookup", "lookup-multiscale"):
+        executor = None
+    else:
+        executor = ContactAwareExecutor(env)
 
     try:
         env.reset(seed=args.seed)
         configure_environment(env, adapter, selected_backend)
-        if selected_backend in BANK_BACKENDS:
-            executor = BankPrimitiveExecutor(env, frame_callback=lambda inp, pred, exe: exe._draw(inp, pred), **executor_options(selected_backend))
-        prediction: RHP2DPrediction | None = None
-        secondary_prediction: RHP2DPrediction | None = None
-        adapter_input: RHPInput | None = None
+        if selected_backend in ("lookup", "lookup-multiscale"):
+            executor = BankPrimitiveExecutor(
+                env,
+                frame_callback=lambda inp, pred, exe: exe._draw(inp, pred),
+                **executor_options(selected_backend),
+            )
+        prediction: PushTPrediction | None = None
+        adapter_input: PushTInput | None = None
         running = True
         control_period = 1.0 / env.control_hz
 
         while running:
-            step_started = time.perf_counter()
+            started = time.perf_counter()
             execute_requested = False
             auto_requested = False
-            terminated = False
-
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
@@ -369,16 +316,7 @@ def main() -> None:
                     if event.key == pygame.K_ESCAPE:
                         running = False
                     elif event.key == pygame.K_p:
-                        adapter_input, prediction, short_target = predict_short_flow(
-                            env,
-                            adapter,
-                            flow_planner,
-                        )
-                        if secondary_adapter is not None:
-                            _, secondary_prediction = secondary_adapter.predict_poses(
-                                env.current_pose(),
-                                short_target,
-                            )
+                        adapter_input, prediction, _ = predict_short_flow(env, adapter, flow_planner)
                     elif event.key == pygame.K_e and prediction is not None and adapter_input is not None:
                         execute_requested = True
                     elif event.key == pygame.K_a:
@@ -386,76 +324,45 @@ def main() -> None:
                     elif event.key == pygame.K_r:
                         env.reset()
                         configure_environment(env, adapter, selected_backend)
-                        if selected_backend in BANK_BACKENDS:
-                            executor = BankPrimitiveExecutor(env, frame_callback=lambda inp, pred, exe: exe._draw(inp, pred), **executor_options(selected_backend))
+                        if selected_backend in ("lookup", "lookup-multiscale"):
+                            executor = BankPrimitiveExecutor(
+                                env,
+                                frame_callback=lambda inp, pred, exe: exe._draw(inp, pred),
+                                **executor_options(selected_backend),
+                            )
                         else:
                             executor.reset()
                         prediction = None
-                        secondary_prediction = None
                         adapter_input = None
                     elif event.key == pygame.K_s:
                         env.save_episode(args.save)
                         print(f"saved {args.save}")
 
-            if not running:
-                break
-
             if auto_requested:
                 for _ in range(args.max_replans):
-                    if selected_backend in BANK_BACKENDS and not executor.prepare_for_observation():
+                    if selected_backend in ("lookup", "lookup-multiscale"):
+                        if not executor.prepare_for_observation():
+                            break
+                        if executor.first_hit_success:
+                            break
+                    elif flow_planner.reached(env.current_pose(), env.goal_pose):
                         break
-                    if getattr(executor, "first_hit_success", False):
-                        terminated = True
-                        break
-                    if selected_backend not in BANK_BACKENDS and flow_planner.reached(env.current_pose(), env.goal_pose):
-                        break
-                    adapter_input, prediction, short_target = predict_short_flow(
-                        env,
-                        adapter,
-                        flow_planner,
-                    )
-                    secondary_prediction = None
-                    if secondary_adapter is not None:
-                        _, secondary_prediction = secondary_adapter.predict_poses(
-                            env.current_pose(),
-                            short_target,
-                        )
+                    adapter_input, prediction, _ = predict_short_flow(env, adapter, flow_planner)
                     executor.execute(adapter_input, prediction)
-                    if getattr(executor, "last_result", {}).get("stopped"):
-                        break
-                    if getattr(executor, "first_hit_success", False) or env._get_coverage() > env.success_threshold:
-                        terminated = True
+                    if getattr(executor, "first_hit_success", False):
                         break
             elif execute_requested and prediction is not None and adapter_input is not None:
-                if selected_backend not in BANK_BACKENDS or executor.prepare_for_observation():
-                    if selected_backend in BANK_BACKENDS:
-                        adapter_input, prediction, short_target = predict_short_flow(env, adapter, flow_planner)
-                    executor.execute(adapter_input, prediction)
-                terminated = getattr(executor, "first_hit_success", False) or env._get_coverage() > env.success_threshold
-            elif not (selected_backend in BANK_BACKENDS and (
-                    getattr(executor, "first_hit_success", False) or env._get_coverage() > env.success_threshold)):
-                mouse_x, mouse_y = pygame.mouse.get_pos()
-                manual_target = np.array([mouse_x, mouse_y], dtype=np.float32)
-                if selected_backend in BANK_BACKENDS:
-                    for _ in range(3):
-                        executor._advance(manual_target, "MANUAL")
-                    terminated = env._get_coverage() > env.success_threshold
-                else:
-                    _, _, terminated, _, _ = env.step(manual_target)
-                env.render()
+                if selected_backend in ("lookup", "lookup-multiscale"):
+                    if executor.prepare_for_observation():
+                        adapter_input, prediction, _ = predict_short_flow(env, adapter, flow_planner)
+                executor.execute(adapter_input, prediction)
+            elif selected_backend in ("lookup", "lookup-multiscale") and not executor.first_hit_success:
+                mouse = np.asarray(pygame.mouse.get_pos(), dtype=np.float32)
+                executor._advance(mouse, "MANUAL")
+            elif selected_backend in ("geometry", "dry-run") and prediction is None:
+                env.step(np.asarray(pygame.mouse.get_pos(), dtype=np.float32))
 
-            if terminated and selected_backend not in BANK_BACKENDS:
-                env.reset()
-                configure_environment(env, adapter, selected_backend)
-                if selected_backend in BANK_BACKENDS:
-                    executor = BankPrimitiveExecutor(env, frame_callback=lambda inp, pred, exe: exe._draw(inp, pred), **executor_options(selected_backend))
-                else:
-                    executor.reset()
-                prediction = None
-                secondary_prediction = None
-                adapter_input = None
-
-            backend_label = type(backend).__name__
+            backend_label = type(adapter.predictor).__name__
             planner_label = getattr(flow_planner, "last_status", "linear short flow")
             executor_label = f"{executor.state} {executor.status}"
             draw_overlay(
@@ -463,13 +370,10 @@ def main() -> None:
                 adapter_input,
                 prediction,
                 env.contact_events[-20:],
-                f"{backend_label} | damping={args.damping:g} | {planner_label} | {executor_label} | P short-flow | E one push | A auto-replan | S save | R reset | contacts={len(env.contact_events)}",
-                secondary_prediction=secondary_prediction,
+                f"{backend_label} | {planner_label} | {executor_label} | P 预测 | E 推动 | A 自动 | S 保存 | R 重置",
                 transit_path=executor.last_transit_path,
             )
-
-            elapsed = time.perf_counter() - step_started
-            time.sleep(max(0.0, control_period - elapsed))
+            time.sleep(max(0.0, control_period - (time.perf_counter() - started)))
     finally:
         env.close()
 

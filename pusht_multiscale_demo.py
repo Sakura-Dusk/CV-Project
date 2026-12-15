@@ -17,17 +17,35 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import numpy as np
 
 from pusht_contact_pipeline import (
-    DEFAULT_BANK, DEFAULT_MULTISCALE_BANK, DEFAULT_RHP,
+    DEFAULT_BANK, DEFAULT_MULTISCALE_BANK,
     configure_environment, executor_options, make_adapter,
 )
-from pusht_lookup_demo import json_write, plain
+def plain(value):
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    if isinstance(value, (np.integer, np.floating, np.bool_)):
+        return value.item()
+    if isinstance(value, dict):
+        return {key: plain(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [plain(item) for item in value]
+    return value
+
+
+def json_write(path, value):
+    Path(path).write_text(
+        json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
 from pusht_lookup_executor import BankPrimitiveExecutor
-from pusht_rhp_adapter import PushTContactEnv, ShortFlowPlanner
-from pusht_rhp_visualize import predict_short_flow
+from pusht_adapter import PushTContactEnv, ShortFlowPlanner
+from pusht_visualize import predict_short_flow
 
 
-LABELS = {"lookup": "固定20px检索 · 在线停止", "lookup-multiscale": "四档推距检索＋hold · 在线停止",
-          "rhp-contact": "RHP contact · 20px · 在线停止"}
+LABELS = {
+    "lookup": "固定20px检索 · 在线停止",
+    "lookup-multiscale": "四档推距检索＋hold · 在线停止",
+}
 
 
 def sha256(path):
@@ -197,14 +215,14 @@ def run(args):
     directory.mkdir(parents=True, exist_ok=True)
     sources = [Path(__file__), *[Path(__file__).with_name(name) for name in (
         "pusht_multiscale_backend.py", "pusht_lookup_backend.py", "pusht_lookup_executor.py",
-        "pusht_contact_pipeline.py", "pusht_rhp_adapter.py", "pusht_rhp_visualize.py")]]
+        "pusht_contact_pipeline.py", "pusht_adapter.py", "pusht_visualize.py")]]
     snapshot = directory/"source"; snapshot.mkdir()
     for path in sources:
         (snapshot/path.name).write_bytes(path.read_bytes())
     summaries = []
     for method in args.methods:
         bank = args.multiscale_bank if method == "lookup-multiscale" else args.bank_dir
-        adapter = make_adapter(method, args.points, bank, args.rhp_root)
+        adapter = make_adapter(method, args.points, bank)
         for seed in args.seeds:
             summaries.append(run_episode(method, adapter, seed, directory/"episodes"/f"{method}-seed{seed}",
                                          args.pushes, args.flow_step, args.flow_angle_deg, not args.no_verify))
@@ -240,7 +258,6 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--bank-dir", type=Path, default=DEFAULT_BANK)
     parser.add_argument("--multiscale-bank", type=Path, default=DEFAULT_MULTISCALE_BANK)
-    parser.add_argument("--rhp-root", type=Path, default=DEFAULT_RHP)
     parser.add_argument("--methods", nargs="+", choices=tuple(LABELS), default=list(LABELS))
     parser.add_argument("--seeds", nargs="+", type=int, default=list(range(10)))
     parser.add_argument("--pushes", type=int, default=30)
