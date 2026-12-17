@@ -1,15 +1,16 @@
 """Offline ablation for weighted selection over single-step Flow queries.
 
 This file evaluates the Adaptive Flow selector. It does not generate geometry,
-simulate Action, or train a multi-step model. The current implementation is a
-legacy T-shape experiment. It loads one training NPZ through
-``load_geometry_template`` and describes one model query with
+simulate Action, or train a multi-step model. The default geometry is the
+PushT training NPZ, while the evaluator now honors its padded candidate mask.
+One model query is described by
 
 ```text
-points_local   [256, 2]
-normals_local  [256, 2]
-flow_ref       [256, 2]
-contact_score  [256]
+points_local    [N_max, 2]
+normals_local   [N_max, 2]
+flow_ref        [N_max, 2]
+candidate_mask  [N_max]
+contact_score   [N_max]
 ```
 
 These are the semantic shapes for one sample. ``flow_ref`` is one incremental
@@ -20,18 +21,11 @@ The absolute source and target poses are not passed to the single-step model.
 The geometry protocol in ``2d-geometry-generation.md`` uses an analytic
 boundary, a physics mesh, 256 base arc-length candidates, optional corner
 direction candidates, and ``candidate_mask`` after padding to ``N_max``. This
-script does not yet load those assets. Its current results therefore describe
-the weighted selection rule on the legacy fixed-candidate model.
+script reads the candidate mask from the NPZ and applies it to model inference
+and selection. It still does not load analytic boundary metadata or simulate
+the physical Action.
 
-For the protocol-compliant version, one model query should use
-
-```text
-points_local    [N_max, 2]
-normals_local   [N_max, 2]
-flow_ref        [N_max, 2]
-candidate_mask  [N_max]
-contact_score   [N_max]
-```
+For one protocol-compliant model query, the input and output are
 
 The evaluator may stack independent queries internally. Its stored score array
 then has shape ``[sequence_count, horizon, N_max]`` and a corresponding mask
@@ -112,7 +106,15 @@ def make_sequences(
     return flows, kinds
 
 
-def batched_scores(model, points, normals, flows, device, batch_size=64):
+def batched_scores(
+    model,
+    points,
+    normals,
+    flows,
+    device,
+    candidate_mask=None,
+    batch_size=64,
+):
     """Run independent single-step queries in implementation batches.
 
     The model receives one ``points_local``, ``normals_local`` and
@@ -122,6 +124,11 @@ def batched_scores(model, points, normals, flows, device, batch_size=64):
     scores = []
     point_batch = torch.from_numpy(points[None]).float()
     normal_batch = torch.from_numpy(normals[None]).float()
+    if candidate_mask is None:
+        candidate_mask = np.ones(len(points), dtype=bool)
+    mask_batch = torch.from_numpy(
+        np.asarray(candidate_mask, dtype=bool)[None]
+    )
     with torch.no_grad():
         for start in range(0, len(flows), batch_size):
             end = min(len(flows), start + batch_size)
@@ -132,57 +139,87 @@ def batched_scores(model, points, normals, flows, device, batch_size=64):
                 repeated_points,
                 repeated_normals,
                 torch.from_numpy(flat_flows).float().to(device),
+                point_mask=mask_batch.expand(len(flat_flows), -1).to(device),
             )
             scores.append(output["contact_score"].cpu().numpy())
     return np.concatenate(scores, axis=0).reshape(len(flows), flows.shape[1], flows.shape[2])
 
 
-def evaluate(scores: np.ndarray, gamma: float, current_top_fraction: float | None = None) -> dict[str, float]:
-    """Compare immediate and weighted choices from stored single-step scores.
+def evaluate(
+    scores: np.ndarray,
+    gamma: float,
+    current_top_fraction: float | None = None,
+    candidate_mask: np.ndarray | None = None,
+) -> dict[str, float]:
+    """Compare immediate and weighted choices from masked single-step scores.
 
     ``scores`` has evaluator shape ``[sequence_count, horizon, point_count]``.
     Each horizon entry came from an independent model call for one consecutive
-    waypoint segment.
+    waypoint segment. ``candidate_mask`` is one geometry-level mask shared by
+    the sequence in this legacy evaluator.
     """
+    if candidate_mask is None:
+        candidate_mask = np.ones(scores.shape[2], dtype=bool)
+    candidate_mask = np.asarray(candidate_mask, dtype=bool)
+    if candidate_mask.shape != (scores.shape[2],):
+        raise ValueError("candidate_mask must have shape [point_count]")
+
+    valid_scores = np.where(
+        candidate_mask[None, None, :],
+        scores,
+        -np.inf,
+    )
     window = min(4, scores.shape[1])
     weights = gamma ** np.arange(window, dtype=np.float32)
-    weighted = (scores[:, :window] * weights[None, :, None]).sum(axis=1) / weights.sum()
-    first_choice = scores[:, 0].argmax(axis=1)
+    weighted = (
+        valid_scores[:, :window] * weights[None, :, None]
+    ).sum(axis=1) / weights.sum()
+    first_choice = valid_scores[:, 0].argmax(axis=1)
     if current_top_fraction is None:
         weighted_choice = weighted.argmax(axis=1)
     else:
-        keep = max(1, int(round(scores.shape[2] * current_top_fraction)))
-        current_order = np.argsort(-scores[:, 0], axis=1)
-        allowed = np.zeros_like(scores[:, 0], dtype=bool)
+        valid_count = max(1, int(candidate_mask.sum()))
+        keep = max(1, int(round(valid_count * current_top_fraction)))
+        current_order = np.argsort(-valid_scores[:, 0], axis=1)
+        allowed = np.zeros_like(valid_scores[:, 0], dtype=bool)
         rows = np.arange(len(scores))[:, None]
         allowed[rows, current_order[:, :keep]] = True
         weighted_choice = np.where(allowed, weighted, -np.inf).argmax(axis=1)
-    future = scores[:, 1:window].mean(axis=1)
+
+    future = valid_scores[:, 1:window].mean(axis=1)
     if future.shape[1] == 0:
-        future = scores[:, :1]
+        future = valid_scores[:, :1]
     future_best = future.max(axis=1)
     first_future = future[np.arange(len(scores)), first_choice]
     weighted_future = future[np.arange(len(scores)), weighted_choice]
     row_ids = np.arange(len(scores))
-    first_current = scores[row_ids, 0, first_choice]
-    weighted_current = scores[row_ids, 0, weighted_choice]
+    first_current = valid_scores[row_ids, 0, first_choice]
+    weighted_current = valid_scores[row_ids, 0, weighted_choice]
     future_rank = np.argsort(np.argsort(-future, axis=1), axis=1)
+
     # Rolling decisions show whether a four-step window produces a more
-    # persistent contact index than selecting the instantaneous maximum.
+    # persistent candidate configuration than instantaneous selection.
     rolling_count = scores.shape[1] - window + 1
     rolling_weights = weights[None, :, None]
     rolling_scores = np.stack(
         [
-            (scores[:, start : start + window] * rolling_weights).sum(axis=1)
-            / weights.sum()
+            (
+                valid_scores[:, start : start + window] * rolling_weights
+            ).sum(axis=1) / weights.sum()
             for start in range(rolling_count)
         ],
         axis=1,
     )
     rolling_weighted_choices = rolling_scores.argmax(axis=2)
-    rolling_first_choices = scores[:, :rolling_count].argmax(axis=2)
-    weighted_switches = np.sum(rolling_weighted_choices[:, 1:] != rolling_weighted_choices[:, :-1], axis=1)
-    first_switches = np.sum(rolling_first_choices[:, 1:] != rolling_first_choices[:, :-1], axis=1)
+    rolling_first_choices = valid_scores[:, :rolling_count].argmax(axis=2)
+    weighted_switches = np.sum(
+        rolling_weighted_choices[:, 1:] != rolling_weighted_choices[:, :-1],
+        axis=1,
+    )
+    first_switches = np.sum(
+        rolling_first_choices[:, 1:] != rolling_first_choices[:, :-1],
+        axis=1,
+    )
     return {
         "gamma": float(gamma),
         "current_top_fraction": current_top_fraction,
@@ -190,15 +227,25 @@ def evaluate(scores: np.ndarray, gamma: float, current_top_fraction: float | Non
         "mean_future_score_first": float(first_future.mean()),
         "mean_future_score_weighted": float(weighted_future.mean()),
         "mean_future_score_gain": float((weighted_future - first_future).mean()),
-        "weighted_better_future_rate": float(np.mean(weighted_future > first_future + 1e-6)),
+        "weighted_better_future_rate": float(
+            np.mean(weighted_future > first_future + 1e-6)
+        ),
         "mean_future_regret_first": float((future_best - first_future).mean()),
-        "mean_future_regret_weighted": float((future_best - weighted_future).mean()),
-        "mean_future_rank_first": float(future_rank[np.arange(len(scores)), first_choice].mean()),
-        "mean_future_rank_weighted": float(future_rank[np.arange(len(scores)), weighted_choice].mean()),
+        "mean_future_regret_weighted": float(
+            (future_best - weighted_future).mean()
+        ),
+        "mean_future_rank_first": float(
+            future_rank[np.arange(len(scores)), first_choice].mean()
+        ),
+        "mean_future_rank_weighted": float(
+            future_rank[np.arange(len(scores)), weighted_choice].mean()
+        ),
         "mean_current_score_change": float((weighted_current - first_current).mean()),
         "mean_rolling_switches_first": float(first_switches.mean()),
         "mean_rolling_switches_weighted": float(weighted_switches.mean()),
-        "rolling_switch_reduction": float((first_switches - weighted_switches).mean()),
+        "rolling_switch_reduction": float(
+            (first_switches - weighted_switches).mean()
+        ),
     }
 
 
@@ -210,8 +257,8 @@ def main() -> None:
         type=Path,
         default=Path("train/sample_000.npz"),
         help=(
-            "legacy fixed-256 training NPZ. This ablation does not yet read "
-            "the analytic geometry and candidate_mask protocol."
+            "training NPZ. The evaluator reads candidate_mask but does not "
+            "load analytic boundary metadata."
         ),
     )
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
@@ -224,10 +271,28 @@ def main() -> None:
     device = choose_device(args.device)
     model, _, epoch = load_model(args.checkpoint, device)
     points, normals, _ = load_geometry_template(args.geometry_template, model.config.point_count)
+    with np.load(args.geometry_template, allow_pickle=False) as data:
+        if "candidate_mask" in data.files:
+            candidate_mask = np.asarray(data["candidate_mask"], dtype=bool)
+        else:
+            candidate_mask = np.ones(len(points), dtype=bool)
+    if candidate_mask.shape != (len(points),):
+        raise ValueError("geometry template candidate_mask must match points")
     flows, kinds = make_sequences(points, args.sequences, args.horizon, args.seed)
-    scores = batched_scores(model, points, normals, flows, device, batch_size=args.batch_size)
-    results = [evaluate(scores, gamma) for gamma in (0.5, 0.7, 0.9)]
-    gated_results = [evaluate(scores, 0.7, fraction) for fraction in (0.1, 0.25, 0.5)]
+    scores = batched_scores(
+        model,
+        points,
+        normals,
+        flows,
+        device,
+        candidate_mask=candidate_mask,
+        batch_size=args.batch_size,
+    )
+    results = [evaluate(scores, gamma, candidate_mask=candidate_mask) for gamma in (0.5, 0.7, 0.9)]
+    gated_results = [
+        evaluate(scores, 0.7, fraction, candidate_mask)
+        for fraction in (0.1, 0.25, 0.5)
+    ]
     output = {
         "checkpoint": str(args.checkpoint),
         "checkpoint_epoch": int(epoch),
@@ -240,9 +305,11 @@ def main() -> None:
         "gated_results_gamma_0.7": gated_results,
         "geometry_protocol": {
             "document": "2d-geometry-generation.md",
-            "implementation": "legacy_fixed_256_template",
-            "candidate_mask_used": False,
-            "corner_direction_candidates_used": False,
+            "implementation": "masked_padded_candidate_template",
+            "candidate_mask_used": True,
+            "corner_direction_candidates_used": bool(
+                candidate_mask.sum() > model.config.base_point_count
+            ),
             "analytic_boundary_used": False,
             "physics_action_simulated": False,
         },
@@ -252,8 +319,10 @@ def main() -> None:
             "independently for each consecutive waypoint segment, while the "
             "leading dimensions used by this evaluator only batch those calls. "
             "No new multi-step physical labels or Action simulation are used. "
-            "The current experiment does not evaluate variable candidate counts "
-            "or corner direction candidates."
+            "The current run uses one PushT geometry template. Candidate rows "
+            "created by corner-direction expansion are represented through the "
+            "mask, but cross-geometry variation in candidate counts and corner "
+            "layouts still needs a separate evaluation."
         ),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

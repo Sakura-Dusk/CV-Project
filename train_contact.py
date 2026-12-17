@@ -1,4 +1,4 @@
-"""Train and evaluate the Flow → Contact model on NPZ samples.
+"""Train and evaluate the masked Flow → Contact model on NPZ samples.
 
 Example:
 
@@ -10,8 +10,9 @@ Example:
         --device cuda
 
 The data reader and model are intentionally independent of the downstream
-Action generator. This script only learns the per-boundary-point Contact
-score defined by ``data_format.md``.
+Action generator. This script only learns the per-candidate Contact score
+defined by ``data_format.md``. Padding candidates are excluded with
+``candidate_mask``.
 """
 
 from __future__ import annotations
@@ -50,6 +51,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--test-ratio", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--num-workers", type=int, default=0)
+    parser.add_argument("--base-point-count", type=int, default=256)
+    parser.add_argument("--local-width", type=int, default=96)
+    parser.add_argument("--hidden-width", type=int, default=192)
+    parser.add_argument("--transformer-layers", type=int, default=4)
+    parser.add_argument("--attention-heads", type=int, default=6)
+    parser.add_argument("--feed-forward-width", type=int, default=384)
+    parser.add_argument("--knn-neighbors", type=int, default=12)
+    parser.add_argument("--dropout", type=float, default=0.1)
     parser.add_argument(
         "--device",
         choices=("auto", "cpu", "cuda"),
@@ -195,6 +204,7 @@ def build_loaders(
 def pairwise_ranking_loss(
     predictions: Tensor,
     targets: Tensor,
+    valid_mask: Tensor,
     *,
     pair_count: int,
     margin: float,
@@ -205,43 +215,57 @@ def pairwise_ranking_loss(
     logits or scores because only their relative order is relevant here.
     """
 
-    batch_size, point_count = targets.shape
+    batch_size, _ = targets.shape
     if pair_count <= 0:
         return predictions.new_zeros(())
 
-    left = torch.randint(
-        point_count,
-        (batch_size, pair_count),
-        device=targets.device,
-    )
-    right = torch.randint(
-        point_count,
-        (batch_size, pair_count),
-        device=targets.device,
-    )
-    batch_indices = torch.arange(batch_size, device=targets.device).unsqueeze(1)
-    target_difference = (
-        targets[batch_indices, left] - targets[batch_indices, right]
-    )
-    valid = target_difference.abs() > margin
-    if not bool(valid.any()):
-        return predictions.new_zeros(())
+    losses: list[Tensor] = []
+    weights: list[Tensor] = []
+    for batch_index in range(batch_size):
+        valid_indices = torch.where(valid_mask[batch_index])[0]
+        if valid_indices.numel() < 2:
+            continue
+        left = valid_indices[
+            torch.randint(
+                valid_indices.numel(),
+                (pair_count,),
+                device=targets.device,
+            )
+        ]
+        right = valid_indices[
+            torch.randint(
+                valid_indices.numel(),
+                (pair_count,),
+                device=targets.device,
+            )
+        ]
+        target_difference = targets[batch_index, left] - targets[batch_index, right]
+        valid_pair = target_difference.abs() > margin
+        if not bool(valid_pair.any()):
+            continue
+        prediction_difference = (
+            predictions[batch_index, left]
+            - predictions[batch_index, right]
+        )
+        direction = target_difference.sign()
+        pair_loss = torch.nn.functional.softplus(
+            -direction * prediction_difference
+        )
+        pair_weights = target_difference.abs().detach()
+        losses.append(pair_loss[valid_pair])
+        weights.append(pair_weights[valid_pair])
 
-    prediction_difference = (
-        predictions[batch_indices, left]
-        - predictions[batch_indices, right]
-    )
-    direction = target_difference.sign()
-    pair_loss = torch.nn.functional.softplus(
-        -direction * prediction_difference
-    )
-    weights = target_difference.abs().detach()
-    return (pair_loss[valid] * weights[valid]).sum() / weights[valid].sum().clamp_min(1e-6)
+    if not losses:
+        return predictions.new_zeros(())
+    loss_values = torch.cat(losses)
+    weight_values = torch.cat(weights)
+    return (loss_values * weight_values).sum() / weight_values.sum().clamp_min(1e-6)
 
 
 def score_loss(
     outputs: dict[str, Tensor],
     targets: Tensor,
+    valid_mask: Tensor,
     *,
     loss_name: str,
     smooth_l1_beta: float,
@@ -251,25 +275,38 @@ def score_loss(
 ) -> tuple[Tensor, dict[str, float]]:
     predicted_scores = outputs["contact_score"]
     logits = outputs["contact_logits"]
+    valid_mask = valid_mask.bool()
     if loss_name == "smooth_l1":
-        point_loss = torch.nn.functional.smooth_l1_loss(
+        point_losses = torch.nn.functional.smooth_l1_loss(
             predicted_scores,
             targets,
             beta=smooth_l1_beta,
+            reduction="none",
         )
     elif loss_name == "mse":
-        point_loss = torch.nn.functional.mse_loss(predicted_scores, targets)
+        point_losses = torch.nn.functional.mse_loss(
+            predicted_scores,
+            targets,
+            reduction="none",
+        )
     elif loss_name == "bce":
-        point_loss = torch.nn.functional.binary_cross_entropy_with_logits(
+        point_losses = torch.nn.functional.binary_cross_entropy_with_logits(
             logits,
             targets,
+            reduction="none",
         )
     else:
         raise ValueError(f"Unknown loss {loss_name}")
 
+    if bool(valid_mask.any()):
+        point_loss = point_losses[valid_mask].mean()
+    else:
+        point_loss = point_losses.new_zeros(())
+
     ranking_loss = pairwise_ranking_loss(
         logits,
         targets,
+        valid_mask,
         pair_count=rank_pairs,
         margin=rank_margin,
     )
@@ -289,58 +326,76 @@ def _rank_rows(values: np.ndarray) -> np.ndarray:
 def ranking_metrics(
     predictions: np.ndarray,
     targets: np.ndarray,
+    valid_mask: np.ndarray,
     ks: Iterable[int] = (1, 5, 10),
 ) -> dict[str, float]:
     predictions = np.asarray(predictions, dtype=np.float64)
     targets = np.asarray(targets, dtype=np.float64)
+    valid_mask = np.asarray(valid_mask, dtype=bool)
+    if predictions.shape != targets.shape or predictions.shape != valid_mask.shape:
+        raise ValueError("predictions, targets, and valid_mask must have the same shape")
+    valid_errors = np.abs(predictions - targets)[valid_mask]
+    valid_squared_errors = np.square(predictions - targets)[valid_mask]
     metrics: dict[str, float] = {
-        "score_mae": float(np.abs(predictions - targets).mean()),
-        "score_rmse": float(np.sqrt(np.square(predictions - targets).mean())),
+        "score_mae": float(valid_errors.mean()) if valid_errors.size else 0.0,
+        "score_rmse": float(np.sqrt(valid_squared_errors.mean()))
+        if valid_squared_errors.size
+        else 0.0,
     }
 
-    prediction_order = np.argsort(-predictions, axis=1)
-    target_order = np.argsort(-targets, axis=1)
     for k in ks:
-        k = min(int(k), predictions.shape[1])
-        predicted_top = prediction_order[:, :k]
-        target_top = target_order[:, :k]
-        overlap = np.array(
-            [
-                len(set(predicted_top[row]) & set(target_top[row])) / k
-                for row in range(predictions.shape[0])
-            ]
+        requested_k = int(k)
+        overlap_values: list[float] = []
+        selected_values: list[float] = []
+        oracle_values: list[float] = []
+        for row in range(predictions.shape[0]):
+            indices = np.flatnonzero(valid_mask[row])
+            if indices.size == 0:
+                continue
+            row_k = min(requested_k, indices.size)
+            predicted_order = indices[np.argsort(-predictions[row, indices])]
+            target_order = indices[np.argsort(-targets[row, indices])]
+            predicted_top = predicted_order[:row_k]
+            target_top = target_order[:row_k]
+            overlap_values.append(
+                len(set(predicted_top) & set(target_top)) / row_k
+            )
+            selected_values.append(float(targets[row, predicted_top].mean()))
+            oracle_values.append(float(targets[row, target_top].mean()))
+        metrics[f"top{requested_k}_overlap"] = (
+            float(np.mean(overlap_values)) if overlap_values else 0.0
         )
-        selected_values = np.take_along_axis(
-            targets,
-            predicted_top,
-            axis=1,
-        ).mean(axis=1)
-        oracle_values = np.take_along_axis(
-            targets,
-            target_top,
-            axis=1,
-        ).mean(axis=1)
-        metrics[f"top{k}_overlap"] = float(overlap.mean())
-        metrics[f"top{k}_score"] = float(selected_values.mean())
-        metrics[f"top{k}_oracle_score"] = float(oracle_values.mean())
+        metrics[f"top{requested_k}_score"] = (
+            float(np.mean(selected_values)) if selected_values else 0.0
+        )
+        metrics[f"top{requested_k}_oracle_score"] = (
+            float(np.mean(oracle_values)) if oracle_values else 0.0
+        )
 
-    prediction_ranks = _rank_rows(predictions)
-    target_ranks = _rank_rows(targets)
-    rank_centered_prediction = prediction_ranks - prediction_ranks.mean(axis=1, keepdims=True)
-    rank_centered_target = target_ranks - target_ranks.mean(axis=1, keepdims=True)
-    numerator = (rank_centered_prediction * rank_centered_target).sum(axis=1)
-    denominator = np.sqrt(
-        np.square(rank_centered_prediction).sum(axis=1)
-        * np.square(rank_centered_target).sum(axis=1)
-    )
-    valid = denominator > 1e-12
-    spearman = np.zeros_like(numerator)
-    spearman[valid] = numerator[valid] / denominator[valid]
-    metrics["spearman"] = float(spearman[valid].mean()) if valid.any() else 0.0
-
-    top1 = prediction_order[:, :1]
-    top1_values = np.take_along_axis(targets, top1, axis=1).squeeze(1)
-    metrics["top1_regret"] = float(targets.max(axis=1).mean() - top1_values.mean())
+    spearman_values: list[float] = []
+    regrets: list[float] = []
+    for row in range(predictions.shape[0]):
+        indices = np.flatnonzero(valid_mask[row])
+        if indices.size == 0:
+            continue
+        row_predictions = predictions[row, indices]
+        row_targets = targets[row, indices]
+        prediction_ranks = np.argsort(np.argsort(-row_predictions)).astype(np.float64)
+        target_ranks = np.argsort(np.argsort(-row_targets)).astype(np.float64)
+        centered_prediction = prediction_ranks - prediction_ranks.mean()
+        centered_target = target_ranks - target_ranks.mean()
+        denominator = np.sqrt(
+            np.square(centered_prediction).sum()
+            * np.square(centered_target).sum()
+        )
+        if denominator > 1e-12:
+            spearman_values.append(
+                float((centered_prediction * centered_target).sum() / denominator)
+            )
+        predicted_best = int(np.argmax(row_predictions))
+        regrets.append(float(row_targets.max() - row_targets[predicted_best]))
+    metrics["spearman"] = float(np.mean(spearman_values)) if spearman_values else 0.0
+    metrics["top1_regret"] = float(np.mean(regrets)) if regrets else 0.0
     return metrics
 
 
@@ -356,6 +411,7 @@ def run_epoch(
     model.train(training)
     predictions: list[np.ndarray] = []
     targets: list[np.ndarray] = []
+    valid_masks: list[np.ndarray] = []
     point_losses: list[float] = []
     ranking_losses: list[float] = []
     total_losses: list[float] = []
@@ -365,16 +421,23 @@ def run_epoch(
         normals = batch["normals_local"].to(device, non_blocking=True)
         flow = batch["flow_ref"].to(device, non_blocking=True)
         target = batch["contact_score"].to(device, non_blocking=True)
+        candidate_mask = batch["candidate_mask"].to(device, non_blocking=True)
 
         if training:
             optimizer.zero_grad(set_to_none=True)
 
         autocast_enabled = bool(args.amp and device.type == "cuda")
         with autocast_context(device, autocast_enabled):
-            outputs = model(points, normals, flow)
+            outputs = model(
+                points,
+                normals,
+                flow,
+                point_mask=candidate_mask,
+            )
             loss, loss_parts = score_loss(
                 outputs,
                 target,
+                candidate_mask,
                 loss_name=args.loss,
                 smooth_l1_beta=args.smooth_l1_beta,
                 rank_weight=args.rank_weight,
@@ -396,10 +459,16 @@ def run_epoch(
         ranking_losses.append(loss_parts["ranking_loss"])
         predictions.append(outputs["contact_score"].detach().cpu().numpy())
         targets.append(target.detach().cpu().numpy())
+        valid_masks.append(candidate_mask.detach().cpu().numpy())
 
     prediction_array = np.concatenate(predictions, axis=0)
     target_array = np.concatenate(targets, axis=0)
-    metrics = ranking_metrics(prediction_array, target_array)
+    valid_mask_array = np.concatenate(valid_masks, axis=0)
+    metrics = ranking_metrics(
+        prediction_array,
+        target_array,
+        valid_mask_array,
+    )
     metrics.update(
         {
             "loss": float(np.mean(total_losses)),
@@ -423,8 +492,22 @@ def serializable_args(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def make_model() -> FlowContactModel:
-    return FlowContactModel(FlowContactModelConfig())
+def make_model(
+    point_count: int,
+    args: argparse.Namespace,
+) -> FlowContactModel:
+    config = FlowContactModelConfig(
+        point_count=point_count,
+        base_point_count=args.base_point_count,
+        local_width=args.local_width,
+        hidden_width=args.hidden_width,
+        transformer_layers=args.transformer_layers,
+        attention_heads=args.attention_heads,
+        feed_forward_width=args.feed_forward_width,
+        knn_neighbors=args.knn_neighbors,
+        dropout=args.dropout,
+    )
+    return FlowContactModel(config)
 
 
 def main() -> None:
@@ -451,7 +534,7 @@ def main() -> None:
         num_workers=args.num_workers,
     )
 
-    model = make_model().to(device)
+    model = make_model(dataset.point_count, args).to(device)
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=args.learning_rate,

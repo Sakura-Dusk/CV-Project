@@ -1,7 +1,7 @@
-"""Reader for the NPZ samples described in ``data_format.md``.
+"""Reader for the masked NPZ samples described in ``data_format.md``.
 
 The reader deliberately keeps preprocessing out of the data interface. It
-returns the four stored arrays in the data contract and leaves normalization,
+returns the candidate arrays and ``candidate_mask`` and leaves normalization,
 feature construction, and augmentation to the model pipeline.
 """
 
@@ -19,9 +19,11 @@ REQUIRED_FIELDS = (
     "points_local",
     "normals_local",
     "flow_ref",
+    "candidate_mask",
     "contact_score",
 )
-POINT_COUNT = 256
+# Current Adaptive Flow training data uses exactly 400 rows.
+POINT_COUNT = 400
 
 _TRAILING_NUMBER = re.compile(r"^(.*?)(\d+)$")
 
@@ -87,15 +89,43 @@ def _load_array(
     return array
 
 
+def _load_candidate_mask(
+    data: Any,
+    field: str,
+    expected_shape: tuple[int, ...],
+    path: Path,
+) -> np.ndarray:
+    """Load a boolean candidate mask while accepting 0/1 numeric storage."""
+
+    if field not in data.files:
+        available = ", ".join(data.files)
+        raise ValueError(
+            f"{path.name} is missing {field!r}. Available fields: {available}"
+        )
+    array = np.asarray(data[field])
+    if array.shape != expected_shape:
+        raise ValueError(
+            f"{path.name}:{field} has shape {array.shape}, "
+            f"expected {expected_shape}"
+        )
+    if not np.issubdtype(array.dtype, np.number) and array.dtype != np.bool_:
+        raise TypeError(f"{path.name}:{field} must contain boolean or numeric values")
+    if np.issubdtype(array.dtype, np.number):
+        if not np.all(np.isin(array, [0, 1])):
+            raise ValueError(f"{path.name}:{field} must contain only 0/1 values")
+    return array.astype(bool, copy=False)
+
+
 @dataclass(frozen=True)
 class ContactSample:
-    """One sample in the four-field contact data format."""
+    """One sample in the masked contact data format."""
 
     sample_id: str
     path: Path
     points_local: np.ndarray
     normals_local: np.ndarray
     flow_ref: np.ndarray
+    candidate_mask: np.ndarray
     contact_score: np.ndarray
 
     def as_dict(self) -> dict[str, Any]:
@@ -106,6 +136,7 @@ class ContactSample:
             "points_local": self.points_local,
             "normals_local": self.normals_local,
             "flow_ref": self.flow_ref,
+            "candidate_mask": self.candidate_mask,
             "contact_score": self.contact_score,
         }
 
@@ -127,9 +158,9 @@ def load_contact_sample(
     if not path.is_file():
         raise FileNotFoundError(f"Sample file does not exist: {path}")
 
-    expected_point_shape = (int(point_count), 2)
-    expected_score_shape = (int(point_count),)
     with np.load(path, allow_pickle=False) as data:
+        expected_point_shape = (int(point_count), 2)
+        expected_score_shape = (int(point_count),)
         points_local = _load_array(
             data, "points_local", expected_point_shape, path
         )
@@ -137,14 +168,26 @@ def load_contact_sample(
             data, "normals_local", expected_point_shape, path
         )
         flow_ref = _load_array(data, "flow_ref", expected_point_shape, path)
+        candidate_mask = _load_candidate_mask(
+            data,
+            "candidate_mask",
+            expected_score_shape,
+            path,
+        )
         contact_score = _load_array(
             data, "contact_score", expected_score_shape, path
         )
 
     if validate_normals:
         normal_lengths = np.linalg.norm(normals_local, axis=1)
-        if not np.allclose(normal_lengths, 1.0, atol=1e-3, rtol=1e-3):
-            maximum_error = float(np.max(np.abs(normal_lengths - 1.0)))
+        valid_lengths = normal_lengths[candidate_mask]
+        if valid_lengths.size and not np.allclose(
+            valid_lengths,
+            1.0,
+            atol=1e-3,
+            rtol=1e-3,
+        ):
+            maximum_error = float(np.max(np.abs(valid_lengths - 1.0)))
             raise ValueError(
                 f"{path.name}: normals_local must be unit vectors, "
                 f"maximum norm error is {maximum_error:.6g}"
@@ -164,6 +207,7 @@ def load_contact_sample(
         points_local=points_local,
         normals_local=normals_local,
         flow_ref=flow_ref,
+        candidate_mask=candidate_mask,
         contact_score=contact_score,
     )
 
@@ -223,7 +267,7 @@ def collate_contact_samples(
 def collate_contact_samples_torch(
     samples: Sequence[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Collate a batch and convert the four arrays to CPU PyTorch tensors."""
+    """Collate a batch and convert stored arrays to CPU PyTorch tensors."""
 
     try:
         import torch

@@ -48,11 +48,11 @@ contact_logits [B, N_max]
 contact_score  [B, N_max]
 ```
 
-所有 padding 行都必须在损失、注意力、全局 pooling 和最终 argmax 中屏蔽。`N_valid` 由 `candidate_mask` 的有效数量确定。当前 `best.pt` 和现有实现固定使用 256 个点，不能直接用于这个可变候选格式，需要重新实现 mask 支持并重新训练。
+所有 padding 行都必须在损失、局部图消息传递、注意力、全局 pooling 和最终 argmax 中屏蔽。`N_valid` 由 `candidate_mask` 的有效数量确定。旧版 `best.pt` 仍是固定 256 候选的 checkpoint，不能直接用于当前 400 行 padding 格式，需要使用新模型重新训练。当前训练数据的 `N_max=400`，每个 PushT 样本包含 288 个有效候选。
 
 如果部分有效候选暂时没有可靠标签，训练接口还应接收可选的 `label_mask[B,N_max]`。监督掩码使用 `candidate_mask & label_mask`，推理时仍允许所有 `candidate_mask=1` 的候选参与排序。
 
-角点重复候选不能简单当作普通弧长序列插入。基础 256 个点保持循环边界邻接，额外方向候选通过所属角点的父节点与相邻基础点建立连接。数据可以额外保存 `parent_index` 和 `direction_id`，它们用于构造图邻接，不必作为模型的物理输入。
+角点重复候选不能简单当作普通弧长序列插入。当前实现对基础边界顺序和角点父节点建立拓扑优先的边界图，再用几何 KNN 边补充局部上下文。重复位置的不同方向候选通过父节点边、局部几何和各自法向进入消息传递。当前数据协议保证基础点位于前 256 行、角点扩展候选位于后续行，因此不需要新增物理输入字段。
 
 ## 2. 总体结构
 
@@ -114,7 +114,14 @@ ds_next / L              1 维
 curvature_i              1 维
 ```
 
-总输入维度为 12。`t_i` 由边界点顺序和相邻点差分得到。`curvature_i` 使用相邻边界段估计，角点处保留较大的曲率响应。
+此外增加两个由现有输入在线计算的特征。
+
+```text
+signed_turn_i            1 维
+is_extra_candidate_i     1 维
+```
+
+`signed_turn_i` 使用相邻切向量的有符号夹角，区分凸角和凹角。`is_extra_candidate_i` 标记角点方向扩展候选。模型内部特征总维度为 14，外部输入字段保持不变。
 
 法向沿用数据格式中的外法向。内法向由 `-n_i` 得到，模型输入不重复保存另一组法向。
 
@@ -122,16 +129,9 @@ curvature_i              1 维
 
 ### 4.1 边界图
 
-基础 256 个弧长点构成一个闭合边界图。每个基础点至少连接：
+当前实现优先使用边界拓扑构图。基础 256 个点连接轮廓中的前后邻居，角点方向候选连接到对应基础点及其前后邻居。剩余边由局部欧氏 KNN 补充，默认每个候选保留 12 个有效邻居。padding 行不会成为中心节点或消息来源。拓扑边带有独立的边类型标记，模型可以区分轮廓邻接和几何近邻。
 
-```text
-prev(i)
-next(i)
-prev2(i)
-next2(i)
-```
-
-索引在 0 和 255 之间循环。边界图不使用固定的物体类别或点编号语义。
+这种图结构不把追加的角点候选和 padding 行错误地接成一条循环边界，也不使用固定的物体类别或点编号语义。
 
 ### 4.2 相对边特征
 
@@ -142,43 +142,43 @@ p_j_norm - p_i_norm
 n_j - n_i
 f_j_norm - f_i_norm
 ||p_j_norm - p_i_norm||
-弧长距离 / L
+拓扑边标记
 ```
 
 消息传递只使用局部相对关系和点级特征。这样不同几何的局部边、角点、凹槽和运动差异可以使用相同的参数编码。
 
 ### 4.3 局部编码器
 
-第一版使用两层残差 EdgeConv：
+当前实现使用两层残差 EdgeConv：
 
 ```text
-输入特征           12 维
-EdgeConv block 1   → 64 维
-EdgeConv block 2   → 128 维
+输入特征           14 维
+EdgeConv block 1   → 96 维
+EdgeConv block 2   → 192 维
 ```
 
-每层对相邻边特征使用共享 MLP，并对一个点的邻居消息做最大池化或注意力聚合。输出为：
+每层对 KNN 邻居的相对几何特征使用共享 MLP，并对一个候选的邻居消息做最大池化。输出为：
 
 ```text
-H_local ∈ R^(B×N_max×128)
+H_local ∈ R^(B×N_max×192)
 ```
 
-局部聚合发生在每个点内部。它不会把 256 个点压缩成一个向量。
+局部聚合发生在每个候选内部。它不会把候选集合压缩成一个向量。
 
 ## 5. 全局图 Transformer
 
 在局部特征前加入一个可学习的全局 token：
 
 ```text
-[global_token, h_1, h_2, ..., h_256]
+[global_token, h_1, h_2, ..., h_Nmax]
 ```
 
-使用三层 pre-norm Transformer encoder：
+使用四层 pre-norm Transformer encoder：
 
 ```text
-hidden size       128
-attention heads     4
-feed-forward size 256
+hidden size       192
+attention heads     6
+feed-forward size 384
 dropout           0.1
 ```
 
@@ -196,8 +196,8 @@ Flow 差异
 输出为：
 
 ```text
-H_global ∈ R^(B×N_max×128)
-G_global ∈ R^(B×128)
+H_global ∈ R^(B×N_max×192)
+G_global ∈ R^(B×192)
 ```
 
 ## 6. 候选级输出头
@@ -211,7 +211,7 @@ z_i = [H_global[i], G_global]
 共享输出头为：
 
 ```text
-256 → LayerNorm → 128 → GELU → 1
+384 → LayerNorm → 192 → GELU → 1
 ```
 
 得到：
@@ -293,16 +293,17 @@ candidate_mask
 
 ```text
 N_base = 256
-N_max = 由数据集候选上限确定
-节点隐藏维度 = 128
+N_max = 400（当前 PushT 数据）
+节点隐藏维度 = 192
 EdgeConv 层数 = 2
-Transformer 层数 = 3
-Attention heads = 4
-FFN hidden size = 256
+Transformer 层数 = 4
+Attention heads = 6
+FFN hidden size = 384
+KNN 邻居数 = 12
 Dropout = 0.1
 ```
 
-上述配置是首版容量基线。当前纯 PyTorch 实现包含 508,173 个可训练参数，参数量可以通过 `count_trainable_parameters()` 重新统计。后续可以根据训练样本量、训练误差和 PushT 验证结果调整宽度或层数。
+上述配置是首版容量基线。当前纯 PyTorch 实现包含 1,434,745 个可训练参数，参数量可以通过 `count_trainable_parameters()` 重新统计。当前配置是针对 3000 条 PushT 数据的容量起点，后续可以根据训练误差和几何级验证结果调整宽度或层数。
 
 训练损失暂不在本文固定。数据提供的 `contact_score` 直接作为监督目标。若数据同时保存原始 coverage 和 `g(q)` 变换结果，二者应分别记录，便于比较不同分数定义。
 

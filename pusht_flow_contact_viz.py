@@ -4,7 +4,7 @@ The script uses the official BIT* object planner to produce one bounded
 short-step target pose, builds ``flow_ref`` in the object frame used by the
 training data, and colors the T-block boundary by the predicted contact score.
 
-The 256 boundary points and normals are loaded from a training NPZ instead of
+The boundary candidate template is loaded from a training NPZ instead of
 being re-sampled with ``tee_boundary_local``.  The training pipeline used the
 T-block's area centroid as the local origin (y = 40.714 px for the default
 geometry), while Pymunk's ``body.position`` is the body-frame origin (y = 0 at
@@ -76,6 +76,7 @@ class HeatmapPrediction:
     future_points_world: np.ndarray
     normals_world: np.ndarray
     scores: np.ndarray
+    candidate_mask: np.ndarray
     planner_name: str
     planner_status: str
     plan_seconds: float
@@ -351,7 +352,7 @@ def load_geometry_template(
     template_path: Path,
     point_count: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Load the exact 256-point training template and the body-frame shift.
+    """Load the training candidate template and the body-frame shift.
 
     Returns ``(points_template, normals_template, shift)`` where
     ``body_points = points_template - shift`` are coordinates in the Pymunk
@@ -364,6 +365,10 @@ def load_geometry_template(
     with np.load(template_path, allow_pickle=False) as data:
         points = np.asarray(data["points_local"], dtype=np.float32)
         normals = np.asarray(data["normals_local"], dtype=np.float32)
+        if "candidate_mask" in data.files:
+            candidate_mask = np.asarray(data["candidate_mask"], dtype=bool)
+        else:
+            candidate_mask = np.ones(points.shape[0], dtype=bool)
 
     if points.shape != (point_count, 2):
         raise SystemExit(
@@ -375,9 +380,14 @@ def load_geometry_template(
             f"{template_path}: normals_local has shape {normals.shape}, "
             f"expected {(point_count, 2)}"
         )
+    if candidate_mask.shape != (point_count,):
+        raise SystemExit(
+            f"{template_path}: candidate_mask has shape {candidate_mask.shape}, "
+            f"expected {(point_count,)}"
+        )
 
-    lengths = np.linalg.norm(normals, axis=1)
-    if not np.allclose(lengths, 1.0, atol=1e-3, rtol=1e-3):
+    lengths = np.linalg.norm(normals[candidate_mask], axis=1)
+    if lengths.size and not np.allclose(lengths, 1.0, atol=1e-3, rtol=1e-3):
         raise SystemExit(
             f"{template_path}: normals_local are not unit vectors "
             f"(max error {np.max(np.abs(lengths - 1.0)):.3e})"
@@ -389,7 +399,7 @@ def load_geometry_template(
     # is expressed in that same body frame (y = 0 at the bottom edge).  Both
     # frames share axes, so the difference is a pure translation.
     body_frame_min = tee_outline_local().min(axis=0)
-    shift = (points.min(axis=0) - body_frame_min).astype(np.float32)
+    shift = (points[candidate_mask].min(axis=0) - body_frame_min).astype(np.float32)
     if abs(float(shift[0])) > 1e-3:
         raise SystemExit(
             f"{template_path}: template x-axis is not aligned with the gym "
@@ -435,14 +445,22 @@ def predict_heatmap(
             np.ascontiguousarray(array[None], dtype=np.float32)
         ).to(device)
 
+    # New geometry NPZ files use zero normals for padding rows.  The mask is
+    # derived here because the legacy visualization API only passes points and
+    # normals through its existing call sites.
+    candidate_mask = np.linalg.norm(template_normals, axis=1) > 0.5
+    mask_tensor = torch.from_numpy(candidate_mask[None]).to(device)
+
     with torch.no_grad():
         outputs = model(
             batch(template_points),
             batch(template_normals),
             batch(flow_template),
+            point_mask=mask_tensor,
         )
     scores = outputs["contact_score"][0].detach().cpu().numpy()
-    top_index = int(np.argmax(scores))
+    masked_scores = np.where(candidate_mask, scores, -np.inf)
+    top_index = int(np.argmax(masked_scores))
 
     return HeatmapPrediction(
         current_pose=current_pose,
@@ -451,6 +469,7 @@ def predict_heatmap(
         future_points_world=future_world,
         normals_world=normals_world,
         scores=scores,
+        candidate_mask=candidate_mask,
         planner_name=type(planner).__name__,
         planner_status=getattr(planner, "last_status", "linear short flow"),
         plan_seconds=plan_seconds,
@@ -464,6 +483,13 @@ def normalized_scores(scores: np.ndarray) -> np.ndarray:
     if score_range < 1e-6:
         return np.full_like(scores, 0.5, dtype=np.float32)
     return ((scores - score_min) / score_range).astype(np.float32)
+
+
+def scored_candidate_order(prediction: HeatmapPrediction) -> np.ndarray:
+    """Return valid candidate indices in descending predicted-score order."""
+
+    valid_indices = np.flatnonzero(prediction.candidate_mask)
+    return valid_indices[np.argsort(-prediction.scores[valid_indices])]
 
 
 def score_color(value: float) -> tuple[int, int, int]:
@@ -563,10 +589,11 @@ def draw_heatmap(
             )
 
     # Short-flow arrows.
-    stride = max(1, len(prediction.current_points_world) // 24)
+    valid_indices = np.flatnonzero(prediction.candidate_mask)
+    stride = max(1, len(valid_indices) // 24)
     for current, future in zip(
-        prediction.current_points_world[::stride],
-        prediction.future_points_world[::stride],
+        prediction.current_points_world[valid_indices[::stride]],
+        prediction.future_points_world[valid_indices[::stride]],
     ):
         pygame.draw.line(surface, (70, 150, 255), pixel(current), pixel(future), 1)
         pygame.draw.circle(surface, (70, 150, 255), pixel(future), 2)
@@ -581,21 +608,24 @@ def draw_heatmap(
     # Heatmap band along the ordered boundary.  Consecutive training points
     # are adjacent material points, so the closing segment is also a boundary
     # segment.
-    score_min = float(np.min(prediction.scores))
-    score_max = float(np.max(prediction.scores))
+    valid_scores = prediction.scores[valid_indices]
+    score_min = float(np.min(valid_scores))
+    score_max = float(np.max(valid_scores))
     if score_scale == "absolute":
-        norm = np.clip(prediction.scores, 0.0, 1.0).astype(np.float32)
+        norm = np.clip(valid_scores, 0.0, 1.0).astype(np.float32)
     else:
         # Normalize this prediction's [min, max] to [0, 1].  The highest
         # contact therefore always receives the 1.0 color, while the panel
         # still reports the raw score range.
-        norm = normalized_scores(prediction.scores)
+        norm = normalized_scores(valid_scores)
     low_label, high_label = "0.00", "1.00"
     points = prediction.current_points_world
-    count = len(points)
-    for index in range(count):
-        next_index = (index + 1) % count
-        color = score_color((float(norm[index]) + float(norm[next_index])) / 2.0)
+    count = len(valid_indices)
+    for position, index in enumerate(valid_indices):
+        next_index = int(valid_indices[(position + 1) % count])
+        color = score_color(
+            (float(norm[position]) + float(norm[(position + 1) % count])) / 2.0
+        )
         pygame.draw.line(
             surface,
             color,
@@ -1682,7 +1712,7 @@ def run_feedback_viewer(
             )
             return False
 
-        order = np.argsort(-prediction.scores)
+        order = scored_candidate_order(prediction)
         attempts: list[dict[str, object]] = []
         eligible: list[tuple[int, int, object]] = []
         generator_points, _, _, _, tangent_offsets = (
@@ -1691,6 +1721,16 @@ def run_feedback_viewer(
         radius = float(next(iter(env.agent.shapes)).radius)
         for rank in range(min(max(1, args.push_top_k), len(order))):
             index = int(order[rank])
+            if index >= len(tangent_offsets):
+                attempts.append(
+                    {
+                        "rank": rank,
+                        "index": index,
+                        "score": float(prediction.scores[index]),
+                        "status": "direction_candidate_without_action_geometry",
+                    }
+                )
+                continue
             contact = active_tee_face(
                 prediction.current_points_world[index],
                 env.current_pose(),
@@ -1876,13 +1916,24 @@ def run_feedback_viewer(
             execute_normal_backend()
             return
 
-        order = np.argsort(-prediction.scores)
+        order = scored_candidate_order(prediction)
         attempts: list[dict[str, object]] = []
         chosen_rank: int | None = None
         chosen_index: int | None = None
         result: dict[str, object] | None = None
         for rank in range(min(max(1, args.push_top_k), len(order))):
             index = int(order[rank])
+            generator_geometry = load_generator_push_geometry()
+            if index >= len(generator_geometry[0]):
+                attempts.append(
+                    {
+                        "rank": rank,
+                        "index": index,
+                        "score": float(prediction.scores[index]),
+                        "status": "direction_candidate_without_action_geometry",
+                    }
+                )
+                continue
             contact = active_tee_face(
                 prediction.current_points_world[index],
                 env.current_pose(),
@@ -2290,7 +2341,8 @@ def main() -> None:
 
     # The planner only needs a collision point cloud.  Reuse every fourth
     # training boundary point, expressed relative to the Pymunk body frame.
-    body_points = template_points - shift
+    template_mask = np.linalg.norm(template_normals, axis=1) > 0.5
+    body_points = template_points[template_mask] - shift
     stride = max(1, len(body_points) // 64)
     planner_points = body_points[::stride]
 
