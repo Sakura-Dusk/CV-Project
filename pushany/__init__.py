@@ -7,6 +7,10 @@ if "PushAnyContact-v0" not in registry:
     register(id="PushAnyContact-v0", entry_point="pushany.env:ContactTaskEnv")
 if "PushAnyRaw-v0" not in registry:
     register(id="PushAnyRaw-v0", entry_point="pushany_env:PushAnyContactEnv")
+if "PushAnyAnalyticRaw-v0" not in registry:
+    register(id="PushAnyAnalyticRaw-v0", entry_point="pushany.analytic_env:AnalyticRawEnv")
+if "PushAnyAnalyticAction-v0" not in registry:
+    register(id="PushAnyAnalyticAction-v0", entry_point="pushany.analytic_env:AnalyticActionEnv")
 
 
 def __getattr__(name):
