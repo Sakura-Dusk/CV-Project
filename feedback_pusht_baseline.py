@@ -17,7 +17,7 @@ from gym_pusht.envs.pusht import pymunk_to_shapely
 import numpy as np
 import pygame
 
-from pusht_rhp_adapter import (
+from pusht_adapter import (
     BoundaryFace,
     BITStar2DPlanner,
     PushTContactEnv,
@@ -164,7 +164,15 @@ class FeedbackVisualizer:
         self.surface = pygame.Surface((self.canvas_size, self.canvas_size))
         self.font = pygame.font.Font(None, 24)
         if self.show:
-            self.window = pygame.display.set_mode((self.window_size, self.window_size))
+            try:
+                self.window = pygame.display.set_mode(
+                    (self.window_size, self.window_size),
+                    pygame.DOUBLEBUF,
+                )
+            except pygame.error:
+                self.window = pygame.display.set_mode(
+                    (self.window_size, self.window_size)
+                )
             pygame.display.set_caption("Feedback PushT baseline")
             self.clock = pygame.time.Clock()
 
@@ -255,6 +263,7 @@ class FeedbackVisualizer:
         transit_path: np.ndarray | None = None,
         replan_index: int = 0,
         mpc_step: int = 0,
+        present: bool = True,
     ) -> None:
         if self.surface is None:
             return
@@ -368,7 +377,7 @@ class FeedbackVisualizer:
             import cv2
 
             self.writer.write(cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR))
-        if self.window is not None:
+        if self.window is not None and present:
             display_surface = pygame.transform.smoothscale(
                 self.surface,
                 (self.window_size, self.window_size),
@@ -1210,6 +1219,7 @@ def acquire_contact_on_face(
                 event.point,
                 np.array([env.block.position.x, env.block.position.y, env.block.angle]),
                 approach_direction_world=-outward,
+                corner_tolerance=1e-4,
             )
     return None
 
@@ -1306,6 +1316,7 @@ def execute_feedback_contact_push(
                     [env.block.position.x, env.block.position.y, env.block.angle]
                 ),
                 approach_direction_world=-outward,
+                corner_tolerance=1e-4,
             )
         if visualizer is not None:
             visualizer.capture(
@@ -1341,6 +1352,7 @@ def execute_feedback_contact_push(
                     [env.block.position.x, env.block.position.y, env.block.angle]
                 ),
                 approach_direction_world=-outward,
+                corner_tolerance=1e-4,
             )
             feedback_state = _contact_state(
                 env,
@@ -1391,8 +1403,15 @@ def run_short_feedback_push(
     max_steps: int,
     visualizer: FeedbackVisualizer | None = None,
     replan_index: int = 0,
+    contact_override: ContactApproach | None = None,
 ) -> dict[str, float | int | bool | str]:
-    """Execute one short target Flow with Feedback MPC."""
+    """Execute one short target Flow with Feedback MPC.
+
+    When ``contact_override`` is provided, its contact point is used instead
+    of the geometric contact search.  The transit path is still planned here,
+    after ``retract_from_block``, because retraction changes the pusher start
+    pose.
+    """
 
     radius = float(next(iter(env.agent.shapes)).radius)
 
@@ -1403,13 +1422,28 @@ def run_short_feedback_push(
         grid_resolution=8.0,
         safety_margin=transit_safety_margin,
     )
-    selection = select_contact_approach_for_flow(
-        env,
-        controller,
-        target_body_pose,
-        transit_planner,
-        transit_safety_margin,
-    )
+    if contact_override is not None:
+        selection = contact_override
+        try:
+            selection.transit_path = transit_planner.plan(
+                np.asarray(env.agent.position),
+                selection.approach,
+            )
+        except RuntimeError:
+            return {
+                "ok": False,
+                "steps": 0,
+                "short_coverage": coverage_for_pose(env, target_body_pose),
+                "status": "contact_transit_failed",
+            }
+    else:
+        selection = select_contact_approach_for_flow(
+            env,
+            controller,
+            target_body_pose,
+            transit_planner,
+            transit_safety_margin,
+        )
     if selection is None or selection.transit_path is None:
         return {
             "ok": False,
@@ -1475,6 +1509,7 @@ def run_short_feedback_push(
         env.contact_events[-1].point,
         np.array([env.block.position.x, env.block.position.y, env.block.angle]),
         approach_direction_world=-outward,
+        corner_tolerance=1e-4,
     )
     feedback_state = _contact_state(env, contact, controller.model.config)
     return execute_feedback_contact_push(
@@ -1569,7 +1604,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--flow-step", type=float, default=30.0)
     parser.add_argument("--flow-angle-deg", type=float, default=10.0)
     parser.add_argument("--flow-planner", choices=("linear", "bitstar"), default="linear")
-    parser.add_argument("--rhp-root", type=Path)
+    parser.add_argument("--planner-root", type=Path)
     parser.add_argument("--render", action="store_true")
     parser.add_argument(
         "--video",
@@ -1602,13 +1637,13 @@ def main() -> None:
         fps=args.video_fps,
     )
     if args.flow_planner == "bitstar":
-        if args.rhp_root is None:
-            raise SystemExit("--flow-planner bitstar requires --rhp-root")
+        if args.planner_root is None:
+            raise SystemExit("--flow-planner bitstar requires --planner-root")
         local_points, _ = tee_boundary_local()
         try:
             flow_planner = BITStar2DPlanner(
                 local_points,
-                rhp_root=args.rhp_root,
+                planner_root=args.planner_root,
                 max_translation=args.flow_step,
                 max_rotation=np.deg2rad(args.flow_angle_deg),
                 pixel_scale=config.pixel_scale,

@@ -16,7 +16,7 @@ import numpy as np
 from flow_contact_paths import resolve_base_bank_directory
 from flow_contact_queries import score_flows
 from pusht_lookup_backend import (
-    ENVIRONMENT_ID, LookupContactBackend, LookupRHPAdapter, _mask, _npz,
+    ENVIRONMENT_ID, LookupContactBackend, LookupAdapter, _mask, _npz,
 )
 
 
@@ -197,8 +197,8 @@ class MultiscaleLookupBackend(LookupContactBackend):
         }
 
 
-class MultiscaleLookupAdapter(LookupRHPAdapter):
-    """The existing RHP adapter interface with joint contact/distance lookup."""
+class MultiscaleLookupAdapter(LookupAdapter):
+    """The shared PushT adapter with joint contact/distance lookup."""
 
     def __init__(self, bank_dir=DEFAULT_MULTISCALE_BANK_DIR, point_count=64):
         backend = bank_dir if isinstance(bank_dir, MultiscaleLookupBackend) else MultiscaleLookupBackend(bank_dir)

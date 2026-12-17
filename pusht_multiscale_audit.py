@@ -151,7 +151,7 @@ def audit(directory: Path, base_dir: Path, multiscale_dir: Path,
         check(0 <= terminal_frame < len(frames["states"]), f"{episode_dir.name}:非法terminal_frame")
         maximum("terminal_frame_time_error_s", frames["time"][terminal_frame] - summary["terminal_time"])
         terminal_state = initial if terminal == 0 else states[terminal - 1]
-        if original_fixed_run is not None and method in ("lookup", "rhp-contact"):
+        if original_fixed_run is not None and method in ("lookup",):
             original_path = original_fixed_run.resolve() / "episodes" / episode_dir.name / "executor_trace.json"
             if original_path.exists():
                 source_hashes[str(original_path)] = sha256(original_path)

@@ -22,7 +22,7 @@ from pusht_multiscale_backend import (  # noqa: E402
     DEFAULT_MULTISCALE_BANK_DIR, DISTANCES_PX, MULTISCALE_PRIMITIVE_ID,
     MultiscaleLookupAdapter, MultiscaleLookupBackend,
 )
-from pusht_rhp_adapter import RHP2DAdapter  # noqa: E402
+from pusht_adapter import PushTAdapter  # noqa: E402
 from test_pusht_lookup_backend import make_synthetic_bank, rotation  # noqa: E402
 
 
@@ -172,7 +172,7 @@ class MultiscaleBackendTests(unittest.TestCase):
         np.testing.assert_allclose(result["orientation"], transform @ results[0].orientation, atol=1e-6)
         self.assertEqual(result["push_distance"], 5.)
         # Even a plain legacy adapter routes its point-cloud fit to joint lookup.
-        _, legacy = RHP2DAdapter(self.backend, point_count=64).predict_poses(self.pose, target)
+        _, legacy = PushTAdapter(self.backend, point_count=64).predict_poses(self.pose, target)
         np.testing.assert_allclose(legacy.contact_point, results[0].contact_point, atol=3e-5)
 
     def test_tampered_files_and_changed_original20_slot_are_rejected(self):

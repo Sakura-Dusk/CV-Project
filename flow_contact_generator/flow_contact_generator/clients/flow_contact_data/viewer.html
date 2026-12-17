@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Push-T · 逐点推动实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f6;color:#1d3436;font:16px/1.55 "Noto Sans SC",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:26px}h1{font-size:clamp(24px,4vw,36px);margin:0}h2{font-size:20px;margin:0 0 5px}p{margin:4px 0 16px;color:#485d5e}
+.controls,.card{background:#fff;border:1px solid #d4dcda;border-radius:12px;padding:16px}.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:15px}
+label{display:grid;gap:4px;font-size:13px}select,input,button{font:inherit}select,button,input[type=number]{background:#fff;color:#203b3b;border:1px solid #9dacaa;border-radius:5px;padding:6px 10px}button{cursor:pointer}button:hover{background:#edf5f2}
+.cols{display:grid;grid-template-columns:1fr 1.18fr;gap:15px}.card{min-width:0}.card+.card.full,.full{margin-top:15px}
+svg{display:block;width:100%;height:auto}#map{max-height:310px;cursor:crosshair}#world{height:295px}.viewhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#separation{font-weight:600;color:#21584a;margin:5px 0}#chart{height:135px}
+small,.legend,.meta{color:#43605c}.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
+.colorbar{height:9px;border-radius:4px}.scale{display:flex;justify-content:space-between;font:12px ui-monospace,monospace}
+.play{display:flex;gap:10px;align-items:center;margin:8px 0}.play input{flex:1;min-width:50px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metrics span{display:block;font-size:13px;color:#526665}.metrics b{font:600 19px/1.6 ui-monospace,monospace}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:5px 8px;border-top:1px solid #e3e9e6;font-size:14px}th{font-weight:500}
+details{margin-top:10px}summary{cursor:pointer}.links{margin:12px 0 0;display:flex;gap:15px;flex-wrap:wrap}a{color:#12645f}#details{overflow-x:auto}
+@media(max-width:760px){main{padding:12px}.cols{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+#map{height:330px;max-height:none}
+.maptools,.comparetools{display:flex;align-items:center;gap:9px 18px;flex-wrap:wrap;margin:6px 0}
+.maptools label,.comparetools label{display:flex;align-items:center;gap:6px}
+.maptools select,.comparetools select,.comparetools input{font-size:13px;padding:4px 6px}
+.scores{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:baseline;margin:8px 0 3px;font-size:14px}
+.scores strong{font:700 23px/1.3 ui-monospace,monospace;color:#163b49}
+#bar{position:relative;border:1px solid #5b5153;margin:4px 3px}.marker{position:absolute;top:-5px;width:2px;height:17px;background:white;box-shadow:0 0 0 1px #24222c;transform:translateX(-50%)}
+#scaleNote,.hint{color:#506168;font-size:13px}.comparehead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.comparegrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,.85fr);gap:18px;align-items:start}
+.scroll{overflow:auto;max-height:590px}.scoretable{white-space:nowrap}.scoretable th,.scoretable td{padding:6px 7px;text-align:right}
+.scoretable th:first-child,.scoretable td:first-child{text-align:left}.scoretable thead th{background:#fff;position:sticky;top:0;z-index:1;font-size:12px;color:#496364}
+.scoretable tbody tr.current{background:#eaf3f2}.scoretable button{border:0;padding:3px 2px;text-align:left;background:transparent;color:#15445a;font-size:13px}
+.scoretable button[aria-pressed="true"]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.scoretable .pointscore{font-family:ui-monospace,monospace;font-weight:700}.curvebox{border:1px solid #e0e5e1;border-radius:8px;padding:10px}.curvebox h3{font-size:15px;margin:0}.curvebox svg{height:auto}.curvebox small{font-size:12px}
+@media(max-width:980px){.comparegrid{grid-template-columns:1fr}.curvebox{max-width:540px}}
+.tuning{margin:0 0 15px}.tuning summary{font-weight:600}.tuning form{display:flex;align-items:end;gap:8px 14px;flex-wrap:wrap;margin-top:8px}.tuning input{width:6em}.tuning small{align-self:center}.curvebox h3:not(:first-child){margin-top:16px}
+#histMetrics{font-size:13px;font-variant-numeric:tabular-nums}#studyInfo{font-size:14px;margin:10px 0 0}#studyInfo a{margin-right:10px}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1>Push-T 逐点推动实测</h1>
+<p>BIT* 从当前位姿向最终目标规划。训练 flow 和接触分数只取第一步。点击轮廓上的点，可回放对应的 Gym 实推。</p>
+<div class="controls">
+<label>起点与最终目标<select id="sample"></select></label>
+<label>分数变换 g<select id="variant"></select></label>
+<label>材料点编号<input id="point" type="number" min="0" max="255" value="0"></label>
+<button id="best">选最高分点</button><button id="corner">查看凹角遮挡点</button>
+</div>
+<details class="card tuning"><summary>按函数与固定参数选择</summary><div class="comparetools">
+<label>函数<select id="family"><option value="logit">Logit</option><option value="power">幂函数</option><option value="identity">恒等</option></select></label>
+<label id="gammaField">γ<select id="gamma"></select></label>
+<label id="tempField">T<select id="temp"></select></label>
+<label id="centerField">c<select id="center"></select></label>
+</div></details>
+<div class="cols">
+<section class="card"><h2>接触分数与参考 flow</h2>
+<div class="maptools"><label>色标<select id="scaleMode"><option value="scene">场景内增强</option><option value="absolute">统一 0–1</option></select></label>
+<label>Flow 箭头<select id="density"><option>64</option><option selected>128</option><option>256</option><option value="0">隐藏</option></select></label></div>
+<div class="scores"><span>点 <b id="mapId"></b></span><span>q <b id="mapRaw"></b></span><span>g(q) <strong id="mapScore"></strong></span></div>
+<svg id="map" aria-label="点击 T 形轮廓以选择材料点，箭头表示参考位移"></svg>
+<div id="scaleNote"></div><div class="colorbar" id="bar"><i class="marker" id="marker"></i></div>
+<div class="scale"><span id="lo"></span><span id="mid"></span><span id="hi"></span></div></section>
+<section class="card"><div class="viewhead"><h2>BIT* 第一步与实推</h2>
+<select id="zoom" aria-label="回放视野"><option value="world">全桌面</option><option value="local">局部放大</option></select></div>
+<div id="replayStatus" role="status" hidden></div><div id="separation"></div>
+<div class="legend"><span><i style="background:#657477"></i>初态</span><span><i style="background:#995eaa"></i>最终目标 / 路径</span><span><i style="background:#25815c"></i>第一步目标</span><span><i style="background:#e4863b"></i>实测 T 块</span><span><i style="background:#32739c"></i>推杆</span><span>× 首触</span></div>
+<svg id="world" aria-label="实际推动轨迹"></svg>
+<div class="play"><button id="play">播放</button><input id="step" aria-label="物理子步" type="range" min="0" max="100"><b id="k"></b><button id="peak">到峰值</button></div></section>
+</div>
+<section class="card full" id="comparison">
+<div class="comparehead"><h2>候选 g 的分数与均匀度</h2>
+<div class="comparetools"><label>统计范围<select id="scope"><option value="batch">整批样本</option><option value="scene">当前场景</option></select></label>
+<label>高分阈值<input id="threshold" type="number" min="0" max="1" step="0.01" value="0.80" style="width:5.5em"></label></div></div>
+<p class="hint" id="scopeNote"></p>
+<div class="comparegrid"><div class="scroll"><table class="scoretable"><thead><tr>
+<th scope="col">变换</th><th scope="col" id="pointHeader">本点</th><th scope="col">TV10 ↓</th><th scope="col">W₂ ↓</th><th scope="col">中位数</th><th scope="col">P90</th><th scope="col">P90 − 中位数</th><th scope="col" id="thresholdHeader">高分点</th>
+</tr></thead><tbody id="scoreRows"></tbody></table></div>
+<div class="curvebox"><h3>所选 g 的十档分布</h3>
+<svg id="histogram" viewBox="0 0 352 198" aria-label="0 到 1 的十档占比与均匀目标线"></svg><div id="histMetrics"></div>
+<h3>原始覆盖率 q 与标签 g(q)</h3><svg id="gplot" viewBox="0 0 340 184" aria-label="候选变换在实测覆盖率范围内的分数曲线"></svg>
+<small>蓝线为所选 g，圆点为所选材料点。灰线为其他候选，虚线表示恒等变换。</small></div></div><p id="studyInfo" hidden></p>
+</section>
+<section class="card full"><h2>所选推动对短步目标的覆盖率</h2>
+<div class="metrics" id="metrics"></div>
+<svg id="chart" viewBox="0 0 740 115" preserveAspectRatio="none" aria-label="每个物理子步的覆盖率曲线"></svg>
+<small id="impact"></small></section>
+<section class="card full"><h2>样本内容</h2><div id="details"></div>
+<details><summary>坐标、分数和行程</summary><p>训练文件含四个 float32 数组。位置和位移的单位为 Gym 长度单位，局部原点在 T 块几何质心，坐标轴随初态物体旋转。世界位姿采用 Gym 块原点，角度单位为弧度。q 是从初态到第 100 子步的最大短步目标覆盖率。所有点使用同一固定命令，预留 2 单位间隙并从首次可达切位向内推 56 单位。遮挡点沿原瞄准线接触邻边，其标签保留该实推结果。</p></details>
+<div class="links"><a id="file">所选四字段 NPZ</a><a id="trace">完整物理记录</a><a href="score_uniformity.png">各候选十档分布</a><a href="heatmaps.png">增强色标热区图</a><a href="heatmaps_absolute.png">统一色标热区图</a><a href="validation.json">分数分布与校验</a></div></section>
+</main>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("payload").textContent), $=id=>document.getElementById(id);
+
+const fmt=(x,n=2)=>Number(x).toFixed(n), vec=(p,n=2)=>p.map(x=>fmt(x,n)).join(", "), pct=x=>fmt(x*100,2)+"%";
+const ns="http://www.w3.org/2000/svg";
+function add(parent,tag,attrs,txt){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(txt!==undefined)node.textContent=txt;parent.append(node);return node}
+function line(svg,a,b,stroke,width,dash=""){return add(svg,"line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,"stroke-width":width,"stroke-dasharray":dash})}
+function circle(svg,p,r,fill,stroke="none",w=1){return add(svg,"circle",{cx:p[0],cy:p[1],r,fill,stroke,"stroke-width":w})}
+const coords=ps=>ps.map(p=>p.join(",")).join(" ");
+function transform(p,pose){const [x,y,a]=pose,c=Math.cos(a),s=Math.sin(a);return [x+p[0]*c-p[1]*s,y+p[0]*s+p[1]*c]}
+function polygon(svg,ps,fill,stroke,w,dash=""){return add(svg,"polygon",{points:coords(ps),fill,stroke,"stroke-width":w,"stroke-dasharray":dash})}
+function variantLabel(c){
+ if(c.kind==="identity")return "恒等 q";
+ if(c.kind==="power")return ({2:"q²",3:"q³",4:"q⁴"})[c.gamma]||"q^"+c.gamma;
+ return "Logit T "+fmt(c.T)+" · c "+fmt(c.c)
+}
+const color=v=>D.palette[Math.round(255*Math.min(1,Math.max(0,v)))];
+$("bar").style.background="linear-gradient(to right,"+D.palette.filter((_,i)=>i%8===0||i===255).join(",")+")";
+for(const scene of D.samples){Object.assign(scene,D.shared_geometry);scene.raw=scene.raw||scene.scores.identity}
+for(const s of D.samples)$("sample").add(new Option(s.row.id+" · 终点距离 "+fmt(s.row.final_distance,1),$("sample").length));
+for(const [kind,label] of [["identity","原始覆盖率"],["power","幂函数"],["logit","Logit"]]){
+ const group=document.createElement("optgroup");group.label=label;
+ const choices=Object.entries(D.configs).filter(([,c])=>c.kind===kind).sort(([,a],[,b])=>kind==="power"?a.gamma-b.gamma:a.T-b.T||a.c-b.c);
+ for(const [key,c] of choices)group.append(new Option(variantLabel(c),key));
+ $("variant").append(group)
+}
+const ranked=stats=>Object.keys(stats).sort((a,b)=>stats[a].tv10-stats[b].tv10||stats[a].w2-stats[b].w2);
+$("variant").value=ranked(D.distribution)[0];
+const fixed=Object.keys(D.configs).length===1;
+if(fixed){
+ document.querySelector(".tuning").hidden=true;
+ $("variant").disabled=true;
+ document.querySelector(".comparehead h2").textContent="固定标签的分数分布";
+ document.querySelector(".curvebox small").textContent="蓝线表示固定变换，圆点表示所选材料点。";
+ document.querySelector('a[href="score_uniformity.png"]').textContent="起终态与分数分布";
+ for(const [href,title] of [["pose_positions.png","起终点空间分布"],["pose_pairs.png","逐场景起终位姿"],["training.zip","整批训练数据"],["scenes.csv","逐场景统计"]]){
+  const a=document.createElement("a");a.href=href;a.textContent=title;document.querySelector(".links").append(a)
+ }
+ $("scaleMode").value="absolute";
+}
+if(D.study){
+ $("studyInfo").hidden=false;$("studyInfo").textContent="全部 "+D.study.candidate_count+" 种固定配置均已导出四字段样本。 ";
+ for(const [href,title] of [["score_grid.csv","下载参数与十档计数"],["score_study.json","按场景及留一场景复核"]]){
+  const a=document.createElement("a");a.href=href;a.textContent=title;$("studyInfo").append(a)
+ }
+}
+let s,frames,localBox,scopeScores,scopeRaw,curveOrder,mapBox,id=0,k=0,timer=null;
+function frame(j){const off=(id*(s.K+1)+j)*6;return frames.subarray(off,off+6)}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textContent="播放"}
+function pick(i){stop();id=Math.max(0,Math.min(255,i));$("point").value=id;k=s.peak[id];localBox=localViewBox();renderMap();renderStep();renderData();renderComparison()}
+async function load(){
+ const next=D.samples[Number($("sample").value)];
+ let packed=next.frames;
+ if(next.frame_file){
+  stop();
+  $("replayStatus").hidden=false;$("replayStatus").textContent="正在读取 "+next.row.id+" 的轨迹…";
+  // Classic script assets also work when the demo is opened from disk.
+  const script=document.createElement("script");
+  try{
+   packed=await new Promise((resolve,reject)=>{
+    script.onload=()=>resolve(script.dataset.frames);script.onerror=reject;
+    script.src=next.frame_file;document.head.appendChild(script)
+   });
+  }catch(error){
+   if(next===D.samples[Number($("sample").value)])$("replayStatus").textContent="无法读取 "+next.frame_file+"，请确认场景目录与 demo.html 放在一起。";
+   return
+  }finally{script.remove()}
+  if(next!==D.samples[Number($("sample").value)])return;
+  $("replayStatus").hidden=true;
+ }
+ s=next;
+ const raw=atob(packed);frames=new Float32Array(Uint8Array.from(raw,ch=>ch.charCodeAt(0)).buffer);$("step").max=s.K;
+ const xs=[],ys=[];s.points.forEach(([x,y],i)=>{xs.push(x,x+s.flow[i][0]);ys.push(y,y+s.flow[i][1])});
+ const x=Math.min(...xs)-8,y=Math.min(...ys)-8;mapBox=[x,y,Math.max(...xs)-x+8,Math.max(...ys)-y+8].join(" ");
+ prepareScope();pick(s.row.best_id)}
+function drawFlowArrow(group,i,active){
+ const [x,y]=s.points[i],[dx,dy]=s.flow[i],len=Math.hypot(dx,dy);
+ if(len<1e-6)return;
+ const tip=[x+dx,y+dy],ux=dx/len,uy=dy/len,head=Math.min(active?3.2:2.15,len*.45);
+ const bx=tip[0]-ux*head,by=tip[1]-uy*head,w=head*.47,ink=active?"#005577":"#334654";
+ line(group,[x,y],[bx,by],ink,active?1.1:.48);
+ polygon(group,[tip,[bx-uy*w,by+ux*w],[bx+uy*w,by-ux*w]],ink,"none",0);
+}
+function renderMap(){
+ const svg=$("map"),key=$("variant").value,stats=s.distribution[key],vals=s.scores[key];svg.replaceChildren();svg.setAttribute("viewBox",mapBox);
+ const relative=$("scaleMode").value==="scene",low=relative?stats.min:0,high=relative?stats.max:1;
+ const position=v=>high>low?(v-low)/(high-low):.5;
+ const outer=s.cells.map(cell=>cell[0]),inner=s.cells.map(cell=>cell[3]);
+ polygon(svg,outer,"#f2f1f4","none",0);
+ const stride=256/Number($("density").value);
+ const arrows=add(svg,"g",{opacity:.62,id:"flowArrows"});
+ if(Number.isFinite(stride)){
+  for(let i=0;i<256;i+=stride){
+   if(Math.floor(id/stride)*stride!==i)drawFlowArrow(arrows,i,false);
+  }
+ }
+ s.cells.forEach((cell,i)=>{
+  const ink=color(position(vals[i])),patch=polygon(svg,cell,ink,ink,.15);
+  patch.dataset.point=i;add(patch,"title",{},"点 "+i+"　q "+fmt(s.raw[i],4)+"　g(q) "+fmt(vals[i],4))
+ });
+ for(const contour of [outer,inner])polygon(svg,contour,"none","#514958",.32).setAttribute("pointer-events","none");
+ if(Number.isFinite(stride))drawFlowArrow(add(svg,"g",{id:"activeArrow"}),id,true);
+ circle(svg,s.points[id],3.9,"none","white",1.65);circle(svg,s.points[id],4.55,"none","#152c3b",.85);
+ $("mapId").textContent=id;$("mapRaw").textContent=fmt(s.raw[id],4);$("mapScore").textContent=fmt(vals[id],4);
+ $("lo").textContent=fmt(low,3);$("mid").textContent=fmt((low+high)/2,3);$("hi").textContent=fmt(high,3);
+ $("marker").style.left=(100*position(vals[id]))+"%";
+ $("scaleNote").textContent=relative?"本场景当前 g 的最低至最高分 · 竖线标记所选点":"所有场景、所有 g 共用 0–1 色标 · 竖线标记所选点";
+}
+$("map").addEventListener("click",e=>{if(e.target.dataset.point!==undefined){pick(Number(e.target.dataset.point));return}const svg=$("map"),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());let found=id,dist=Infinity;s.points.forEach(([x,y],i)=>{const d=(x-pt.x)**2+(y-pt.y)**2;if(d<dist){dist=d;found=i}});pick(found)});
+function prepareScope(){
+ const batch=$("scope").value==="batch";
+ scopeScores=batch?Object.fromEntries(Object.keys(D.configs).map(key=>[key,D.samples.flatMap(scene=>scene.scores[key])])):s.scores;
+ const raw=scopeRaw=batch?D.samples.flatMap(scene=>scene.raw):s.raw;
+ const order=Array.from(raw.keys()).sort((a,b)=>raw[a]-raw[b]);
+ const stride=Math.max(1,Math.ceil(order.length/350));
+ curveOrder=order.filter((_,i)=>i%stride===0||i===order.length-1);
+}
+function syncParameterPickers(){
+ const cfg=D.configs[$("variant").value];
+ $("family").value=cfg.kind;
+ const logit=cfg.kind==="logit",power=cfg.kind==="power";
+ $("tempField").hidden=!logit;$("centerField").hidden=!logit;$("gammaField").hidden=!power;
+ function populate(el,values,current){
+  el.replaceChildren(...[...new Set(values)].sort((a,b)=>a-b).map(v=>new Option(v,v)));
+  el.value=String(current)
+ }
+ const configs=Object.values(D.configs);
+ if(logit){
+  const logits=configs.filter(c=>c.kind==="logit");
+  populate($("temp"),logits.map(c=>c.T),cfg.T);
+  populate($("center"),logits.filter(c=>c.T===cfg.T).map(c=>c.c),cfg.c)
+ }
+ if(power)populate($("gamma"),configs.filter(c=>c.kind==="power").map(c=>c.gamma),cfg.gamma)
+}
+function chooseParameters(){
+ const kind=$("family").value;
+ const options=Object.entries(D.configs).filter(([,c])=>c.kind===kind);
+ let choice;
+ if(kind==="power")choice=options.find(([,c])=>c.gamma===Number($("gamma").value))||options.find(([,c])=>c.gamma===2);
+ if(kind==="logit"){
+  const temps=options.filter(([,c])=>c.T===Number($("temp").value));
+  choice=temps.find(([,c])=>c.c===Number($("center").value))||temps[0]
+ }
+ $("variant").value=(choice||options[0])[0];changeVariant()
+}
+for(const id of ["family","gamma","temp","center"])$(id).onchange=chooseParameters;
+function drawHistogram(d,n){
+ const svg=$("histogram"),top=Math.max(.2,Math.ceil(Math.max(...d.bins)/n*10)/10);
+ svg.replaceChildren();const x=i=>33+i*30.6,y=v=>153-v/top*128;
+ for(let i=0;i<10;i++){
+  const share=d.bins[i]/n,bar=add(svg,"rect",{x:x(i)+1.5,y:y(share),width:27.6,height:153-y(share),fill:"#337a8f"});
+  add(bar,"title",{},fmt(i/10,1)+"–"+fmt((i+1)/10,1)+"："+d.bins[i]+" / "+n+" ("+pct(share)+")");
+  add(svg,"text",{x:x(i+.5),y:y(share)-5,"text-anchor":"middle","font-size":9},fmt(100*share,1)+"%");
+ }
+ for(let i=0;i<=10;i+=2)add(svg,"text",{x:x(i),y:172,"text-anchor":"middle","font-size":10},fmt(i/10,1));
+ line(svg,[x(0),153],[x(10),153],"#738b90",.8);
+ line(svg,[x(0),y(.1)],[x(10),y(.1)],"#692a42",1.4,"5 3");
+ add(svg,"text",{x:29,y:y(.1)+3,"text-anchor":"end","font-size":9,fill:"#692a42"},"10%");
+ add(svg,"text",{x:185,y:193,"text-anchor":"middle","font-size":11},"标签 g(q)");
+ $("histMetrics").textContent="目标每档 10%　·　覆盖 "+d.occupied+"/10 档　·　分数 "+fmt(d.min,4)+"–"+fmt(d.max,4)
+}
+function drawGPlot(){
+ const svg=$("gplot"),key=$("variant").value,raw=scopeRaw;
+ svg.replaceChildren();
+ let lo=raw[curveOrder[0]],hi=raw[curveOrder[curveOrder.length-1]];
+ if(lo===hi){lo=Math.max(0,lo-.025);hi=Math.min(1,hi+.025)}
+ const x=q=>35+(q-lo)/(hi-lo)*280,y=score=>144-130*score;
+ for(const v of [0,.25,.5,.75,1]){
+  line(svg,[35,y(v)],[315,y(v)],"#dce4e3",1);add(svg,"text",{x:29,y:y(v)+4,"text-anchor":"end","font-size":10,fill:"#48585c"},fmt(v,2))
+ }
+ for(const q of [lo,(hi+lo)/2,hi])add(svg,"text",{x:x(q),y:161,"text-anchor":"middle","font-size":10,fill:"#48585c"},fmt(q,3));
+ add(svg,"text",{x:175,y:180,"text-anchor":"middle","font-size":11,fill:"#334654"},"实测 q");
+ function plot(name,active){
+  const pts=curveOrder.map(i=>[x(raw[i]),y(scopeScores[name][i])]);
+  const series=add(svg,"polyline",{points:coords(pts),fill:"none",stroke:active?"#006685":"#8b929a","stroke-width":active?2.6:1.2,
+                                   "stroke-dasharray":name==="identity"?"5 3":""});
+  add(series,"title",{},variantLabel(D.configs[name]));
+ }
+ Object.keys(D.configs).forEach(name=>{if(name!==key)plot(name,false)});plot(key,true);
+ const px=x(s.raw[id]),py=y(s.scores[key][id]);
+ line(svg,[px,py],[px,144],"#27657b",1,"2 2");circle(svg,[px,py],4.3,"#006685","white",1.4);
+}
+function renderComparison(){
+ const key=$("variant").value,batch=$("scope").value==="batch",stats=batch?D.distribution:s.distribution;
+ const n=scopeRaw.length,threshold=$("threshold").valueAsNumber;
+ $("pointHeader").textContent="点 "+id+" 的分数";
+ $("thresholdHeader").textContent=Number.isFinite(threshold)?"≥ "+fmt(threshold,2)+" 的点":"高分点";
+ $("scopeNote").textContent=(batch?"整批 "+D.samples.length+" 个场景":"当前场景 "+s.row.id)+"，共 "+n+" 个点。"+(fixed?"":"按 TV10 排序。")+"TV10 衡量十档占比与均匀分布的偏差，W₂ 衡量整个分布的偏差。";
+ const rows=ranked(stats).map(name=>{const cfg=D.configs[name];
+  const d=stats[name],selected=name===key;
+  const count=scopeScores[name].reduce((a,v)=>a+Number(v>=threshold),0);
+  return '<tr class="'+(selected?'current':'')+'"><th scope="row"><button type="button" data-variant="'+name+'" aria-pressed="'+selected+'">'+variantLabel(cfg)+'</button></th>'
+     +'<td class="pointscore">'+fmt(s.scores[name][id],4)+'</td><td>'+fmt(d.tv10,3)+'</td><td>'+fmt(d.w2,3)+'</td><td>'+fmt(d.median,4)+'</td><td>'+fmt(d.p90,4)+'</td><td>'+fmt(d.p90_minus_median,4)+'</td>'
+     +'<td>'+count+' · '+fmt(100*count/n,1)+'%</td></tr>';
+ });
+ $("scoreRows").innerHTML=rows.join("");drawGPlot();drawHistogram(stats[key],n);
+}
+function changeVariant(){syncParameterPickers();renderMap();renderData();renderComparison()}
+$("scoreRows").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-variant]");if(!button)return;
+ $("variant").value=button.dataset.variant;changeVariant();$("scoreRows").querySelector('button[aria-pressed="true"]').focus({preventScroll:true})
+});
+$("scope").onchange=()=>{prepareScope();renderComparison()};
+$("threshold").oninput=()=>{if($("threshold").value!==""&&$("threshold").validity.valid)renderComparison()};
+$("threshold").onchange=()=>{const v=$("threshold").valueAsNumber;$("threshold").value=fmt(Number.isFinite(v)?Math.max(0,Math.min(1,v)):.8,2);renderComparison()};
+$("scaleMode").onchange=renderMap;$("density").onchange=renderMap;
+function localViewBox(){
+ const xy=s.vertices.map(v=>transform(v,s.row.short_goal));
+ for(let j=0;j<=s.K;j++){const f=frame(j);xy.push(...s.vertices.map(v=>transform(v,f)),[f[3]-15,f[4]-15],[f[3]+15,f[4]+15])}
+ const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]),x=Math.min(...xs)-8,y=Math.min(...ys)-8;
+ return [x,y,Math.max(...xs)-x+8,Math.max(...ys)-y+8].join(" ");
+}
+function drawWorld(f){
+ const svg=$("world");svg.replaceChildren();const global=$("zoom").value==="world";
+ svg.setAttribute("viewBox",global?"0 0 512 512":localBox);
+ const shape=(pose,fill,stroke,width,dash="")=>polygon(svg,s.vertices.map(v=>transform(v,pose)),fill,stroke,width,dash);
+ if(global){
+  add(svg,"rect",{x:5,y:5,width:501,height:501,fill:"#f8faf9",stroke:"#abc0bb","stroke-width":2});
+  const centers=s.path.map(p=>transform(D.planner_center,p));
+  add(svg,"polyline",{points:coords(centers),fill:"none",stroke:"#995eaa","stroke-width":2,"stroke-dasharray":"6 4"});
+  shape(s.row.final_goal,"#995eaa18","#995eaa",2.4,"5 3");
+ }
+ shape(s.row.start,"#e5eaeb","#657477",1.4);shape(f,"#f6b98699","#b76126",1.7);shape(s.row.short_goal,"none","#25815c",2.4,"3 2");
+ const origin=transform(D.planner_center,s.row.start),step=transform(D.planner_center,s.row.short_goal);
+ line(svg,origin,step,"#25815c",2.5);circle(svg,step,2.2,"#25815c");
+ const tips=[frame(0),frame(s.K)].map(p=>[p[3],p[4]]);
+ line(svg,tips[0],tips[1],"#32739c",1,"3 2");circle(svg,[f[3],f[4]],15,"#32739c45","#32739c",1.4);
+ if(s.hit[id] && k>=s.first[id]){const [a,b]=s.hit[id];for(const d of [-1,1])line(svg,[a-2.2,b-d*2.2],[a+2.2,b+d*2.2],"#842525",1.4)}
+}
+function drawChart(){
+ const svg=$("chart");svg.replaceChildren();const x=j=>39+j/s.K*663,y=q=>88-78*q;
+ for(const level of [0,.5,1]){line(svg,[39,y(level)],[702,y(level)],"#dbe4e2",1);add(svg,"text",{x:2,y:y(level)+4,"font-size":10,fill:"#475a5b"},fmt(level,1))}
+ const curve=Array.from({length:s.K+1},(_,j)=>[x(j),y(frame(j)[5])]);add(svg,"polyline",{points:coords(curve),fill:"none",stroke:"#22775b","stroke-width":2});
+ const peak=s.peak[id];circle(svg,curve[peak],3.6,"#df8b36");line(svg,[x(k),9],[x(k),88],"#254e69",1,"3 2");circle(svg,curve[k],3,"#254e69");
+ add(svg,"text",{x:39,y:108,"font-size":11}, "k = 0");add(svg,"text",{x:702,y:108,"text-anchor":"end","font-size":11},"k = "+s.K)
+}
+function renderStep(){const f=frame(k);$("step").value=k;$("k").textContent=k+" / "+s.K;drawWorld(f);drawChart();
+ const pairs=[["初态",pct(frame(0)[5])],["当前",pct(f[5])],["峰值 · k="+s.peak[id],pct(s.raw[id])],["末态",pct(frame(s.K)[5])]];
+ $("metrics").innerHTML=pairs.map(([key,v])=>"<div><span>"+key+"</span><b>"+v+"</b></div>").join("")}
+function renderData(){
+ const key=$("variant").value,first=s.first[id],hit=s.hit[id],q=s.raw[id];
+ $("separation").textContent="终点距离 "+fmt(s.row.final_distance,1)+"　·　第一步平移 "+fmt(s.row.step_distance,1)+"　·　转角 "+fmt(s.row.step_yaw_delta,3)+" rad";
+ const info=[["起始 / 第一步 / 最终位姿",[s.row.start,s.row.short_goal,s.row.final_goal].map(p=>"("+vec(p,3)+")").join("　/　")],["BIT* 路径节点数",s.path.length],["第一步目标距终点",fmt(s.row.remaining_distance,3)],["256 次实推对最终目标的最高覆盖率（核对用）",pct(s.row.peak_against_final_goal)],["材料点 i",id],["points_local[i]",vec(s.points[id],4)],["normals_local[i]",vec(s.normals[id],4)],["flow_ref[i]",vec(s.flow[id],4)],["原始最大覆盖率 q",fmt(q,6)],["contact_score[i] · "+key,fmt(s.scores[key][id],6)]];
+ $("details").innerHTML="<table>"+info.map(([a,b])=>"<tr><th scope='row'>"+a+"</th><td>"+b+"</td></tr>").join("")+"</table>";
+ $("impact").textContent=(s.offset[id]>15.001?"该点的切位受邻边遮挡。":"该点沿法向可直接接近。")+(hit?" 第 "+first+" 子步首次碰撞，T 块上的实测世界坐标为 ("+vec(hit)+")。":"此推动未记录到推杆与 T 块的碰撞。");
+ $("file").href=s.row.id+"/"+key+".npz";$("trace").href=s.row.id+"/physics.npz"
+}
+$("zoom").onchange=()=>drawWorld(frame(k));$("sample").onchange=load;$("variant").onchange=changeVariant;$("point").onchange=e=>pick(Math.trunc(Number(e.target.value))||0);$("best").onclick=()=>pick(s.row.best_id);
+$("corner").onclick=()=>{for(let j=1;j<=256;j++){const i=(id+j)%256;if(s.offset[i]>15.001){pick(i);break}}};
+$("step").oninput=e=>{stop();k=Number(e.target.value);renderStep()};$("peak").onclick=()=>{stop();k=s.peak[id];renderStep()};
+$("play").onclick=()=>{if(timer!==null){stop();return}k=0;renderStep();$("play").textContent="暂停";timer=setInterval(()=>{k++;renderStep();if(k>=s.K)stop()},50)};
+syncParameterPickers();load();
+</script></html>

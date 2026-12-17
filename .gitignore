@@ -1,10 +1,14 @@
 # Local environments and editor metadata
 .venv/
 .venv-pusht/
+
+# Large local assets not required by the current Flow -> Contact training
+data/
+third_party/
+
 # Local experiments stay ignored; curated release assets are tracked explicitly.
 # See Project/flow-contact-release.md for the published scope.
 runs/
-data/flow_contact/
 .claude/
 .agents/
 .aws/
@@ -20,6 +24,7 @@ __pycache__/
 *.egg-info/
 *.egg
 outputs/
+training_example/
 
 # Nested upstream repository metadata
 **/.git/

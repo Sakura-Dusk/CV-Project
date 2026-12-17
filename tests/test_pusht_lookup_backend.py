@@ -20,10 +20,9 @@ from pusht_lookup_backend import (  # noqa: E402
     ENVIRONMENT_ID,
     PRIMITIVE_ID,
     LookupContactBackend,
-    LookupRHPAdapter,
-    RHPProjectedAdapter,
+    LookupAdapter,
 )
-from pusht_rhp_adapter import RHP2DAdapter, tee_boundary_local  # noqa: E402
+from pusht_adapter import PushTAdapter, tee_boundary_local  # noqa: E402
 
 
 def rotation(angle):
@@ -131,7 +130,7 @@ class LookupAdapterTests(unittest.TestCase):
     def test_adapter_render_sampling_count_does_not_change_lookup(self):
         results = []
         for count in (64, 128):
-            adapter = LookupRHPAdapter(self.backend, point_count=count)
+            adapter = LookupAdapter(self.backend, point_count=count)
             original, predicted = adapter.predict_poses(self.initial_pose, self.end_poses[17])
             self.assertEqual(len(original.current_points_2d), count)
             self.assertEqual(len(predicted.score_points), 64)
@@ -141,16 +140,6 @@ class LookupAdapterTests(unittest.TestCase):
         self.assertEqual(self.backend.prediction_calls, 2)
         np.testing.assert_array_equal(results[0].contact_point, results[1].contact_point)
         np.testing.assert_array_equal(results[0].orientation, results[1].orientation)
-
-    def test_legacy_backend_entry_fits_64_and_128_point_clouds(self):
-        contacts = []
-        for count in (64, 128):
-            adapter = RHP2DAdapter(self.backend, point_count=count)
-            _, prediction = adapter.predict_poses(self.initial_pose, self.end_poses[17])
-            self.assertEqual(self.backend.last_diagnostics["candidate_index"], 17)
-            contacts.append(prediction.contact_point)
-        np.testing.assert_allclose(contacts[0], contacts[1], atol=3e-5)
-        self.assertEqual(self.backend.prediction_calls, 2)
 
     def test_stationary_request_stops_but_unimprovable_nonzero_request_does_not(self):
         stopped = self.backend.predict_poses(self.initial_pose, self.initial_pose)
@@ -168,37 +157,6 @@ class LookupAdapterTests(unittest.TestCase):
         else:
             self.fail("Synthetic fixture should include an unimprovable small request")
 
-    def test_projected_rhp_calls_backend_once_and_uses_only_nearest_legal_geometry(self):
-        class FakeOfficialBackend:
-            def __init__(self, point):
-                self.point, self.calls = point, 0
-
-            def predict(self, points, pose7):
-                self.calls += 1
-                return {"contact_point": self.point, "orientation": [99., 87., 0.],
-                        "push_distance": 987.}
-
-        # Original point is off the boundary and closest to an invalid candidate.
-        raw = (self.backend.candidate_points_local[0] @ rotation(self.initial_pose[2]).T
-               + self.initial_pose[:2] + [.2, -.3])
-        official = FakeOfficialBackend(raw)
-        adapter = RHPProjectedAdapter(official, self.backend, point_count=64)
-        _, prediction = adapter.predict_poses(self.initial_pose, self.end_poses[17])
-        candidates = (self.backend.candidate_points_local @ rotation(self.initial_pose[2]).T
-                      + self.initial_pose[:2])
-        legal = np.flatnonzero(self.backend.valid_mask)
-        expected = legal[np.argmin(np.linalg.norm(candidates[legal] - raw, axis=1))]
-        self.assertNotEqual(expected, 0)
-        self.assertEqual(adapter.last_diagnostics["candidate_index"], expected)
-        self.assertTrue(adapter.last_diagnostics["raw_contact_invalid"])
-        np.testing.assert_allclose(prediction.contact_point, candidates[expected], atol=2e-5)
-        normal = self.backend.candidate_normals_local[expected] @ rotation(self.initial_pose[2]).T
-        np.testing.assert_allclose(prediction.orientation, -normal, atol=1e-6)
-        self.assertEqual(prediction.push_distance, 20.)
-        self.assertEqual(official.calls, 1)
-        self.assertEqual(adapter.prediction_calls, 1)
-        self.assertEqual(self.backend.prediction_calls, 0)
-
     def test_bad_bank_hash_and_unsupported_manifest_are_rejected(self):
         for kind in ("tampered", "unsupported"):
             destination = self.root / kind
@@ -212,19 +170,6 @@ class LookupAdapterTests(unittest.TestCase):
                 path.write_text(json.dumps(manifest))
             with self.assertRaises(ValueError):
                 LookupContactBackend(destination)
-
-    def test_legacy_backend_rejects_nonrigid_or_nonplanar_inputs(self):
-        adapter = LookupRHPAdapter(self.backend)
-        original = adapter.make_input_from_poses(self.initial_pose, self.end_poses[17])
-        points = original.current_points_3d.copy()
-        points[3, 0] += 4.
-        with self.assertRaises(ValueError):
-            self.backend.predict(points, original.pose7)
-        points = original.current_points_3d.copy()
-        points[:, 2] = 1.
-        with self.assertRaises(ValueError):
-            self.backend.predict(points, original.pose7)
-
 
 class StoredBankTests(unittest.TestCase):
     @unittest.skipUnless((DEFAULT_BANK_DIR / "clean_queries_v1/references_clean.npz").exists(),

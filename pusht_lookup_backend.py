@@ -1,9 +1,4 @@
-"""Use the fixed T response bank through the existing PushT prediction interface.
-
-The upstream planner still constructs the reference SE(2) motion and flow.
-Lookup selects a contact from measured responses; it does not generate flow.
-Neither lookup nor the projected adapter imports or loads an RHP checkpoint.
-"""
+"""Select contacts from the fixed T response bank."""
 
 from __future__ import annotations
 
@@ -14,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from flow_contact_queries import score_flows
-from pusht_rhp_adapter import RHP2DAdapter, RHP2DPrediction, tee_boundary_local
+from pusht_adapter import PushTAdapter, PushTPrediction, tee_boundary_local
 
 
 ENVIRONMENT_ID = "pusht_legacy_no_wall_v1"
@@ -59,7 +54,7 @@ def _finite_array(values, shape, name):
 
 
 def _prediction(result, name):
-    return RHP2DPrediction(
+    return PushTPrediction(
         contact_point=np.asarray(result["contact_point"], dtype=np.float32)[:2],
         orientation=np.asarray(result["orientation"], dtype=np.float32)[:2],
         push_distance=float(result["push_distance"]),
@@ -72,10 +67,8 @@ def _prediction(result, name):
 class LookupContactBackend:
     """Select among 64 contacts using the bank's fixed 128 material points.
 
-    ``predict_poses`` is preferred because the physical poses are already known.
-    The legacy ``predict(points3d, pose7)`` additionally supports ordered samples
-    produced by ``tee_boundary_local`` at any count >= 8, including 64 and 128.
-    It fits that known T geometry, not the response bank's sampling identities.
+    The backend receives physical poses and compares the requested flow with
+    measured responses from the fixed bank.
     """
 
     backend_name = "ResponseBankLookup64"
@@ -265,39 +258,19 @@ class LookupContactBackend:
                 "push_distance": 0. if stop else 20.,
                 "contact_scores": scores, "score_points": candidates}
 
-    def predict(self, current_points_3d, pose7):
-        points = np.asarray(current_points_3d, dtype=np.float64)
-        relative = np.asarray(pose7, dtype=np.float64)
-        if (points.ndim != 2 or points.shape[1] != 3 or len(points) < 8
-                or not np.isfinite(points).all() or not np.allclose(points[:, 2], 0, atol=1e-5)):
-            raise ValueError("Legacy lookup input must be ordered planar T samples [N,3], N>=8")
-        if (relative.shape != (7,) or not np.isfinite(relative).all()
-                or not np.allclose(relative[[2, 4, 5]], 0, atol=1e-5)
-                or not np.isclose(np.linalg.norm(relative[3:]), 1, atol=1e-4)):
-            raise ValueError("pose7 must describe a finite planar rigid transform")
-        local, _ = tee_boundary_local(len(points))
-        local, world = np.asarray(local, dtype=float), points[:, :2]
-        u, _, vt = np.linalg.svd((local - local.mean(axis=0)).T @ (world - world.mean(axis=0)))
-        rotation = vt.T @ u.T
-        if np.linalg.det(rotation) < 0:
-            vt[-1] *= -1
-            rotation = vt.T @ u.T
-        origin = world.mean(axis=0) - rotation @ local.mean(axis=0)
-        fitted = local @ rotation.T + origin
-        if np.max(np.linalg.norm(fitted - world, axis=1)) > 1e-3:
-            raise ValueError("Legacy point cloud is not the supported ordered rigid T; use predict_poses")
-        angle = float(np.arctan2(rotation[1, 0], rotation[0, 0]))
-        current = np.r_[origin, angle]
-        target = np.r_[origin + rotation @ relative[:2],
-                       angle + 2 * np.arctan2(relative[6], relative[3])]
-        return self.predict_poses(current, target)
+    def predict(self, flow_input):
+        return self.predict_poses(flow_input.current_pose, flow_input.target_pose)
 
 
-class LookupRHPAdapter(RHP2DAdapter):
-    """Preserve demo input/flow rendering while scoring fixed bank materials."""
+class LookupAdapter(PushTAdapter):
+    """Use measured responses to score the requested PushT flow."""
 
     def __init__(self, bank_dir=DEFAULT_BANK_DIR, point_count=64):
-        backend = bank_dir if isinstance(bank_dir, LookupContactBackend) else LookupContactBackend(bank_dir)
+        backend = (
+            bank_dir
+            if isinstance(bank_dir, LookupContactBackend)
+            else LookupContactBackend(bank_dir)
+        )
         super().__init__(backend, point_count=point_count)
 
     @property
@@ -307,68 +280,3 @@ class LookupRHPAdapter(RHP2DAdapter):
     def validate_environment(self, env, **kwargs):
         return self.predictor.validate_environment(env, **kwargs)
 
-    def _predict_input(self, rhp_input):
-        result = self.predictor.predict_poses(rhp_input.current_pose, rhp_input.target_pose)
-        return rhp_input, _prediction(result, self.predictor.backend_name)
-
-
-class RHPProjectedAdapter(RHP2DAdapter):
-    """Project one official RHP contact onto common legal contacts geometrically.
-
-    Native RHP orientation and distance are deliberately replaced by the shared
-    inward normal and fixed 20 px primitive. Native RHP remains a separate demo
-    backend. No actual response is used to choose the projection candidate.
-    """
-
-    backend_name = "RHP+LegalProjection64"
-
-    def __init__(self, predictor, bank_dir=DEFAULT_BANK_DIR, point_count=64):
-        super().__init__(predictor, point_count=point_count)
-        self.bank_backend = bank_dir if isinstance(bank_dir, LookupContactBackend) else LookupContactBackend(bank_dir)
-        self.last_diagnostics = {}
-        self.prediction_calls = 0
-
-    def validate_environment(self, env, **kwargs):
-        return self.bank_backend.validate_environment(env, **kwargs)
-
-    def _predict_input(self, rhp_input):
-        result = self.predictor.predict(rhp_input.current_points_3d, rhp_input.pose7)
-        raw = result["contact_point"] if isinstance(result, dict) else result[0]
-        raw = np.asarray(raw, dtype=np.float64).reshape(-1)
-        if len(raw) < 2 or not np.isfinite(raw[:2]).all():
-            raise ValueError("RHP returned a non-finite contact")
-        raw = raw[:2]
-        bank = self.bank_backend
-        current, _, _, candidates, normals, rms = bank.query_data(
-            rhp_input.current_pose, rhp_input.target_pose)
-        distances = np.linalg.norm(candidates - raw, axis=1)
-        valid_indices = np.flatnonzero(bank.valid_mask)
-        index = int(valid_indices[np.argmin(distances[bank.valid_mask])])
-        # Boundary distance measures an invalid original point separately from
-        # the finite-grid projection distance; neither uses physical responses.
-        outline = bank.outline_local
-        local_raw = (raw - current[:2]) @ _rotation(current[2])
-        edges = np.roll(outline, -1, axis=0) - outline
-        fraction = np.clip(np.sum((local_raw - outline) * edges, axis=1)
-                           / np.sum(edges**2, axis=1), 0, 1)
-        boundary_distance = float(np.linalg.norm(
-            local_raw - (outline + fraction[:, None] * edges), axis=1).min())
-        self.prediction_calls += 1
-        self.last_diagnostics = {
-            "backend": self.backend_name, "candidate_index": index,
-            "raw_contact_point": raw.tolist(),
-            "raw_to_boundary_distance_px": boundary_distance,
-            "raw_to_candidate_distance_px": float(distances[index]),
-            "raw_contact_invalid": boundary_distance > 1e-3,
-            "raw_off_boundary": boundary_distance > 1e-3,
-            "raw_contact_invalid_definition": "off the supported T boundary by >0.001 px",
-            "projection_rule": "nearest common legal candidate; geometry only",
-            "desired_flow_rms_px": rms, "stop": rms <= .5,
-            "primitive_id": PRIMITIVE_ID, "prediction_calls": self.prediction_calls,
-        }
-        scores = -distances / bank.length_scale
-        scores[~bank.valid_mask] = float(scores[bank.valid_mask].min() - 1.)
-        projected = {"contact_point": candidates[index], "orientation": -normals[index],
-                     "push_distance": 0. if rms <= .5 else 20.,
-                     "contact_scores": scores, "score_points": candidates}
-        return rhp_input, _prediction(projected, self.backend_name)

@@ -4,7 +4,7 @@
 
 ## 1. 入口和功能
 
-新增 [pushany_web.py](../pushany_web.py) 与 [pushany_web.html](../pushany_web.html)，独立于旧的 `pusht_rhp_web.py`。启动：
+新增 [pushany_web.py](../pushany_web.py) 与 [pushany_web.html](../pushany_web.html)，独立于旧 PushT 入口。启动：
 
 ```bash
 .venv/bin/python pushany_web.py \
