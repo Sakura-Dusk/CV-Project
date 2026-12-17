@@ -1,841 +1,873 @@
-# Adaptive Flow 推动规划研究
+# Adaptive Flow：基于四步加权单步评分的接触配置保持策略
 
-本文整理当前主线路上的 Adaptive Flow 研究。目标是在保留 BIT*、单步 Contact 预测器和 Simulator 执行链路的基础上，让系统判断每个短 Flow 是否应该立即完成一次推动，或者继续等待后续 Flow，并将多个短 Flow 合并为一个推动段。
+**研究方案、数据协议与实验进度**　更新于 2026-12-16
 
----
+## 摘要
 
-## 1. 研究动机
+当前 baseline 每次只处理一个短步 Flow，选择一个 Contact，生成一次 Action，执行后再从实际位姿重新规划。Adaptive Flow 的主方案保留这个单步执行接口，同时在选点时查看后续最多四个短步的预测结果，以减少不必要的 Contact 切换。
 
-当前链路对 BIT* 产生的每个短 Flow 单独处理：
+模型仍然只训练单步 Flow → Contact。对当前 Flow 以及后续三个 Flow 分别预测 Contact score，再用指数衰减权重汇总。实际每次只执行第一个短步，推动后根据真实物体位姿重新计算下一步分数。原 Contact 分数足够高时继续使用，分数下降时重新选点。
 
-$$
-\text{BIT*}
-\rightarrow
-\text{短步 Flow}
-\rightarrow
-\text{Contact 预测}
-\rightarrow
-\text{Action}
-\rightarrow
-\text{重新规划}
-$$
-
-这种方式能够处理短步跟踪，但每个 Flow 都触发一次 Contact 选择和 Action 执行。对于较长的目标路径，可能出现以下情况：
-
-- 相邻多个 Flow 可以由同一个接触点连续完成
-- 每个 Flow 都重新接触会增加执行时间
-- 推动器频繁离开和接近物体会增加碰撞风险
-- 过早执行一个很短的推动会限制动作效率
-- 接近目标时又需要更短的 Flow 来降低过冲
-
-Adaptive Flow 的目标是学习或计算一个推动段的结束位置：
-
-$$
-\text{Flow}_t
-\rightarrow
-\begin{cases}
-\text{commit} & \text{完成当前推动段}\\
-\text{merge} & \text{合并后续 Flow}
-\end{cases}
-$$
-
----
-
-## 2. 当前 Baseline 的实际链路
-
-### 2.1 BIT* 输出
-
-当前物体位姿和目标位姿分别表示为：
-
-$$
-g_t=(x_t,y_t,\theta_t)
-$$
-
-$$
-g_{\mathrm{goal}}
- =
-(x_{\mathrm{goal}},y_{\mathrm{goal}},\theta_{\mathrm{goal}})
-$$
-
-BIT* 在 \(SE(2)\) 中规划一条路径：
-
-$$
-P=
-(g_0^{\mathrm{path}},
-g_1^{\mathrm{path}},
-\ldots,
-g_M^{\mathrm{path}})
-$$
-
-当前实现将像素坐标转换到 BIT* 使用的米制坐标，规划完成后再转换回像素坐标。
-
-### 2.2 从路径选择短步目标
-
-在 generator 模式中，系统使用 BIT* 路径中的第一个后续状态，并以 T 形物体几何中心进行路径规划。随后对平移和旋转进行裁剪。
-
-平移裁剪为：
-
-$$
-\Delta p
- =
-p^{\mathrm{path}}_1-p_t
-$$
-
-$$
-\Delta p
-\leftarrow
-\frac{h_{\max}}{\|\Delta p\|_2}\Delta p
-\quad
-\text{if }
-\|\Delta p\|_2>h_{\max}
-$$
-
-旋转裁剪为：
-
-$$
-\Delta\theta
- =
-\operatorname{wrap}
-\left(
-\theta^{\mathrm{path}}_1-\theta_t
-\right)
-$$
-
-$$
-\Delta\theta
-\leftarrow
-\operatorname{clip}
-\left(
-\Delta\theta,
--\theta_{\max},
-\theta_{\max}
-\right)
-$$
-
-当前 pusht_flow_contact_viz.py 的默认局部限制约为：
-
-$$
-h_{\max}=17\text{ px}
-$$
-
-$$
-\theta_{\max}=0.21\text{ rad}
-$$
-
-普通 bitstar 模式会先选择 BIT* 路径中的第一个有效 Waypoint，再交给 ShortFlowPlanner 做平移和旋转裁剪。linear 模式跳过 BIT*，直接从当前位姿朝目标位姿生成受限短步。
-
-### 2.3 从短步目标位姿构造逐点 Flow
-
-设局部边界点为 \(p_i\)，当前位姿和短步目标位姿分别为：
-
-$$
-g_t=(R_t,t_t)
-$$
-
-$$
-g_{t+1}^{\mathrm{short}}
- =
-(R_{t+1},t_{t+1})
-$$
-
-边界点在当前位姿和目标位姿下的世界坐标为：
-
-$$
-x_i^{\mathrm{current}}
- =
-R_t p_i+t_t
-$$
-
-$$
-x_i^{\mathrm{target}}
- =
-R_{t+1}p_i+t_{t+1}
-$$
-
-转换到当前物体局部坐标系后，得到：
-
-$$
-F_i^{\mathrm{local}}
- =
-R_t^{\mathsf T}
-\left(
-x_i^{\mathrm{target}}
--
-x_i^{\mathrm{current}}
-\right)
-$$
-
-最终模型输入为：
-
-$$
-\texttt{flow\_ref}
- =
-\left[
-F_1^{\mathrm{local}},
-\ldots,
-F_N^{\mathrm{local}}
-\right]
-\in\mathbb{R}^{N\times 2}
-$$
-
-当前模型接收：
-
-$$
-\texttt{points\_local},
-\quad
-\texttt{normals\_local},
-\quad
-\texttt{flow\_ref}
-$$
-
-并输出：
-
-$$
-\texttt{contact\_score}\in\mathbb{R}^{N}
-$$
-
-### 2.4 当前重规划方式
-
-一次推动循环为：
-
-$$
-g_t
-\rightarrow
-g_{t+1}^{\mathrm{short}}
-\rightarrow
-F_t
-\rightarrow
-c_t
-\rightarrow
-a_t
-\rightarrow
-g_{t+1}^{\mathrm{actual}}
-$$
-
-然后根据实际推动后的物体位姿重新运行 BIT*。
-
-当前 auto-replan 每轮只处理一个短步 Flow。系统没有判断多个 Flow 是否可以合并，也没有保存一个跨多个 Flow 的 Contact 段。
-
----
-
-## 3. Adaptive Flow 的规范问题定义
-
-设 BIT* 或其他参考规划器提供一串短 Flow：
-
-$$
-\mathcal{F}
- =
-(F_1,F_2,\ldots,F_T)
-$$
-
-需要将这些 Flow 划分为若干连续推动段：
-
-$$
-0=\tau_0<\tau_1<\cdots<\tau_K=T
-$$
-
-第 \(k\) 个推动段使用接触点 \(c_k\)，覆盖：
-
-$$
-F_{\tau_{k-1}+1:\tau_k}
-$$
-
-最终计划为：
-
-$$
-P=
-\left\{
-(\tau_{k-1},\tau_k,c_k,a_k)
-\right\}_{k=1}^{K}
-$$
-
-其中：
-
-- \(\tau_{k-1}\) 和 \(\tau_k\) 是推动段边界
-- \(c_k\) 是该段使用的接触点
-- \(a_k\) 是该段的实际推动动作
-
-系统需要同时决定：
-
-1. 当前推动段是否结束
-2. 下一个 Flow 是否并入当前推动段
-3. 当前推动段使用哪个 Contact
-4. 该段 Action 是否能够在 Simulator 中完成目标
-
----
-
-## 4. Merge 与 Commit 决策
-
-### 4.1 二分类形式
-
-对于当前正在累积的 Flow 段 \(F_{i:j}\)，定义：
-
-$$
-z_j\in\{\mathrm{commit},\mathrm{merge}\}
-$$
-
-其中：
-
-- commit 表示当前段在 \(j\) 结束并立即执行
-- merge 表示等待 \(F_{j+1}\)，继续扩大当前段
-
-模型可以输出：
-
-$$
-p_{\mathrm{merge}}
- =
-P
-\left(
-z_j=\mathrm{merge}
-\mid
-G,F_{i:j},F_{j+1},c,s_j
-\right)
-$$
-
-当 \(p_{\mathrm{merge}}\) 低于阈值，或者合并后的物理风险过高时，系统执行 commit。
-
-### 4.2 段级代价形式
-
-也可以让模型直接预测候选推动段的代价：
-
-$$
-\widehat C(i,j,c)
-$$
-
-它表示从第 \(i\) 个 Flow 开始，到第 \(j\) 个 Flow 结束，使用接触点 \(c\) 执行一个推动段的预期代价。
-
-代价可以包含：
-
-$$
-C(i,j,c)
- =
-\lambda_{\mathrm{track}}E_{\mathrm{track}}
- +
-\lambda_{\mathrm{risk}}R
- +
-\lambda_{\mathrm{action}}C_{\mathrm{action}}
- +
-\lambda_{\mathrm{time}}T
-$$
-
-推动段只有在 Simulator 中可行时才具有有限代价。不可行段可以设为：
-
-$$
-C(i,j,c)=+\infty
-$$
-
-如果当前段立即执行，代价为：
-
-$$
-C_{\mathrm{commit}}
- =
-C(i,j,c)
-$$
-
-如果合并下一个 Flow，代价为：
-
-$$
-C_{\mathrm{merge}}
- =
-C(i,j+1,c)
-$$
-
-在考虑一次额外推动的代价后，可以使用：
-
-$$
-\mathrm{merge}
-\quad\text{if}\quad
-C_{\mathrm{merge}}
-<
-C_{\mathrm{commit}}
-+
-\lambda_{\mathrm{switch}}
-$$
-
-这种形式比单纯比较 Contact 分数更接近最终推动目标。
-
----
-
-## 5. 物理执行接口
-
-### 5.1 合并 Flow 的目标运动
-
-如果每个 Flow 来自目标位姿序列，可以使用：
-
-$$
-\Delta g_{i:j}^{\star}
- =
-\left(g_i^\star\right)^{-1}
-g_j^\star
-$$
-
-如果只有局部 \(SE(2)\) 增量，则进行变换组合：
-
-$$
-\Delta g_{i:j}^{\star}
- =
-\Delta g_i
-\Delta g_{i+1}
-\cdots
-\Delta g_{j-1}
-$$
-
-### 5.2 Action 控制器
-
-一个推动段的 Action 可以由以下信息生成：
-
-$$
-a_k
- =
-\pi_A
-\left(
-s_{\tau_{k-1}},
-c_k,
-\Delta g_{\tau_{k-1}:\tau_k}^{\star}
-\right)
-$$
-
-其中 \(s_{\tau_{k-1}}\) 包含物体和推动器在该段开始时的状态。
-
-Simulator 执行后得到：
-
-$$
-s_{\tau_k}
- =
-\operatorname{Sim}
-\left(
-s_{\tau_{k-1}},
-c_k,
-a_k
-\right)
-$$
+此前讨论的 RNN-T 式 Contact / Blank 对齐和多步条件价值搜索保留为历史备选方案，不再作为当前 Adaptive Flow 主线。
 
-如果实际状态无法达到段末目标，则当前段被判定为不可行，需要提前结束或重新规划。
+| 状态 | 内容 |
+|---|---|
+| 已完成 | 单步 Flow → Contact baseline，理想点接触响应库，T/C/star 形状的搜索原型，有限宽度多段检索，T 形块单段长推反馈控制 |
+| 当前采用 | 单步模型、未来四步指数加权、实际位姿续推判断、低分触发重新选点 |
+| 尚未完成 | 加权选点的物理闭环评测、阈值和衰减系数标定、不同几何上的泛化验证 |
 
-### 5.3 推动预算
+## 0. 当前主方案
 
-Action 的时间预算也应随段长度变化：
+### 0.1 方案目标
 
-$$
-N_{i:j}
- =
-\operatorname{clip}
-\left(
-N_{\mathrm{base}}
-\frac{\|\Delta g_{i:j}^{\star}\|}
-{\|\Delta g_{\mathrm{ref}}^{\star}\|},
-N_{\min},
-N_{\max}
-\right)
-$$
-
-对于 normal push 后端，推动距离可以根据 Flow 在接触法向上的投影确定：
-
-$$
-d_{\mathrm{push}}
- =
-\operatorname{clip}
-\left(
-\left\langle
-\Delta p_{i:j}^{\star},
-n_c
-\right\rangle,
-d_{\min},
-d_{\max}
-\right)
-$$
-
----
-
-## 6. 模型设计
-
-### 6.1 复用当前 Contact 模型
-
-当前模型可以继续预测：
-
-$$
-F_t
-\rightarrow
-\texttt{contact\_score}
-$$
-
-在此基础上增加一个合并判断头：
+给定规划器输出的 waypoint 位姿序列
 
 $$
-\left(
-G,F_{i:j},F_{j+1},c,s_j
-\right)
-\rightarrow
-\texttt{merge\_logit}
+q_0,q_1,\ldots,q_H,
 $$
 
-一种简单结构是：
+相邻 waypoint 之间的位姿差异构成短步 Flow。系统每次只执行一个短步。未来 Flow 只用于判断当前 Contact 是否具有短期持续价值，不要求一个 Contact 完成整个规划窗口。
 
-$$
-\text{Flow Encoder}
-\rightarrow
-\begin{cases}
-\text{Contact Score Head}\\
-\text{Merge/Commit Head}
-\end{cases}
-$$
-
-合并判断头需要使用：
-
-- 当前累积 Flow 的特征
-- 下一步 Flow 的特征
-- 候选接触点的位置和法向
-- 当前接触点的 Contact 分数
-- 当前物体和推动器状态
-- 目标距离或 BIT* 路径剩余长度
-
-只使用当前单步 Contact 分数无法可靠判断合并效果，因为 Contact 分数没有编码动作持续时间和段级执行风险。
-
-### 6.2 段级代价模型
-
-更适合全局分段的方式是直接学习：
+设当前已经完成到第 \(k\) 个 waypoint，使用接下来最多四步
 
 $$
-\widehat C(i,j,c)
- =
-f_\theta
-\left(
-G,
-F_{i:j},
-c,
-s_i
-\right)
+K=\min(4,H-k).
 $$
-
-模型可以对多个候选段长度同时评分：
-
-$$
-\left[
-\widehat C(i,i,c),
-\widehat C(i,i+1,c),
-\ldots,
-\widehat C(i,i+L,c)
-\right]
-$$
-
-然后使用动态规划选出整体分段。
-
-### 6.3 RNN-T 风格的边界预测
-
-如果未来 Flow 序列已经可见，可以让模型按顺序输出 Contact 事件，并使用 Blank 表示继续累积 Flow。此时模型的对齐路径可以提供候选段边界。
 
-对于当前主线路，二分类的 Merge/Commit 头或段级代价模型更容易接入现有单步 Contact 预测器。RNN-T 适合在需要隐藏 Flow 到 Contact 对齐时进一步验证。
+### 0.2 四步单步预测
 
----
+对第 \(r\) 个短步，根据 \(q_{k+r-1}\) 和 \(q_{k+r}\) 构造单步 Flow
 
-## 7. 训练数据和标签
-
-当前的单步 Contact 数据只能提供：
-
 $$
-(G,F_t)
-\rightarrow
-\texttt{contact\_score}_t
+F_{k+r}(i)=
+R(\theta_{k+r-1})^{\mathsf T}
+\left[x_i(q_{k+r})-x_i(q_{k+r-1})\right].
 $$
-
-它不足以监督合并决策。需要在 Simulator 中生成段级数据。
 
-### 7.1 候选段枚举
+当前单步模型分别输出
 
-对于每个起点 \(i\)，枚举：
-
 $$
-L\in\{1,2,\ldots,L_{\max}\}
+s_{k+r}(i)=M(P,N,F_{k+r})_i.
 $$
-
-构造候选段：
 
-$$
-F_{i:i+L-1}
-$$
+这里每次模型调用仍然只有一个单步 `flow_ref`。单个样本的模型接口为
 
-对于每个候选 Contact \(c\)，执行一个完整推动并记录：
+```text
+points_local    [N_max, 2]
+normals_local   [N_max, 2]
+flow_ref        [N_max, 2]
+candidate_mask  [N_max]
+contact_score   [N_max]
+```
 
-- 是否完成段末目标
-- 最终位姿误差
-- 轨迹跟踪误差
-- 接触是否保持
-- 推动器是否碰撞
-- Action 执行时间
-- 是否需要额外接触切换
+其中 `flow_ref` 是从当前查询的源位姿到下一个目标 waypoint 的增量局部位移。源位姿和目标位姿不作为绝对位姿直接输入模型。批量推理时可以使用额外的 batch 维度，但它只用于实现层面的并行计算，不改变单步模型的语义。Adaptive 数据的候选数量可以变化，使用 padding 和 `candidate_mask` 对齐批处理。
 
-### 7.2 段级代价标签
+### 0.3 加权选点
 
-得到：
+未来四步使用指数衰减权重
 
 $$
-C(i,i+L-1,c)
+w_r=\gamma^{r-1},
+\qquad 0<\gamma<1.
 $$
 
-并为每个起点选择参考段：
+候选点的综合分数为
 
 $$
-P^\star
- =
-\arg\min_P
-\sum_k
-\left[
-C(\tau_{k-1},\tau_k,c_k)
-+
-\lambda_{\mathrm{switch}}
-\right]
+S_k(i)=
+\frac{\sum_{r=1}^{K}w_r s_{k+r}(i)}{\sum_{r=1}^{K}w_r}.
 $$
-
-参考边界可以转换为二分类标签：
-
-- 参考段在当前 Flow 结束，标签为 commit
-- 参考段还需要继续累积，标签为 merge
-
-### 7.3 推荐数据格式
-
-第一版数据可以保存：
-
-~~~text
-geometry_points       # [N, 2]
-geometry_normals      # [N, 2]
-flow_sequence         # [T, N, 2]
-pose_sequence         # [T + 1, 3]
-candidate_contacts    # [N, 2] or candidate indices
-segment_start         # [K]
-segment_end           # [K]
-contact_indices       # [K]
-action_parameters     # [K, D]
-track_error           # [K]
-feasible              # [K]
-segment_cost          # [K]
-~~~
-
-第一阶段可以只预测 merge/commit，但 Simulator 评估仍应保存段级动作和执行结果。
-
----
 
-## 8. 在线推理流程
+令 `candidate_mask` 表示数据中真实存在的候选配置。Contact 阶段不使用推杆半径、接近路径或工具碰撞来筛选候选。当前步最低分数约束定义为
 
-在线流程可以写成：
-
 $$
-\text{当前状态}
-\rightarrow
-\text{BIT* 生成 Flow 窗口}
-\rightarrow
-\text{Contact 候选}
-\rightarrow
-\text{Merge/Commit 判断}
-\rightarrow
-\text{段级 Action}
-\rightarrow
-\text{Simulator}
+\mathcal C_k=\left\{i\mid
+\mathrm{candidate\_mask}_i=1,
+\ s_{k+1}(i)\geq\tau_{\mathrm{current}}
+\right\}.
 $$
-
-具体步骤如下：
-
-1. BIT* 从当前状态生成未来若干短 Flow
-2. 对当前 Flow 生成 Contact 分数
-3. 选取一个或多个候选 Contact
-4. 将下一步 Flow 加入候选段
-5. 预测合并后的段级可行性或代价
-6. 如果合并有利，继续累积
-7. 如果合并风险较高，提交当前段
-8. 将累积 Flow 合成为目标运动
-9. 生成并执行 Action
-10. 根据实际 Simulator 状态重新规划
 
-对于多个候选 Contact，可以同时评估：
+只在 \(\mathcal C_k\) 中选择
 
 $$
-\widehat C(i,j,c_1),
-\widehat C(i,j,c_2),
-\ldots,
-\widehat C(i,j,c_N)
+i_k^*=\arg\max_{i\in\mathcal C_k} S_k(i).
 $$
-
-最后选择段级代价最低且可行的方案。
-
----
-
-## 9. 不重新训练时的原型方案
-
-当前单步 Contact 模型可以先用于建立一个原型，但需要明确它只能覆盖短 Flow 分布。
 
-第一版原型可以采用：
+如果 \(\mathcal C_k\) 为空，则退化为在所有有效候选中选择当前步分数最高的候选，避免阈值过高导致无法动作。第一版建议从 \(K=4\)、\(\gamma=0.7\) 开始。离线实验中，\(\gamma=0.7\) 在合成短轨迹上提高了后续三步的平均模型分数，同时降低了滚动选点的切换次数。该实验使用模型自身的后续分数，不能替代物理闭环验证。
 
-1. BIT* 预先提供未来 \(2\) 到 \(3\) 个短 Flow
-2. 使用现有 Contact 模型选择当前接触点
-3. 将相邻 Flow 逐步合并
-4. 通过几何约束和固定 Action 控制器检查合并可行性
-5. 合并失败时立即提交前一个段
+每次选点的实际顺序是
 
-可以使用规则型判断：
+1. 对未来最多四个连续 Flow 段分别调用同一个单步模型。
+2. 用 `candidate_mask` 删除 padding 候选。
+3. 用当前步阈值删除当前分数过低的候选。
+4. 对剩余候选计算指数加权分数。
+5. 选择加权分数最大的候选，只把第一个 Flow 段交给 Action 执行。
 
-$$
-\text{merge}
-\quad\text{if}\quad
-\begin{cases}
-\text{当前 Contact 在合并段中仍然可接近}\\
-\text{合并目标没有超过动作上限}\\
-\text{合并段的预测风险低于阈值}\\
-\text{合并后仍有足够的跟踪进度}
-\end{cases}
-$$
-
-这个原型主要验证流程设计。合并后的 Flow 可能超出当前模型训练分布，因此结果不能直接视为模型已经学会了自适应合并。
-
----
+若需要限制加权对当前步的牺牲，可以使用当前分数 Top-\(p\%\) 与绝对阈值的交集。这个约束仍然只使用 Contact 分数，不引入推杆几何。
 
-## 10. 多尺度训练方案
+### 0.4 一次推动和续推判断
 
-如果希望模型直接处理更长的合并 Flow，需要在训练数据中加入多种 Flow 尺度：
+选择 \(i_k^*\) 后，Action 只执行从当前状态到 \(q_{k+1}\) 的一次推动。得到实际位姿 \(\hat q_{k+1}\) 后，以这个实际位姿作为下一次模型查询的源位姿，重新构造到下一个 waypoint 的 Flow
 
 $$
-\|F\|
-\in
-\{h_1,h_2,\ldots,h_m\}
+\hat F_{k+2}(i)=
+R(\hat\theta_{k+1})^{\mathsf T}
+\left[x_i(q_{k+2})-x_i(\hat q_{k+1})\right].
 $$
 
-对于每个尺度，都需要重新计算段级 Contact 标签和执行代价。短 Flow 有效的 Contact，在更长 Flow 上可能因为滑动、碰撞或几何变化而失效。
+重新计算原 Contact 在这段新 Flow 上的分数
 
-训练数据可以覆盖：
-
-- 一个短 Flow
-- 两个短 Flow 的合并
-- 三个短 Flow 的合并
-- 接近目标时的细粒度 Flow
-- 远离目标时的较大 Flow
-
-推理时根据当前状态选择：
-
 $$
-h_t
- =
-\operatorname{clip}
-\left(
-\alpha e_t,
-h_{\min},
-h_{\max}
-\right)
+\hat s_{k+2}(i_k^*)=M(P,N,\hat F_{k+2})_{i_k^*}.
 $$
 
-并要求：
+如果已经不存在下一个 waypoint，则进入目标完成判断，不再计算续推分数。否则，当
 
 $$
-h_t
-\leq
-h_{\mathrm{train}}
+\hat s_{k+2}(i_k^*)\geq\tau_{\mathrm{keep}}
 $$
-
-直到模型通过多尺度数据获得更大的有效支持范围。
 
----
+且 Action 反馈接触仍然存在或能够重新建立该接触时，下一步继续使用 \(i_k^*\)。否则从实际位姿开始，对后续最多四个连续 Flow 段重新预测并选择新的 Contact。这里的阈值只判断当前 Contact 是否值得续推，Action 是否实际可执行由 Action 模块单独反馈。
 
-## 11. 评估方案
+实际 waypoint 索引根据物体真实位姿确定。一次推动跨过多个 waypoint 时跳过已经完成的 waypoint，推动不足时仍以实际位姿到下一个未完成 waypoint 的 Flow 重新计算分数。
 
-### 11.1 任务级指标
+### 0.5 训练和监督
 
-- 最终推动成功率
-- 最终平移误差
-- 最终旋转误差
-- 轨迹跟踪误差
-- Simulator 中的碰撞率
+模型训练继续使用现有单步数据和单步 Contact score。加权过程、续推阈值和 Contact 保持逻辑全部发生在推理阶段，不增加多步标签，也不需要 RNN-T Loss 或 Contact / Blank 序列输出。
 
-### 11.2 分段指标
+Adaptive Flow 主线的评测指标为
 
-- 平均推动段长度
-- 每条任务的 Action 次数
+- 单步推动成功率
 - Contact 切换次数
-- 合并成功率
-- 错误合并率
-- 不必要提交率
-- 段边界误差
-
-### 11.3 效率指标
-
-- BIT* 重新规划次数
-- Contact 模型调用次数
+- 连续保持同一 Contact 的平均步数
+- 规划路径误差和终点误差
+- 重新规划次数
 - 总执行时间
-- 推动器 transit 时间
-- Action 控制步数
 
-推荐对照如下：
+### 0.6 当前风险和约束
 
-1. 每个 Flow 立即执行一次推动
-2. 固定每两个 Flow 合并一次
-3. 基于规则的 Merge/Commit
-4. 学习得到的 Merge/Commit 头
-5. 段级代价模型加动态规划
+加权选点可能为了未来 Flow 牺牲当前一步分数。因此必须保留当前分数门槛或当前候选 Top-\(p\%\) 约束。绝对阈值需要在验证集上冻结，不能直接把 Contact score 当作概率。
 
----
+该方案只能说明某个 Contact 在接下来若干局部 Flow 上具有较高的模型分数。它不保证该 Contact 可以完成完整路径，实际接触保持、推杆可达性和 Action 失败恢复仍由执行阶段负责。
 
-## 12. 主要风险
+### 0.6.1 推理伪代码
 
-### 后续 Flow 不可见
+```text
+state ← 当前物体真实位姿
+contact ← None
 
-如果 BIT* 每次只返回当前 Flow，并且推动后才重新规划，模型没有信息判断是否应当合并。需要让规划器提供至少一个后续 Flow，或者在执行前进行 shadow planning。
+while 尚未到达目标
+    读取从 state 开始的后续 waypoint，最多取 4 步
+    对每一步构造局部 flow_ref，并调用单步模型
+    valid ← candidate_mask == 1
 
-### 大 Flow 超出训练分布
+    if contact is None or 需要重新选点
+        valid ← valid AND 当前步 score >= tau_current
+        if valid 为空
+            valid ← candidate_mask == 1
+        对 valid 候选计算指数加权分数
+        contact ← 加权分数最大的候选
 
-当前训练数据的边界位移主要集中在短步范围。直接增大 flow_step 会造成输入分布偏移，需要多尺度数据或采用连续短步并保持 Contact 的方案。
+    Action 只执行当前 state 到下一个 waypoint 的一次推动
+    state ← 读取实际物体位姿
 
-### 几何可行不等于动作可行
+    重新计算原 contact 对下一步实际 flow 的分数
+    if 原 contact 分数 < tau_keep 或 Action 报告接触失效
+        contact ← None
+        下一轮重新选点
+```
 
-两个 Flow 的几何合并可能没有碰撞，但实际推动过程中可能发生滑动、接触丢失或推动器不可达。最终合并决策需要使用 Action rollout 或 Simulator 代价。
+每轮只执行一个短步。加权窗口只影响选点，不改变 Action 的单步执行接口。
 
-### 目标距离不能单独决定步长
 
-远离目标时可以使用较大步长，但狭窄通道、急转弯和高旋转误差仍然需要短步。步长应同时受剩余路径长度、局部安全裕度、模型训练范围和执行置信度约束。
+### 0.7 主方案的数据生成规则
 
-### 单步 Contact 分数缺少持续时间信息
+Adaptive Flow 主方案的数据生成使用理想点作用。数据生成器不创建实际推杆，也不检查推杆半径、接近路径或工具碰撞。每个候选由一个边界位置和一个局部作用方向组成。
 
-当前 contact_score 说明接触点对某个短 Flow 的有利程度。它没有直接说明该点能否持续推动多个 Flow，因此需要增加段级标签或可行性预测头。
-
----
-
-## 13. 实现计划
-
-### 第一阶段
-
-- 保持当前单步 Contact 模型
-- 让 BIT* 返回未来 \(2\) 到 \(3\) 个 Flow
-- 实现规则型 Merge/Commit
-- 让 Action 控制器执行合并段
-- 在 Simulator 中记录段级结果
-
-### 第二阶段
-
-- 使用 Simulator 标签训练 Merge/Commit 头
-- 输入当前 Flow、下一步 Flow、候选 Contact 和状态特征
-- 比较二分类头和段级代价回归
-- 评估合并错误和不必要提交
-
-### 第三阶段
-
-- 训练多尺度 Contact 和段级代价模型
-- 使用动态规划选择完整 Flow 序列的分段
-- 根据模型置信度和路径安全裕度动态调整局部步长
-- 在 PushT 上进行闭环对照实验
-
----
-
-## 14. 当前推荐结论
-
-Adaptive Flow 可以在当前主线路上实现。第一版应将问题拆成两个层次：
+对候选配置 \(c=(p_i,d_{i,m})\)，其中 \(p_i\) 是物体局部坐标中的边界位置，\(d_{i,m}\) 是局部外向方向，数据生成器从相同的物体初态开始，在每个物理子步对该材料位置施加固定强度、沿当前内法向的连续理想点作用。作用方向写成
 
 $$
-\text{BIT*}
-\rightarrow
-\text{短 Flow 窗口}
-\rightarrow
-\text{Contact}
-\rightarrow
-\text{Merge/Commit}
-\rightarrow
-\text{段级 Action}
-\rightarrow
-\text{Simulator}
+F_{i,m}^{\mathrm{world}}(t)
+=-f\,R(\theta(t))d_{i,m},
 $$
 
-当前单步 Contact 预测器负责选择候选接触点，新增的 Merge/Commit 模块负责判断推动段边界，Action 控制器负责将合并后的目标运动转成实际推动。这样可以先验证减少推动次数和重新规划次数是否带来收益，再逐步扩展到多尺度 Flow 的直接预测。
+其中 \(f\) 是固定作用强度，\(R(\theta(t))\) 是当前物体姿态。每个子步都重新计算材料点的世界位置和当前姿态，不使用初始世界法向固定推进。作用持续固定时长或固定物理子步数，记录物体位姿、材料点轨迹和目标覆盖率，并使用覆盖率最大值生成该候选的 Contact score。
+
+这种作用等价于一个无形状质点在指定材料位置沿当前内法向持续推动。它只提供理想的刚体响应，实际推杆的接近、保持接触和 Action 可执行性由后续控制模块负责。
+
+#### 角点的方向展开
+
+#### 角点检测与圆弧区分
+
+旧版 `flow_contact_pushany_geometry.py` 先在输入轮廓的顶点处计算相邻边切向量的夹角。默认当转角达到 `sharp_corner_degrees=30°` 时，将该顶点视为尖角，再把距离该顶点小于 `corner_margin=2 px` 的基础候选标记为 `sharp_corner_margin` 并排除。旧版 `pusht_adapter.py` 则通过采样点到 PushT 多边形顶点的距离判断 `is_corner`，`is_reflex_corner` 再用有向叉积判断凹角。这些逻辑服务于旧版推杆可达性过滤，并没有生成额外的角点方向候选。
+
+对于用很多小线段离散的圆弧，单个顶点的转角通常小于 30°，例如当前测试中的 128 段圆形轮廓不会被判为尖角。因此当前实现可以处理采样足够密的圆弧。若圆弧被过粗地离散，单纯的转角阈值可能把离散误差误判为角点。圆弧与角点的区分不能只依赖最终的 256 个采样点。
+
+Adaptive Flow 新数据建议按以下优先级判断。
+
+1. **保留输入几何类型。** 如果来源是 SVG 或其他带几何基元的格式，保留线段、圆弧和 Bézier 段的类型。线段与线段的真实连接点可以作为角点，圆弧内部的采样点不作为角点。
+2. **只有多边形输入时计算有向转角。** 对顶点两侧的单位切向量 \(t_j^-\) 和 \(t_j^+\) 计算
+
+   $$
+   \delta_j=\operatorname{atan2}\left(
+   \left|t_j^-\times t_j^+\right|,
+   t_j^-\cdot t_j^+
+   \right).
+   $$
+
+   有向叉积的符号用于区分凸角和凹角。候选方向展开使用这个真实顶点的转角，而不是普通弧长采样点之间的噪声差异。
+3. **对没有基元信息的曲线做多尺度检查。** 在弧长窗口 \(h\) 和 \(2h\) 上估计转角与曲率。真实折角的转角集中在一个位置，改变窗口大小后角度不会按弧长成比例增长。圆弧的转角近似满足
+
+   $$
+   \delta(2h)\approx 2\delta(h),
+   \qquad
+   \kappa\approx\frac{\delta(h)}{h}
+   $$
+
+   且曲率在相邻窗口中较稳定。只有转角集中、两侧切向稳定且通过最小几何尺度检查的点才扩展为角点候选。
+4. **平滑圆弧只保留一个法向。** 圆弧上的法向随弧长连续变化，每个采样位置使用该位置的法向，不复制成多个方向。只有真实折角或凹角才生成方向扇区。
+
+因此，当前旧代码可以区分采样足够密的圆形弧段，但不能可靠识别所有粗离散曲线。新数据生成应优先使用输入基元信息，无法获得基元信息时再使用有向转角和多尺度曲率检查。
+
+#### 推荐的快速角点计数方法
+
+对于需要批量处理的二维几何，推荐在生成 256 个基础候选之前，对每个边界环执行一次线段／圆弧分段。输入点数通常只有几百到几千，使用递归分裂与合并即可在 CPU 上快速完成。
+
+1. 删除重复点和严格共线的冗余点，并按弧长建立闭合轮廓。
+2. 对一段连续轮廓先拟合直线。最大拟合残差低于 \(\varepsilon_{\mathrm{line}}\) 时，将其记为线段。
+3. 直线拟合失败时拟合圆弧。若圆心半径残差低于 \(\varepsilon_{\mathrm{arc}}\)，且曲率符号和弧长方向连续，则将其记为圆弧。
+4. 两种拟合都失败时，在最大残差位置分裂区间，继续递归。达到最小区间长度后保留为一般平滑曲线片段。
+5. 对相邻片段的连接处计算两侧端点切向量的夹角
+
+   $$
+   \Delta\theta_j=
+   \operatorname{atan2}\left(
+   \left|t_j^-\times t_j^+\right|,
+   t_j^-\cdot t_j^+
+   \right).
+   $$
+
+   只有当 \(\Delta\theta_j\) 大于角点阈值，且连接处两侧的切向估计在局部窗口内稳定时，才计为一个角点。
+
+圆形或圆弧边界会被合并为一个或多个连续圆弧片段。片段之间的切向连续，因此角点数为零。T、W 和其他折线形状的真实线段连接处具有稳定的切向跳变，因此可以直接计数。凹角和凸角都计数，凹凸类别由有向叉积符号给出。
+
+这个过程的主要开销是分段拟合。对当前最多几千个边界点，实际复杂度通常为 \(O(N\log N)\)，远低于一次批量物理仿真。实现时应把检测结果缓存为 `corner_id`、`corner_arclength`、`turn_angle` 和 `corner_type`，后续 256 点采样和角点方向展开直接复用缓存。
+
+如果输入本身就是带真实顶点含义的多边形 JSON，可以跳过拟合，直接对原始顶点做共线清理和切向跳变判断。如果输入只是栅格轮廓或粗离散曲线，角点数量必须和容差一起定义。不存在完全独立于分辨率和几何容差的唯一角点数量。
+
+平滑边界点只保留一个法向候选。对法向不唯一的角点，不把角点压缩成一个平均法向，而是把同一个空间位置展开成多个方向候选。设角点相邻两条边的外法向为 \(n_a,n_b\)，在两者之间按照固定角度步长 \(\Delta\phi\) 生成方向集合
+
+$$
+\mathcal D_c
+=\left\{
+\operatorname{normalize}\left(R(\phi_m)n_a\right)
+\;\middle|\;
+\phi_m=m\Delta\phi,
+\ 0\le m\le\left\lfloor\frac{\Theta_c}{\Delta\phi}\right\rfloor
+\right\},
+$$
+
+并确保两条边的法向都包含在集合中。这里 \(\Theta_c\) 是两条相邻边法向之间的角度。若角度步长为 \(30^\circ\)，T 形块的 \(90^\circ\) 直角会得到四个方向候选，包含两个边法向和两个中间方向。使用更小的 \(\Delta\phi\) 可以得到更密的方向采样。
+
+在数据文件中，角点方向展开表现为多行候选。多个候选可以具有相同的 `points_local`，但对应不同的 `normals_local`。因此一个行号代表一个接触配置，而不一定代表唯一的空间位置。`normals_local` 仍然保存外向方向，理想作用和实际 Action 都使用其相反方向作为内法向。
+
+基础边界始终按弧长均匀采样 `N_base=256` 个点，角点方向候选在此基础上额外增加。因此有效候选数为 \(N_{\mathrm{valid}}=N_{\mathrm{base}}+N_{\mathrm{corner\_extra}}\)，不同几何的 \(N_{\mathrm{valid}}\) 可以不同。推荐基础采样避开精确顶点，角点方向候选单独追加。批处理时设定数据集的 \(N_{\max}\)，不足部分用零填充，并提供 `candidate_mask[N_max]`。损失、注意力、pooling 和最终选点都屏蔽 mask 为 0 的位置。重复候选应按其所在角点分组排列，并保存 `parent_index`、`corner_id` 和 `direction_id`，避免后续无法区分同一点的不同方向。当前 EdgeConv 使用循环边界邻接，重复位置会产生零长度边，因此实现时必须检查局部切向和间距特征。仅增加 mask 不能解决邻接关系，必要时要让边界编码器使用基础 256 点的几何邻接，并将额外方向候选连接到所属角点。
+
+每个方向候选独立重置物体并独立生成标签。给定同一个 `flow_ref`，不同角点方向可以得到不同的 `max_coverage` 和 `contact_score`。这使模型学习“位置加作用方向”的接触配置价值，同时保持 Flow 与 Action 的解耦。
+
+#### 凹槽和凹角的处理
+
+凹槽两侧的边界属于有效几何，不能因为它们可能难以被实际推杆接近而在 Contact 数据阶段删除。具体规则如下。
+
+1. 凹槽侧壁继续参与基础的弧长采样，保留其位置和外法向。
+2. 检测到凹角时，在顶点位置增加方向候选。方向范围由两条相邻边的外法向和边界转向确定，沿局部自由空间一侧的有向角区间按 \(\Delta\phi\) 插值，并包含两条边的法向。
+3. 同一个凹角位置可以出现多行 `points_local`，每行只改变 `normals_local`。每个方向单独重置仿真并单独计算标签。
+4. 理想点作用不模拟推杆半径，因此不提前排除可能产生多接触的凹槽点。实际推杆能否进入凹槽、是否同时接触两侧以及能否维持方向，由 Action 阶段处理。
+5. 候选排列保存 `parent_index`、`corner_id` 和 `direction_id`。这些字段用于模型图邻接和结果解释，不能只依赖行号区分凹槽候选。
+
+如果某个凹角的两条边法向夹角为 \(90^\circ\)，且 \(\Delta\phi=30^\circ\)，则生成四个方向候选。分数低的方向由仿真标签自然体现，不通过人工把凹槽全部标成负样本。
+
+#### 数据生成的完整步骤
+
+1. 读取二维几何，保留外轮廓、孔洞和物体局部坐标系。
+2. 沿每个边界环按弧长生成 `N_base=256` 个基础候选。基础采样避开精确法向不唯一的顶点，顶点由角点扩展候选覆盖。
+3. 检测凸角和凹角，按固定 \(\Delta\phi\) 生成额外方向候选。得到 `N_valid` 后填充到 `N_max`，保存 `candidate_mask` 和候选元数据。
+4. 为每个任务采样当前物体状态和短步目标，计算所有候选对应的 `flow_ref`。同一位置的不同方向候选拥有相同的位置位移，但法向不同。
+5. 对每个有效候选从相同静止初态开始，施加固定时长的理想持续内法向点作用。每个物理子步根据当前物体姿态更新作用点和方向。
+6. 记录作用窗口内的物体位姿、目标覆盖率和数值状态。令 `max_coverage` 为窗口内覆盖率最大值，并保存原始值。
+7. 使用固定的数据版本变换 \(g\) 得到 `contact_score = g(max_coverage)`。原始 `max_coverage`、变换参数和 `label_mask` 一并保存。
+8. 对仿真失败或标签不可靠的行设置 `label_mask=0`。候选本身仍由 `candidate_mask` 保留，不能把未知标签当作低分。
+
+该过程不生成多步监督标签。未来四步的加权只在推理时对同一个单步模型重复调用，因此训练数据仍是单步 Flow → Contact 样本。
+
+---
+
+## 1. 当前 baseline 链路
+
+### 1.1 BIT* 生成参考路径
+
+物体位姿写成
+
+$$
+g=(x,y,\theta)\in SE(2).
+$$
+
+BIT* 从当前位姿 \(g_0\) 到目标位姿 \(g_{\mathrm{goal}}\) 规划一串状态
+
+$$
+P=(g_0^{\mathrm{path}},g_1^{\mathrm{path}},\ldots,g_M^{\mathrm{path}}).
+$$
+
+当前 `pusht_flow_contact_viz.py` 在 generator 模式下取路径中的下一个有效状态，再限制单次平移和旋转。默认限制约为 17 px 和 0.21 rad。普通 `bitstar` 模式使用 BIT* 路径，`linear` 模式直接朝目标位姿产生受限短步。
+
+### 1.2 从位姿得到 Flow
+
+设 \(p_i\) 是物体局部坐标系中的第 \(i\) 个边界材料点，当前位姿为 \((R_t,b_t)\)，短步目标位姿为 \((R_{t+1},b_{t+1})\)。该材料点的世界坐标分别为
+
+$$
+x_i^{t}=R_t p_i+b_t,
+\qquad
+x_i^{t+1}=R_{t+1}p_i+b_{t+1}.
+$$
+
+Flow 在当前物体坐标系中表示为
+
+$$
+f_{t,i}^{\mathrm{local}}
+=R_t^{\mathsf T}(x_i^{t+1}-x_i^t).
+$$
+
+主方案对相邻 waypoint 分别构造单步 Flow。对于四步窗口，若规划位姿为
+
+```text
+q0 = 当前源位姿
+q1 = 第一个目标 waypoint
+q2 = 第二个目标 waypoint
+q3 = 第三个目标 waypoint
+q4 = 第四个目标 waypoint
+```
+
+模型的四次单步查询分别使用 `q0 → q1`、`q1 → q2`、`q2 → q3` 和 `q3 → q4`。每次查询的源位姿都是该段的前一个 waypoint，`flow_ref` 是该段的增量局部位移。模型输入不包含绝对位姿，也不把四个 Flow 拼成一个模型输入。
+
+如果需要保存历史方案使用的完整参考窗口，可以使用窗口初态到第 \(h\) 个参考位姿的累计位移
+
+$$
+F_{h,i}
+=R_0^{\mathsf T}
+\left(R_h p_i+b_h-R_0p_i-b_0\right),
+\qquad 1\le h\le H.
+$$
+
+这个累计格式只属于历史多步序列接口，不属于当前四步加权单步模型的 `flow_ref`。当前主方案的 `flow_ref` 始终表示相邻源位姿和目标 waypoint 之间的单段位移。若规划器给出局部增量，先按顺序复合 \(SE(2)\) 变换，再逐段计算局部 Flow。实际推动后，下一段 Flow 的源位姿替换为观测到的实际物体位姿。切换窗口时重新以窗口初态建立局部坐标。
+
+### 1.3 baseline 的单步循环
+
+当前链路可以写成
+
+$$
+\text{BIT* 路径}
+\rightarrow \text{短步 Flow}
+\rightarrow \text{Contact score}
+\rightarrow \text{Action}
+\rightarrow \text{实际位姿}
+\rightarrow \text{重新规划}.
+$$
+
+单步模型接收基础边界的 256 个弧长采样点，以及角点方向展开后得到的全部候选。候选先填充到数据版本规定的 `N_max`，并通过 `candidate_mask` 标记有效行。单个样本的输入为 `points_local[N_max,2]`、`normals_local[N_max,2]`、`flow_ref[N_max,2]` 和 `candidate_mask[N_max]`，输出为 `contact_score[N_max]`。模型每次只接收一个从源位姿到下一个目标 waypoint 的增量 Flow，不接收完整 Flow 序列或绝对位姿。分数表示从该源初态沿候选的理想内法向作用后，该候选对当前短步目标的效果。
+
+### 1.4 四步局部预测窗口
+
+当前主方案只需要当前状态之后的最多四个连续 Flow 段。规划器可以提供更长的路径，但 Contact 选点阶段只读取前四段，并分别调用单步模型。四次查询的源位姿依次是当前位姿、Flow1 目标位姿、Flow2 目标位姿和 Flow3 目标位姿。Action 每次只执行第一段，执行后从实际物体位姿重新构造下一次四段窗口。
+
+因此主方案不要求一次生成完整的 16 步 Flow，也不需要 `flow_mask[16]` 作为模型输入。若上层规划器已有 16 步路径，可以截取前四步。靠近目标时剩余 Flow 少于四步，使用实际剩余长度。
+
+此前的 16 步完整窗口和 Contact / Blank 对齐属于后续扩展。它需要保留完整 BIT* 路径，并对路径位姿重新采样或细分。当前代码的 `BITStar2DPlanner.next_pose` 仍然只读取下一个有效 waypoint，再用 `ShortFlowPlanner` 生成一个短目标。
+
+### 1.5 之前 PushT 实现中的步数
+
+这里需要区分两种步数。
+
+- **BIT* 原始路径节点数**　`BITStar2DPlanner._plan` 返回的节点数由采样、碰撞场景和路径简化决定，没有固定步数。当前仓库没有保存一份完整的历史节点数统计。在本地用相同 PushT T 形边界做的小规模检查中，512 px 开放场景的示例均为 2 个状态，512 px 带墙随机检查得到 25/26 条路径为 2 个状态、1 条为 3 个状态。按 `feedback_pusht_baseline.py` 的 1024 px、无墙配置随机检查 40 条路径，40/40 条为 2 个状态。这些只是实现检查，不能作为正式分布统计。
+- **实际 Flow / Action 次数**　baseline 每次调用 `next_pose` 只输出一个裁剪后的短 Flow，执行后再 replan。2026-12-04 的 10 个种子闭环记录中，原始 lookup baseline 每个 episode 执行 18–30 次，平均 28.8 次，中位数 30 次。另一组带在线停止的 multiscale 记录为 12–30 次，平均 19.7 次。该记录使用 `flow_step_px=30` 和 `flow_angle_deg=10`，最大 replan 次数为 30。
+
+因此此前 PushT baseline 的有效预测长度通常约为 20–30 个短 Flow，但这些 Flow 分散在多次 replanning 中。BIT* 原始路径本身通常只有 2–3 个简化节点，不能直接把它理解为 20–30 步参考序列。
+
+### 1.6 Contact 与 Action 的边界
+
+Adaptive Flow 的 Contact 阶段使用理想的点作用模型。它只判断形状、材料点法向和参考 Flow 是否匹配，不知道实际推杆的半径、形状或接近路径。这样 Contact 与 Action 保持解耦，也允许同一 Contact 模型服务不同执行器。
+
+Action 阶段负责检查推杆能否接近、是否产生多接触、是否能在推动中保持指定材料点、推杆应该移动多远，以及何时停止或重新规划。无摩擦时推杆可以有切向运动来跟踪旋转后的接触点，接触作用仍沿物体当前内法向。工具相关掩码可以在 Action 接收到完整 Contact 序列后用于筛选或回退，但不属于核心 Contact 监督输入。
+
+---
+
+## 2. 历史多步对齐方案
+
+本节记录此前围绕 RNN-T 思想、Contact / Blank 序列和条件价值搜索的探索。它们用于说明问题边界和保留后续扩展接口，当前实验主线使用第 0 节的四步加权单步评分方案。
+
+### 2.1 输入与目标
+
+给定二维刚体的边界采样和一段参考 Flow
+
+$$
+\mathcal F=(F_1,F_2,\ldots,F_H),
+$$
+
+系统要确定
+
+1. 使用哪些边界材料点
+2. 一个 Contact 可以覆盖多少个连续 Flow
+3. 一个 Flow 内是否需要按顺序使用多个 Contact
+4. 在满足路径和终点误差的同时，能否减少 Contact 切换
+
+一次连续保持同一局部材料点的推动称为一个推动段。保持同一点期间的反馈修正不计为 Contact 切换。
+
+### 2.2 计划的形式
+
+一个完整计划包含 Contact 序列、段边界和每段的理想推程
+
+$$
+\pi=\{(c_r,s_{r-1},s_r,\ell_r)\}_{r=1}^{U}.
+$$
+
+其中 \(c_r\) 是第 \(r\) 段使用的边界点，\(s_r\) 是参考路径进度，\(\ell_r\) 是响应库中的理想子步数。允许 \(s_r\) 落在两个 Flow 之间，也允许一个 Flow 内发生换点。最终进度必须满足 \(s_U=H\)。
+
+以路径误差 \(D_{\mathrm{path}}\)、最终误差 \(D_{\mathrm{goal}}\) 和切换次数为目标，理想问题可写成
+
+$$
+\begin{aligned}
+\min_{\pi}\quad & U-1 \\
+\text{s.t.}\quad
+& D_{\mathrm{path}}(\pi)\le \epsilon_p,\\
+& D_{\mathrm{goal}}(\pi)\le \epsilon_g,\\
+& 0=s_0\le s_1\le\cdots\le s_U=H.
+\end{aligned}
+$$
+
+段数相同时，优先选择路径误差和终点误差更小的计划。对于 16 步局部窗口，\(D_{\mathrm{goal}}\) 比较窗口末端参考位姿，而不是整条任务的最终目标。跨窗口的最终目标误差在闭环评测中累计统计。工具可达性和真实控制成功率单独评测。
+
+### 2.3 Flow 与 Contact 的两种对齐关系
+
+| 对齐形式 | 例子 | 含义 |
+|---|---|---|
+| 多个 Flow 对应一个 Contact | `C32 B B B` | 点 32 连续覆盖三个参考步 |
+| 一个 Flow 对应多个 Contact | `C32 C84 B` | 在该 Flow 区间内先后安排两个点，具体分界由局部搜索确定 |
+| 两者同时存在 | `C32 B B B C84 B` | 点 32 覆盖前三步，点 84 在第四步区间内完成剩余运动 |
+
+模型只负责输出离散对齐和每个候选决策的价值，不输出每段结束时的精确位姿。一个对齐通常对应多个可行推程，具体推程由 Action 阶段在对应区间内搜索。
+
+---
+
+## 3. 已尝试的方案与取舍
+
+| 方案 | 能解决的问题 | 当前判断 |
+|---|---|---|
+| 每个 Flow 独立预测 Contact | 现有短步任务 | 保留为 baseline，无法减少切换 |
+| 固定每两个或每三个 Flow 合并 | 验证长推动是否可能 | 可作简单对照，不能适应转弯和旋转 |
+| Merge / Commit 二分类 | 判断当前段立即执行还是继续累积 | 接入简单，但无法直接表达一个 Flow 内的多点对齐 |
+| 单段分数矩阵 `[H,N_max]` | 估计一个点能覆盖哪些前缀 | 没有表示历史换点条件，不能正确组合多个点 |
+| 只输出 Contact 序列和 STOP | 预测点的顺序 | 把 Flow 边界留给后续模块，无法显式监督对齐 |
+| 预测每段的连续终点位姿 | 直接给 Action 子目标 | 同一 Contact 对齐可能有多个可行推程，输出端点会引入不必要的多模态回归 |
+| 段级代价模型加动态规划 | 直接优化整条路径分段 | 可作为后续基线，当前先用离线搜索生成条件价值 |
+| **显式单调 Contact / Blank 对齐** | 同时表示多步覆盖和同一步换点 | 历史备选方案，暂不作为主线 |
+
+### 3.1 RNN-T 思想的使用范围
+
+RNN-T 中，输出一个普通符号时输入索引不前进，输出 Blank 时输入索引前进。Adaptive Flow 借用这个单调状态转移
+
+- `Ci` 选择或切换到第 \(i\) 个 Contact，Flow 索引不变
+- `B` 表示当前 Contact 安排可以覆盖下一个 Flow，Flow 索引加一
+
+模型在执行任何推动前看到整个 Flow 窗口，解码历史只记录已输出的 Contact 和 Blank。最后一个 Blank 消费完全部有效 Flow 后自然结束，不需要 `stop_score`。
+
+标准 RNN-T Loss 不直接适合当前任务，原因有三点。第一，模型输出的是用于排序和规划的分数，不是概率分布。第二，同一任务可能存在许多物理上有效的 Contact 序列，简单指定一条序列会漏掉其他解。第三，所有单调对齐并不都满足刚体动力学约束，标准 RNN-T 对齐求和可能把不可执行对齐当作有效监督。因此首版采用“给定前缀和候选动作的条件价值回归”，只把搜索已验证的对齐用于监督。
+
+### 3.2 Merge / Commit 对照定义
+
+较简单的对照方案把当前段在第 \(j\) 个 Flow 处提交，或继续等待下一个 Flow
+
+$$
+z_j\in\{\mathrm{commit},\mathrm{merge}\}.
+$$
+
+也可以为从第 \(i\) 个 Flow 到第 \(j\) 个 Flow、使用 Contact \(c\) 的整段定义代价
+
+$$
+C(i,j,c)=\lambda_{\mathrm{track}}E_{\mathrm{track}}+\lambda_{\mathrm{risk}}R+\lambda_{\mathrm{time}}T.
+$$
+
+不可行段的代价设为 \(+\infty\)。若合并下一步带来的代价下降不足以抵消一次额外切换，可提交当前段
+
+$$
+C(i,j+1,c)\ge C(i,j,c)+\lambda_{\mathrm{switch}}\quad\Longrightarrow\quad \mathrm{commit}.
+$$
+
+这个对照便于先验证“减少推动次数是否有收益”。当前主线采用四步加权单步评分，Contact / Blank 序列作为后续扩展方向保留。
+
+---
+
+## 4. 历史序列模型输入、输出与架构
+
+本节记录此前为 Contact / Blank 序列方案设计的模型接口。当前主方案复用单步模型，每次只输入一个短步 Flow，输出 `N_max` 个候选分数，并在所有计算中使用 `candidate_mask`。本节仍保留历史方案中的多步累计 Flow 和对齐状态，不能与第 0 节的四步加权单步输入混用。
+
+### 4.1 输入输出协议
+
+以下形状省略 batch 维。
+
+| 类别 | 字段 | 形状 | 含义 |
+|---|---|---|---|
+| 几何 | `points_local` | `[N_max,2]` | 初始物体局部坐标中的候选位置，包含基础点和角点方向候选 |
+| 几何 | `normals_local` | `[N_max,2]` | 每个候选的单位外法向，施力时取负得到内法向 |
+| 几何 | `candidate_mask` | `[N_max]` | 有效候选为 1，padding 行为 0 |
+| 参考运动 | `flow_ref` | `[H_max,N_max,2]` | 历史序列方案中相对窗口初态的累计局部位移 |
+| 参考运动 | `flow_mask` | `[H_max]` | 有效 Flow 为 1，补齐位置为 0 |
+| 解码历史 | `alignment_prefix` | `[L_max]` | Contact 索引和 Blank 的混合 token |
+| 解码历史 | `prefix_mask` | `[L_max]` | 历史 token 的有效位 |
+| 可派生状态 | `flow_index` | 标量 | 历史中 Blank 的数量 |
+| 可派生状态 | `contact_prefix` | `[U_max]` | 历史中按顺序选择的 Contact 索引 |
+| 输出 | `value` | `[N_max+1]` | 有效 Contact 候选和 1 个 Blank 候选，padding 行不可选 |
+| 最终输出 | `alignment` | `[H+U]` | 完整 Contact / Blank 序列 |
+| 最终输出 | `contact_sequence` | `[U]` | 去掉 Blank 后的 Contact 顺序 |
+
+`value` 是可比较的效用分数，不要求和为 1，也不代表概率。最后一个额外位置表示 Blank，Contact 候选的位置由当前样本的 `N_max` 决定。模型不输出推动方向、推程、推动时间或机器人 Action，也不读取实际执行后的状态。
+这里的 `alignment_prefix` 是尚未执行的规划历史，不是实际接触日志。由于完整序列在执行前一次性解码，`current_state`、实际推杆轨迹和实际推动结果不属于核心模型输入。
+
+### 4.2 建议网络
+
+模型复用单步 baseline 的二维边界归纳偏置，并增加参考运动和对齐历史编码。
+
+```text
+points, normals ──→ 边界图编码器 ──→ 点级几何特征 H_point
+flow_ref, mask ──→ 点级时序编码器 ──→ 点级运动特征 H_flow + 全局运动特征
+alignment_prefix ─→ 历史编码器 ─────→ 历史状态 h_hist
+                         ↓
+             几何、运动、历史联合融合
+                         ↓
+          N_max 个 Contact value + 1 个 Blank value
+```
+
+具体设计如下。
+
+1. **边界图编码器**　按轮廓弧长顺序建立邻接，至少连接前后两个邻居。输入使用归一化点坐标、外法向、相邻点差分、弧长间距和局部曲率。两层共享参数的 EdgeConv 输出 128 维点特征。多个轮廓环分别建图，不把孔洞和外环人为连接。
+2. **Flow 编码器**　对每个边界点沿有效 Flow 维度使用带 mask 的 GRU 或 Transformer，输入累计位移、位移范数、法向投影和切向投影。再对有效 Flow 做 masked pooling，得到窗口级运动上下文。
+3. **历史编码器**　Contact token 读取对应点的几何特征，Blank token 使用独立嵌入。用 GRU 或 Transformer 保留 Blank 的位置，因为 `C32 B C84` 和 `C32 C84 B` 的接触顺序相同但换点区间不同。状态中的 `flow_index` 和段数预算以数值特征加入。
+4. **联合输出头**　将每个候选的几何特征、该候选的 Flow 特征、窗口全局特征和历史状态拼接，经共享 MLP 输出 `N_max` 个 Contact value。对 padding 行施加候选掩码。全局分支输出 Blank value。保留每个候选的候选级特征，pooling 只产生全局上下文，不替代候选级表示。
+
+第一版可以使用 128 维隐藏特征、4 头注意力或 32 维 GRU。隐藏维度不是数据格式的一部分，允许通过验证集调整。
+
+### 4.3 跨二维几何泛化
+
+模型不使用物体类别或固定编号语义。训练时对点、法向、Flow、Contact 标签同步做随机循环移位、尺度扰动和局部采样扰动。输入采用物体局部坐标，避免把世界平移和旋转当作形状特征。训练、验证和测试按几何划分，避免同一形状的不同路径造成数据泄漏。
+
+---
+
+## 5. 历史序列解码规则与 Action 接口
+
+### 5.1 Greedy 解码
+
+首版采用带规则掩码的 greedy decoding，不使用 beam search。解码前不推动物体。
+
+```text
+A ← 空序列，t ← 0
+while t < H
+    根据几何、完整 Flow 和历史 A 计算 `N_max + 1` 个 value
+    t = 0 时禁用 Blank
+    禁止连续重复同一 Contact
+    达到段数上限时禁用新的 Contact
+    屏蔽解码规则禁止的候选
+    若没有合法候选，返回规划失败
+    追加当前合法候选中 value 最高的一项
+    若选择 Blank，则 t ← t + 1
+```
+
+实际推杆是否可接近、是否会双接触和是否能沿该点运动，不在核心模型中预先判断。模型给出完整序列后，Action 模块逐段检查并可将工具相关失败作为备用序列或重新规划的触发条件。若部署方已有工具可达性 mask，可以在 Action 阶段应用，不能把它误认为 Contact 模型的物理监督。
+
+### 5.2 从对齐到 Action
+
+对齐只确定 Contact 顺序和它们负责的参考区间。传统规划器在每个区间内搜索段长和子目标，生成
+
+$$
+a_r=\pi_A\left(s_r,c_r,\mathcal F_{s_{r-1}:s_r}\right),
+$$
+
+其中 \(s_r\) 是实际段起点状态，\(c_r\) 是局部材料点。控制器沿当前内法向推进，并实时更新该材料点在世界坐标中的位置。若出现持续脱离、换边、多接触、接触转移失败或路径误差超限，则结束当前段，从实际位姿重新规划。
+
+这一接口保留了 Contact 与 Action 的解耦。Contact 不需要知道具体推杆，Action 也不需要重新学习 Flow 与 Contact 的对齐关系。
+
+---
+
+## 6. 历史条件价值监督目标与损失
+
+### 6.1 条件价值标签
+
+训练样本不是“某一个固定答案序列”，而是一个解码状态和一个候选下一步
+
+$$
+s=(G,\mathcal F,A_{\mathrm{prefix}}),
+\qquad
+ a\in\{C_0,\ldots,C_{255},B\}.
+$$
+
+搜索固定 \(a\)，再优化后续 Contact、Blank、段长和对齐，得到可行完整计划集合
+
+$$
+\mathcal P_{\mathrm{found}}(s,a).
+$$
+
+对任意完整计划 \(\pi\)，用同一停止时刻计算路径和终点误差
+
+$$
+E(\pi)=
+\max\left(
+\frac{D_{\mathrm{path}}(\pi)}{\epsilon_p},
+\frac{D_{\mathrm{goal}}(\pi)}{\epsilon_g}
+\right).
+$$
+
+只有 \(E(\pi)\le 1\) 的计划可作为成功方案。对候选动作定义已发现的最佳代价
+
+$$
+C^*(s,a)=
+\min_{\pi\in\mathcal P_{\mathrm{found}}(s,a)}
+\left[(U(\pi)-1)+\lambda_eE(\pi)\right].
+$$
+
+若集合非空，建议把代价转为同尺度价值
+
+$$
+y(s,a)=\exp\left[-\beta C^*(s,a)\right].
+$$
+
+若没有可行方案，且搜索已给出不可行证据，则 \(y(s,a)=0\)。若预算耗尽、剪枝导致结果未知或只找到部分前缀，标签置为 unknown，训练时由 `value_mask=0` 屏蔽。有限搜索得到的是当前预算下的下界价值，不能把未知项当成负样本。
+
+如果任务只关心“是否值得继续”，可以在回归前设置价值阈值 \(\eta\)，把低于 \(\eta\) 的方案压到同一个低值。这样不会强行区分许多物理上都不值得执行的候选，同时保留高价值区域的排序。阈值和温度属于数据版本参数，需要在验证集冻结。
+
+### 6.2 为什么不使用 BCE
+
+`contact_score` 或 `value` 是人为设计的连续效用分数。它们不表示互斥类别的概率，也不要求有效 Contact 和 Blank 的分数归一化。BCE 会把数值解释成 Bernoulli 概率，导致损失含义与标签定义不一致。padding 候选不参与监督。
+
+首版建议使用 masked Smooth L1 或 masked MSE 进行价值回归，并加入同一前缀内的 pairwise ranking loss，使高价值候选排在低价值候选之前
+
+$$
+\mathcal L
+=\mathcal L_{\mathrm{value}}^{\mathrm{masked}}
++\lambda_r\mathcal L_{\mathrm{rank}}.
+$$
+
+Smooth L1 对有限搜索噪声和少量异常值更稳健，MSE 作为直接回归对照。Blank 和 Contact 使用同一价值尺度，分别报告 Contact/Contact 与 Blank/Contact 的排序指标。若只保留排序目标，仍需另存可行性标签，否则模型可能无法区分“没有解”和“价值较低”。
+
+---
+
+## 7. 历史多步数据生成
+
+### 7.1 形状和理想响应库
+
+每个二维形状保存完整轮廓、孔洞环、面积质心和物理参数。先沿边界弧长均匀采样 `N_base=256` 个基础材料点，再对检测到的角点追加方向候选，保存 `points_local`、`normals_local`、`candidate_mask` 以及角点父节点和方向编号。法向不唯一的精确顶点可以由扩展候选覆盖，不能丢掉凹槽侧壁。
+
+Contact teacher 使用理想点作用。对每个候选 \(i\)，从相同静止初态开始，在该局部材料点施加固定强度、沿瞬时内法向的连续点力，物体转动后重新计算瞬时法向，记录 \(K+1\) 个物体位姿和材料点轨迹。
+
+$$
+\widehat g_i^0,\widehat g_i^1,\ldots,\widehat g_i^K
+$$
+
+响应库不包含实际推杆半径、接近路径和工具碰撞。这样它可以用于不同 Action 后端。正式实验仍需固定质量、惯量、时间步、冲量大小和最大子步数，并把这些参数写入数据版本。
+
+### 7.2 参考 Flow 独立生成
+
+不能只把正向推动轨迹当作参考 Flow。正向推动改变了轨迹分布，可能与 BIT* 实际规划的路径不同。
+
+正式任务按以下顺序生成。
+
+1. 从形状、初态、目标和场景中采样任务。
+2. 用 BIT* 生成完整 \(SE(2)\) 参考路径，保留规划失败状态和配置。
+3. 在每个 replanning 状态截取后续最多 16 个 Flow，以当前物体状态重新建立局部坐标和累计位移。
+4. 对这个局部窗口生成 Contact / Blank 条件价值标签。标签只要求完成窗口末端参考位姿，不能把未观测的后续路径当成当前模型输入。
+5. 用理想 Action 或传统控制器执行窗口，记录窗口末端的实际状态。可在该状态加入观测扰动后重新运行 BIT*，生成下一窗口样本。
+6. 保存 `flow_ref[H_max,N_max,2]`、`flow_mask[H_max]`、窗口起点、窗口末端参考位姿和任务划分。
+7. 同一条任务及其所有重规划窗口放在同一数据划分，避免相邻窗口泄漏到不同集合。
+
+正向推动轨迹可以用来校验和构造已知可行解，但不能单独决定参考标签。
+
+### 7.3 对每个前缀和候选进行搜索
+
+对空前缀和每个非空前缀都生成决策标签。状态中包含已经输出的 Contact / Blank 对齐历史。搜索过程如下。
+
+1. **恢复前缀**　从响应库枚举历史段长，保留与 Blank 位置一致的多个中间状态。不能把成功轨迹里隐藏的停止时刻当成模型已知输入。
+2. **枚举下一步**　Contact 候选为 `candidate_mask=1` 的全部有效行，Blank 单独评价。Blank 只有在当前安排能够覆盖下一步 Flow 且后续仍有完整解时才可行。禁止连续重复同一点和同一方向配置。
+3. **枚举推程**　对每一段扫描最小到最大理想子步数。允许段末落在一个 Flow 内部，因而可以表示一个 Flow 对应多个 Contact。
+4. **匹配参考路径**　用单调动态规划或离散 Fréchet 距离匹配实际材料点轨迹和参考位姿序列。若累计路径误差已经超过阈值，剪掉该分支。最终同时检查完整路径和终点误差。
+5. **有限宽度搜索**　按已覆盖进度、路径误差和剩余目标距离保留最多 \(B\) 个中间状态，深度限制为最多 \(D_{\max}\) 个推动段。宽度只用于控制计算量，不直接作为模型标签。
+6. **保存完整结果**　记录最佳段数、切换数、推程、对齐边界、路径误差、终点误差、搜索预算和失败原因，区分 feasible、proven infeasible 与 unknown。
+
+该搜索不要求每个候选都得到一个独立的 Contact score 表。每个候选得到的是给定历史条件下的下一步价值，因此前面选择不同 Contact 时，后续分数可以不同。
+
+### 7.4 数据记录格式
+
+```text
+shape_id
+points_local                 # [N_max, 2]
+normals_local                # [N_max, 2]
+candidate_mask               # [N_max]
+response_trajectory          # [N_max, K+1, 3]
+
+task_id
+pose_ref                     # [H+1, 3]
+flow_ref                     # [H_max, N_max, 2]
+flow_mask                    # [H_max]
+
+alignment_prefix             # [L_max]
+prefix_mask                  # [L_max]
+flow_index
+target_value                 # [N_max + 1]
+value_mask                   # [N_max + 1]
+action_mask                  # [N_max + 1]
+search_status                # [N_max + 1]
+
+best_segment_count
+best_path_error
+best_goal_error
+best_contact_sequence
+best_segment_stops
+search_budget
+```
+
+`action_mask` 表示解码规则允许哪些动作。`value_mask` 表示哪些允许动作有可靠的搜索标签。`search_status=1` 表示找到可行解，`0` 表示已有不可行证据，`-1` 表示未知，`-2` 表示规则禁止。
+
+---
+
+## 8. 已完成的原型实验
+
+### 8.0 四步加权单步评分初步验证（legacy 固定候选版本）
+
+使用当前 `outputs/flow_contact/best.pt` 做了离线选点对照。实验读取旧版训练 NPZ 中固定的 256 个 T 形块候选，在训练 T 几何上合成 512 条四步 waypoint 轨迹，每个分数对应相邻 waypoint 之间的一段增量 Flow，单步平移为 10–17 px，旋转范围为 \(\pm0.21\) rad。基线选择第一段分数最高的点，加权方法对四个连续段的分数使用指数衰减后选择综合分数最高的点。
+
+当 \(\gamma=0.7\) 时，68.2% 的样本改变了初始选点。被选 Contact 在后续三步上的平均模型分数提高 0.087，后续分数排名从 82.6 降到 40.8。进一步在 64 条长度为 16 的轨迹上使用滚动四步窗口，平均 Contact 切换次数从 10.38 降到 8.22，降幅约 20.8%。
+
+未来权重过强会牺牲当前步分数。对 \(\gamma=0.7\) 的实验，加权选点的当前步分数平均下降约 0.084。限制候选点为当前分数前 10% 后，当前分数下降约 0.020，同时仍保留约 0.034 的后续分数提升。因此主方案保留当前步分数门槛或当前候选 Top-\(p\%\) 约束。
+
+该实验使用模型自身对后续单步 Flow 的预测分数，没有新增多步物理标签，也没有替代真实 PushT 闭环评测。实验脚本为 `adaptive_flow_weighted_eval.py`，结果保存在 `runs/adaptive-flow-weighted/eval-64x16.json`。由于该脚本当前读取固定 256 点 NPZ，它没有评估解析边界、物理网格、角点额外方向候选或 `candidate_mask`。迁移到 `2d-geometry-generation.md` 协议后，单次模型调用仍输出一个 `[N_max]` 分数向量。评估器内部可以将多个独立调用保存为 `[sequence_count,H,N_max]`，并在分数过滤、加权选点和滚动切换统计中屏蔽无效候选。
+
+### 8.1 理想响应和几何搜索
+
+仓库中的 `Project/probes/adaptive_flow_probe.py` 已验证点作用响应与二维刚体解析响应一致。T 形、C 形和星形的最大解析误差约为 \(4\times10^{-13}\) 或更小，说明响应库和坐标变换实现一致。
+
+在 66 条无障碍 BIT* 路径上进行了先验搜索，每种形状 22 条路径，窗口包含 10 个 Flow。最大推动段数从 1 增加到 10 时，能够找到可行理想方案的路径数从 13/66 增加到 66/66。深度 8、宽度 4 时首次决策的平均搜索时间约为 163.5 ms，宽度增至 8 后约为 340.9 ms。该结果验证了“一个 Contact 跨多个 Flow”在理想模型中确实存在，并提供了搜索预算的初始量级。
+
+### 8.2 条件价值学习的 CPU sanity check
+
+`Project/probes/adaptive_flow_learning_probe.py` 用小型 GRU 在两个形状上学习理想前缀价值，再在第三个形状上测试。66 条查询的价值 MSE 为 0.00455，已知可行查询中 28 条选择到了可行候选。工具重放中 27 条提议成功，说明分数学习和 Action 成功之间仍有明显差距。
+
+这个实验只验证数据和模型接口可以运行，样本量、网络规模和训练方式都远未达到正式实验标准。它不能证明跨几何泛化或最终闭环有效。
+
+### 8.3 单段长推控制
+
+在无摩擦 PushAny 仿真中，T 形块的 212 个几何合法点均可由“法向推进并跟踪同一局部材料点”的反馈控制器完成 10、20、40、60 px 的理想长推对照。60 px 组最大局部接触偏移的中位数约为 0.11 px。
+
+该实验只验证低层控制在已知准确位姿和动力学参数下可复现理想点作用。它没有验证多段换点、推杆几何、观测噪声或未见形状。
+
+### 8.4 已通过的代码检查
+
+在 `.venv-pusht` 环境中运行 `python -m unittest tests/test_adaptive_flow_probe.py`，5 个测试通过。测试覆盖材料点 RMS 距离、离散 Fréchet 前缀、路径和终点联合约束，以及相同终点但中间路径不同的反例。
+
+---
+
+## 9. 局限与风险
+
+1. **搜索标签不是全局最优保证**　有限宽度和最大子步数只给出当前预算下已发现的最佳解。未知项必须屏蔽，不能直接当作负样本。
+2. **理想点作用与实际工具存在差异**　Contact 模型本身不处理工具可达性、多接触和推杆碰撞。Action 必须验证这些条件，并在失败时使用备用序列或重新规划。
+3. **长推误差会累积**　若控制器不跟踪同一局部材料点，沿初始法向直推会快速偏离参考 Flow。数据和 Action 都必须使用随位姿更新的内法向以及局部点反馈。
+4. **路径采样影响标签**　Flow 细分过粗会掩盖一个 Flow 内的换点，细分过细会增加搜索和数据量。必须做细分稳定性实验。
+5. **Contact 分数的绝对值依赖标签变换**　价值的温度、阈值和段数惩罚都会影响数值。部署主要使用排序和可行性，版本中必须保存变换参数。
+6. **当前原型不代表通用闭环**　实验主要在无墙二维仿真和少量形状上进行。复杂凹槽、孔洞、障碍物、感知噪声和多工具尺寸仍需单独评估。
+
+---
+
+## 10. 主方案验收指标与实施顺序
+
+### 10.1 推理链路
+
+1. 从规划器路径中取得当前状态之后最多四个连续 Flow 段，并保留每段的源位姿和目标 waypoint。
+2. 对四个相邻位姿段分别调用现有单步 Contact 模型。每次输入的是该段源位姿到下一个目标 waypoint 的单段 `flow_ref`。
+3. 使用 `candidate_mask` 和当前分数门槛过滤候选点。Contact 阶段不根据推杆可达性、推杆碰撞或多接触情况提前删除候选。
+4. 使用指数衰减分数选择一个 Contact，并只执行第一个短 Flow。
+5. 从实际物体位姿重新计算下一步 Flow，检查原 Contact 是否达到继续阈值。
+6. 分数不足、接触丢失或实际进展不足时，重新执行四步评分和选点。
+
+### 10.2 参数和离线评测
+
+1. 在验证集上标定 \(\gamma\)、当前步分数门槛和 \(\tau_{\mathrm{keep}}\)。
+2. 比较四步窗口与单步窗口的后续模型分数、选点变化率和滚动切换次数。
+3. 比较不同 \(\gamma\) 对当前步分数损失和未来分数提升的影响。
+4. 比较无当前约束、当前 Top-10%、Top-25% 和绝对分数门槛。
+5. 记录实验使用的模型版本、Flow 步长范围和候选过滤规则。
+
+### 10.3 闭环评测
+
+至少比较以下方法
+
+1. 每个 Flow 独立选点
+2. 四步指数加权选点
+3. 四步指数加权加当前步约束
+4. 历史 Merge / Commit 规则作为可选对照
+
+所有方法使用相同的 Action 控制器和重规划接口。报告任务成功率、路径误差、终点误差、Contact 切换次数、连续保持同一 Contact 的平均步数、退离后重新接触次数、重规划次数和总执行时间。当前主方案需要同时满足单步成功率可接受和 Contact 切换次数下降。
+
+## 11. 术语和文件索引
+
+| 术语 | 本文含义 |
+|---|---|
+| Flow | 同一批边界材料点在相邻参考位姿之间的二维位移。当前主方案使用源位姿坐标系中的单段增量局部位移，历史序列方案才使用累计局部位移 |
+| Contact | 一个候选接触配置，由局部位置和作用方向共同确定。相同位置的不同法向属于不同 Contact |
+| Blank | 消费一个参考 Flow，表示当前接触安排可以继续覆盖下一步 |
+| 推动段 | 连续保持同一局部材料点的推动区间 |
+| 条件价值 | 给定完整 Flow 和已有对齐前缀后，候选下一步对完整任务的最佳可行效果 |
+| 理想响应库 | 对每个候选点施加理想内法向点作用后得到的物体响应轨迹 |
+| unknown | 当前搜索预算不足以确认可行或不可行 |
+
+相关文件
+
+- [二维几何生成与双表示协议](2d-geometry-generation.md)
+- [单步模型架构](model_architecture.md)
+- [单步数据格式](data_format.md)
+- [主线进度](Project/flow-contact-5.3-goals.md)
+- [PushT Flow–Contact 可视化](pusht_flow_contact_viz.py)
+- [Adaptive Flow 搜索原型](Project/probes/adaptive_flow_probe.py)
+- [条件价值学习原型](Project/probes/adaptive_flow_learning_probe.py)
+- [四步加权单步评分实验（legacy 固定候选脚本）](adaptive_flow_weighted_eval.py)
+- [搜索深度实验](runs/adaptive-flow-depth/)
+- [Pilot 汇总](Project/assets/adaptive-flow-pilot.json)
+- [GRU sanity check](Project/assets/adaptive-flow-gru.json)
+
+---
+
+## 附录 A：单步 Contact score 与多步 value 的区别
+
+单步 baseline 的标签针对一个短 Flow。对候选点 \(i\)，设理想推动轨迹为 \(\hat g_i^0,\ldots,\hat g_i^K\)，参考短步为 \(g^\star\)。可用路径和终点联合误差得到单步质量
+
+$$
+E_i^\star=\min_t\max\left(
+\frac{D_{\mathrm{path}}(\hat g_i^{0:t},g^\star)}{\epsilon_p},
+\frac{d(\hat g_i^t,g^\star)}{\epsilon_g}
+\right),
+\qquad
+q_i=\exp\left(-\frac{(E_i^\star)^2}{2}\right).
+$$
+
+多步 Adaptive Flow 的 `value[s,a]` 则额外条件于已经输出的对齐前缀，并对后续 Contact、Blank 和推程做搜索。因而同一个点在不同前缀下可以有不同价值。两者都可以是连续分数，但不能把单步分数直接当成多步条件价值。
+
+## 附录 B：推荐的第一版默认参数
+
+| 参数 | 初值 | 说明 |
+|---|---:|---|
+| 基础弧长采样数 \(N_{\mathrm{base}}\) | 256 | 每个几何固定的基础边界采样数 |
+| 有效候选数 \(N_{\mathrm{valid}}\) | 可变 | 基础点加角点方向扩展候选 |
+| padding 上限 \(N_{\max}\) | 数据集配置 | batch 内所有样本填充到此长度 |
+| 角点方向步长 \(\Delta\phi\) | 30° | 生成方向候选的初始值，需做敏感性实验 |
+| Flow 窗口长度 \(H\) | 16 | 运行时最多执行 16 步，pilot 可保留 10 步样例 |
+| 理想响应最大子步 \(K\) | 300 | 可按形状尺度重新标定 |
+| 路径误差容差 | 1.5 px | 需做尺度归一化实验 |
+| 终点误差容差 | 1.0 px | 与路径误差分开报告 |
+| 搜索最大段数 | 8 | 先用于多段 pilot |
+| 搜索宽度 \(B\) | 4 | 宽度 8、16 做稳定性对照 |
+| 最小推程 | 5 个理想子步 | 避免无意义的极短段，同时保留 1 步对照 |
+
+这些数值是原型起点，不是已冻结的最终协议。任何改变都应写入数据版本，并重新生成受影响的标签。

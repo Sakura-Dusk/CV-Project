@@ -4,13 +4,13 @@
 
 ![Flow → Contact 模型架构](Project/assets/model-architecture.svg)
 
-本文定义与 [`data_format.md`](data_format.md) 对齐的第一版 Flow → Contact 模型。模型面向二维平面刚体，输入使用推动开始时的物体局部坐标，输出边界采样点上的 Contact score。
+本文定义与 [`data_format.md`](data_format.md) 对齐的第一版 Flow → Contact 模型。模型面向二维平面刚体，输入使用推动开始时的物体局部坐标，输出候选接触配置上的 Contact score。旧的固定 256 模型作为 legacy baseline 保留。
 
 本文只确定数据编码、网络结构和跨二维几何泛化所需的归纳偏置。训练数据按照 [`data_format.md`](data_format.md) 提供，训练损失和 `contact_score` 的具体变换 `g` 暂时单独确定。
 
 ## 1. 模型接口
 
-模型输入为一个 batch：
+legacy baseline 的模型输入为一个 batch：
 
 ```text
 points_local   [B, 256, 2]
@@ -20,34 +20,59 @@ flow_ref       [B, 256, 2]
 
 三个数组中的第 `i` 项始终对应同一个边界材料点。点沿物体轮廓按弧长顺序排列，位置、法向和 Flow 都使用推动开始时的物体坐标系。
 
-模型输出为：
+legacy baseline 的模型输出为：
 
 ```text
 contact_logits [B, 256]
 contact_score  [B, 256]
 ```
 
-每个边界点独立得到一个分数。模型只负责 Contact score 预测，不输出推动方向、推动距离、推动时间或机器人 action。Action 生成由后续工作单独负责。
+每个边界候选独立得到一个分数。模型只负责 Contact score 预测，不输出推动方向、推动距离、推动时间或机器人 action。Action 生成由后续工作单独负责。
+
+### 1.1 Adaptive Flow 的可变候选扩展
+
+Adaptive Flow 的新数据保持 256 个基础弧长采样点，并为角点额外增加方向候选。因此一条样本的有效候选数 `N_valid` 可以超过 256。为批处理设定固定上限 `N_max`，不足部分进行 padding，并增加
+
+```text
+candidate_mask [B, N_max]
+```
+
+输入输出变为
+
+```text
+points_local   [B, N_max, 2]
+normals_local  [B, N_max, 2]
+flow_ref       [B, N_max, 2]
+candidate_mask [B, N_max]
+contact_logits [B, N_max]
+contact_score  [B, N_max]
+```
+
+所有 padding 行都必须在损失、注意力、全局 pooling 和最终 argmax 中屏蔽。`N_valid` 由 `candidate_mask` 的有效数量确定。当前 `best.pt` 和现有实现固定使用 256 个点，不能直接用于这个可变候选格式，需要重新实现 mask 支持并重新训练。
+
+如果部分有效候选暂时没有可靠标签，训练接口还应接收可选的 `label_mask[B,N_max]`。监督掩码使用 `candidate_mask & label_mask`，推理时仍允许所有 `candidate_mask=1` 的候选参与排序。
+
+角点重复候选不能简单当作普通弧长序列插入。基础 256 个点保持循环边界邻接，额外方向候选通过所属角点的父节点与相邻基础点建立连接。数据可以额外保存 `parent_index` 和 `direction_id`，它们用于构造图邻接，不必作为模型的物理输入。
 
 ## 2. 总体结构
 
 ```text
-points_local, normals_local, flow_ref
+points_local, normals_local, flow_ref, candidate_mask
                 ↓
       几何和运动特征构造
                 ↓
       边界局部消息传递模块
                 ↓
-       256 个点级特征 h_i
+      N_max 个候选级特征 h_i
                 ↓
    全局 token + 边界图 Transformer
                 ↓
-       点级特征 h_i^global
+       候选级特征 h_i^global
        全局特征 g^global
                 ↓
        共享点级输出头
                 ↓
-       256 个 contact logits
+       N_max 个 contact logits
 ```
 
 主模型使用边界图和全局注意力共同编码物体。边界图负责局部形状和相邻材料点关系，全局 token 负责整条边界和整体 Flow 上下文。
@@ -97,7 +122,7 @@ curvature_i              1 维
 
 ### 4.1 边界图
 
-256 个点构成一个闭合边界图。每个点至少连接：
+基础 256 个弧长点构成一个闭合边界图。每个基础点至少连接：
 
 ```text
 prev(i)
@@ -135,7 +160,7 @@ EdgeConv block 2   → 128 维
 每层对相邻边特征使用共享 MLP，并对一个点的邻居消息做最大池化或注意力聚合。输出为：
 
 ```text
-H_local ∈ R^(B×256×128)
+H_local ∈ R^(B×N_max×128)
 ```
 
 局部聚合发生在每个点内部。它不会把 256 个点压缩成一个向量。
@@ -166,18 +191,18 @@ dropout           0.1
 Flow 差异
 ```
 
-模型不使用依赖采样起点的绝对 index embedding。每个点的 token 在 Transformer 中持续保留，因此全局编码不会丢失点级身份。全局 token 提供整条边界和完整 Flow 的上下文。
+模型不使用依赖采样起点的绝对 index embedding。每个候选的 token 在 Transformer 中持续保留，因此全局编码不会丢失候选级身份。Transformer 的 key padding mask 使用 `candidate_mask`，全局 token 的 pooling 也只读取有效候选。全局 token 提供整条边界和完整 Flow 的上下文。
 
 输出为：
 
 ```text
-H_global ∈ R^(B×256×128)
+H_global ∈ R^(B×N_max×128)
 G_global ∈ R^(B×128)
 ```
 
-## 6. 点级输出头
+## 6. 候选级输出头
 
-对每个点拼接点级特征和全局特征：
+对每个有效候选拼接候选级特征和全局特征：
 
 ```text
 z_i = [H_global[i], G_global]
@@ -192,10 +217,10 @@ z_i = [H_global[i], G_global]
 得到：
 
 ```text
-contact_logits ∈ R^(B×256)
+contact_logits ∈ R^(B×N_max)
 ```
 
-`contact_score` 根据当前固定的标签和输出约定计算。模型使用逐点输出，不对 256 个点做 softmax，因此多个点可以同时得到较高分数。
+`contact_score` 根据当前固定的标签和输出约定计算。模型使用逐候选输出，不对有效候选做 softmax，因此多个候选可以同时得到较高分数。padding 行在输出后强制屏蔽。
 
 ## 7. 跨二维几何泛化
 
@@ -206,7 +231,7 @@ contact_logits ∈ R^(B×256)
 ```text
 局部坐标
 外法向
-归一化弧长顺序
+归一化弧长顺序和候选父节点关系
 局部相邻关系
 点级目标位移
 ```
@@ -215,13 +240,14 @@ T 形、L 形、圆形和其他二维边界都使用相同的输入接口。
 
 ### 7.2 循环起点不变性
 
-弧长采样的起点不具有物理意义。训练时对以下字段同步执行随机循环移位：
+弧长采样的起点不具有物理意义。对基础 256 个弧长点，训练时对以下字段同步执行随机循环移位。角点扩展候选同时更新其 `parent_index` 和相关元数据：
 
 ```text
 points_local
 normals_local
 flow_ref
 contact_score
+candidate_mask
 ```
 
 这样模型依赖局部关系和整体形状，而不依赖某个固定采样 index。
@@ -254,10 +280,10 @@ contact_score
 第一版模型假设：
 
 1. 物体是单个二维平面刚体。
-2. 边界可以按弧长稳定采样 256 个点。
-3. 每个点在短 Flow 窗口内保持材料点身份。
-4. 外部数据为每个边界点提供一个接触分数。
-5. 一个边界点对应一个接触分数。
+2. 基础边界按弧长稳定采样 256 个点。
+3. 角点可以额外产生多个方向候选，样本有效候选数可以变化。
+4. 每个候选在短 Flow 窗口内保持材料点和作用方向身份。
+5. 外部数据为每个有效候选提供一个接触分数。
 
 多边界组件可以通过 `component_id` 和有效点 mask 扩展。多接触协同需要改变输出语义，当前模型只表示单个初始接触点的效用。
 
@@ -266,7 +292,8 @@ contact_score
 第一版建议固定：
 
 ```text
-N = 256
+N_base = 256
+N_max = 由数据集候选上限确定
 节点隐藏维度 = 128
 EdgeConv 层数 = 2
 Transformer 层数 = 3

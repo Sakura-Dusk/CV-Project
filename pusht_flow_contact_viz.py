@@ -1640,7 +1640,7 @@ def run_feedback_viewer(
                     visualizer.surface,
                     prediction,
                     epoch,
-                    float(env._get_coverage()),
+                    float(coverage_for_pose(env, env.goal_pose)),
                     planner,
                     score_scale=args.score_scale,
                 )
@@ -1859,7 +1859,7 @@ def run_feedback_viewer(
             "transit_margin": float(result.get("transit_margin", 0.0)),
             "transit_contacts": int(result.get("transit_contacts", 0)),
             "retreat_contacts": int(result.get("retreat_contacts", 0)),
-            "global_coverage": float(env._get_coverage()),
+            "global_coverage": float(coverage_for_pose(env, env.goal_pose)),
             "attempts": attempts,
         }
         print(json.dumps(summary, indent=2))
@@ -2130,7 +2130,7 @@ def run_feedback_viewer(
                 if result is None
                 else int(result.get("retreat_contacts", 0))
             ),
-            "global_coverage": float(env._get_coverage()),
+            "global_coverage": float(coverage_for_pose(env, env.goal_pose)),
             "attempts": attempts,
         }
         print(json.dumps(summary, indent=2))
@@ -2141,7 +2141,7 @@ def run_feedback_viewer(
     try:
         if args.auto_replan:
             for replan in range(1, max(1, args.max_replans) + 1):
-                coverage = float(env._get_coverage())
+                coverage = float(coverage_for_pose(env, env.goal_pose))
                 if coverage >= env.success_threshold:
                     print(
                         f"success coverage={coverage:.3f} "
@@ -2168,7 +2168,7 @@ def run_feedback_viewer(
                     break
                 present()
             print(
-                f"auto final coverage={float(env._get_coverage()):.3f}"
+                f"auto final coverage={float(coverage_for_pose(env, env.goal_pose)):.3f}"
             )
             if args.save_frame is not None:
                 save_frame(visualizer.surface, args.save_frame)
