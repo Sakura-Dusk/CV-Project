@@ -1,100 +1,38 @@
-# Flow → Contact / PushAny
+# PushT · Flow → Contact
 
-本仓库研究二维刚体推动中的接触选择。当前主线使用固定接触原语和逐点接触分数，执行器负责接近、法向短推、停止检查和重新观测。
+当前主实验在二维 PushT 环境中跟踪一条 BIT* 路径。模型为每个短 Flow 的候选接触点评分，规划器预演不同材料点的推动效果，决定每段的接触点和时长。圆形推杆沿法向推动物块，同一段可以跨过多个 Flow。
 
-## PushAny 多形状数据与 Gym
+## 运行主实验
 
-仓库包含 30 个完整采集形状，以及对应的响应库、短 flow 查询、覆盖率标签和 Gym 接口。正式数据位于 `data/pushany/mixed-v1/`。
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install .
-
-pushany-verify --data data/pushany/mixed-v1
-python examples/pushany_smoke.py \
-  --data data/pushany/mixed-v1 \
-  --output runs/pushany-smoke.json
-pushany-evaluate --data data/pushany/mixed-v1 \
-  --split test --policy geometry --output runs/geometry.json
-```
-
-`PushAnyContact-v0` 接收 `points_local`、`normals_local` 和 `flow_ref`，动作是 256 个候选接触点中的一个。一次动作执行一条固定法向短推，reward 是执行过程中的最大覆盖率。
-
-训练示例使用 `examples/pushany_train.py`，模型研究仍需在冻结的 validation/test 协议上进行。
+在仓库根目录使用现有的 `.venv-pusht` 环境。自动预测、推动并录制 MP4 只需运行
 
 ```bash
-python -m pip install '.[train]'
-python examples/pushany_train.py \
-  --data data/pushany/mixed-v1 \
-  --output runs/contact-model \
-  --epochs 20
-python examples/pushany_evaluate_model.py \
-  --data data/pushany/mixed-v1 \
-  --checkpoint runs/contact-model/model.pt \
-  --output runs/contact-model/test.json
+.venv-pusht/bin/python pusht_flow_contact_viz.py --auto-record
 ```
 
-自定义图形可以通过统一的导入、采集和标签命令接入。
+默认视频写入 `outputs/pusht_normal_seed0_<时间戳>.mp4`。可用 `--video PATH` 指定文件，`--headless` 关闭窗口，`--video-fps 100` 以仿真原速播放。默认录制帧率为 60 fps。
 
-```bash
-pushany-import --input examples/pushany_inputs/ring.svg --output runs/ring
-pushany-collect --asset runs/ring --output runs/ring-bank
-pushany-labels --bank runs/ring-bank --output runs/ring-labels --split train
-```
+| 目的 | 命令 |
+|---|---|
+| 手动查看预测和推动 | `.venv-pusht/bin/python pusht_flow_contact_viz.py` |
+| 仅检查模型和规划器 | `.venv-pusht/bin/python pusht_flow_contact_viz.py --headless --once` |
+| 无窗口执行闭环 | `.venv-pusht/bin/python pusht_flow_contact_viz.py --headless --auto-replan` |
+| 直接施力对照 | `.venv-pusht/bin/python pusht_flow_contact_viz.py --headless --auto-replan --push-backend force` |
 
-## PushT T 形固定响应库
+手动模式按 `P` 预览计划，`E` 执行，`R` 重置，`Esc` 退出。默认使用 `--env feedback --flow-planner generator --adaptive-policy trajectory --push-backend normal`。推杆预接触安全余量为 4 px，可用 `--push-safety-margin` 调整。
 
-固定 T 响应库用于局部单步实验和历史闭环结果。当前推荐使用多推距检索后端。
+## 环境、数据和权重
 
-```bash
-python pusht_web.py \
-  --backend lookup-multiscale \
-  --port 8874 \
-  --seed 0
+- 可视化环境的基础依赖见 [requirements-pusht.txt](requirements-pusht.txt)。默认 BIT* 还需要 Open3D 和编译好的 [object_planner_py](third_party/Receding-Horizon-Pushing/third_part/new_object_planner/README.md)。安装步骤见[环境配置](REMOTE_TRAINING.md#7-接入-pusht-可视化)。
+- 默认权重为 `outputs/flow_contact_ddp_4gpu_bs32/best.pt`，几何模板为 `train/sample_000.npz`。`outputs/` 不随 Git 分发。可用 `--checkpoint` 和 `--geometry-template` 指定自己的文件。旧权重 `outputs/flow_contact/best.pt` 的输入为 12 个特征，无法直接加载到现有的 14 特征编码器。
+- `train_contact.py` 读取 `train/` 下的 NPZ。训练和可视化可以使用不同环境。参阅[训练与评测](TRAINING.md)、[远程训练](REMOTE_TRAINING.md)、[数据格式](data_format.md)和[模型结构](model_architecture.md)。
 
-python pusht_headless.py \
-  --backend lookup-multiscale \
-  --seed 0 \
-  --replans 3
-```
+## 代码与实验记录
 
-浏览器中按 `P` 预览一次参考 flow，按 `E` 执行一次推动，按 `A` 连续重规划，按 `R` 重置，按 `S` 保存轨迹。`lookup-multiscale` 联合检索 64 个接触位置、2/5/10/20 px 推距和 hold，并在物理子步中检查首次到达和停止后的稳定性。
-
-固定 20 px 的 `lookup` 后端保留作历史对照。历史实验资产保留在 data/flow_contact/ 和 runs/，当前主线进度见 [5.3 目标总览](Project/flow-contact-5.3-goals.md)。
-
-## Flow → Contact 模型可视化
-
-T 形模型使用 `train_contact.py` 在 3000 条训练样本上训练。可视化入口读取 `outputs/flow_contact/best.pt`，显示逐点接触分数热区。
-
-```bash
-python pusht_flow_contact_viz.py \
-  --checkpoint outputs/flow_contact/best.pt \
-  --flow-planner generator
-```
-
-`--flow-planner generator` 使用数据生成器约定的 BIT* 短 flow。需要使用旧式 body 原点规划时可以选择 `--flow-planner bitstar`。两者都只生成参考 flow，接触选择和执行由当前模型或固定后端完成。
-
-## Feedback 物理基线
-
-`feedback_pusht_baseline.py` 是 PushT 的物理控制基线。它使用 Family-of-Modes MPC 评估候选接触并执行短步目标。它用于控制和物理可行性对照，不作为当前 PushAny 模型入口。
-
-```bash
-python feedback_pusht_baseline.py \
-  --episodes 1 \
-  --seed 0 \
-  --max-steps 200 \
-  --max-replans 30 \
-  --steps-per-flow 40
-```
-
-## 依赖与文档
-
-- `pyproject.toml` 定义 PushAny Gym 的可安装包和命令。
-- `PUSHANY_README.md` 记录数据加载、Gym、评测和重建流程。
-- `TRAINING.md` 记录 T 形 Flow → Contact 模型训练。
-- `REMOTE_TRAINING.md` 记录远程训练环境和 checkpoint 评估。
-- `Project/flow-contact-5.3-goals.md` 记录 PushAny 阶段进度。
-
-可选 BIT* flow planner 需要 Open3D 和本仓库附带的 planner 源码。它只负责生成物体短 flow，不提供接触点、方向或推距预测。
+| 内容 | 入口 |
+|---|---|
+| 模型 Flow 和控制参考步、换点与重规划 | [规划说明](adaptive-flow-planning.md) · [实现](adaptive_force_trajectory.py) |
+| 接触筛选、推杆跟踪、直接施力和诊断字段 | [控制层设计](Project/control-layer-implementation.md) · [推杆实现](adaptive_pusher.py) · [候选筛选](adaptive_contact_reachability.py) |
+| 生成器与几何 | [Flow 采样](pusht_generator/pusht_generator/generate.py) · [几何工具](flow_contact_generator/) · [多形状协议](2d-geometry-generation.md) |
+| PushAny 多形状数据、Gym、训练和评测 | [PushAny 使用手册](PUSHANY_README.md) |
+| Lookup、Multiscale、四步窗口与阶段记录 | [历史实验索引](archive/README.md) |

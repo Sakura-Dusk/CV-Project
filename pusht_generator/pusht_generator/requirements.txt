@@ -1,0 +1,7 @@
+numpy==1.26.4
+scipy==1.14.1
+pymunk==6.11.1
+gymnasium==1.4.0
+shapely==2.1.1
+pygame==2.6.1
+opencv-python-headless==4.11.0.86

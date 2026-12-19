@@ -67,6 +67,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--max-steps", type=int, default=40)
     parser.add_argument("--safety-margin", type=float, default=8.0)
+    parser.add_argument("--contact-tolerance", type=float, default=3.0)
     parser.add_argument(
         "--top-k",
         type=int,
@@ -261,6 +262,7 @@ def main() -> None:
                 visualizer=visualizer,
                 replan_index=1,
                 contact_override=candidate,
+                contact_tolerance_pixels=args.contact_tolerance,
             )
             attempts.append(
                 {
@@ -270,6 +272,7 @@ def main() -> None:
                     "status": str(result["status"]),
                     "steps": int(result["steps"]),
                     "short_coverage": float(result["short_coverage"]),
+                    "contact_error": float(result.get("contact_error", 0.0)),
                 }
             )
             if result["status"] not in (

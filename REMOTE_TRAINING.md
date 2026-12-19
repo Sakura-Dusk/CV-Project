@@ -12,13 +12,14 @@
 | 可视化 | `pusht_flow_contact_viz.py` |
 | 训练数据 | `train/` 中的 NPZ 文件 |
 
-每条样本包含四个数组：
+每条样本包含五个数组：
 
 ```text
-points_local   [256, 2] float32
-normals_local  [256, 2] float32
-flow_ref       [256, 2] float32
-contact_score  [256]    float32
+points_local    [400, 2] float32
+normals_local   [400, 2] float32
+flow_ref        [400, 2] float32
+candidate_mask  [400]    bool
+contact_score   [400]    float32
 ```
 
 训练数据和 `training_example/` 默认被 `.gitignore` 排除。远程主机需要单独传输数据。
@@ -118,7 +119,25 @@ CUDA_VISIBLE_DEVICES=0 python train_contact.py \
   --num-workers 4
 ```
 
-当前脚本是单进程单卡训练。模型约 50.8 万个可训练参数，4 张 A40 不需要做数据并行。若要比较不同随机种子或损失，可以让每个 GPU 使用独立的 `--output-dir`。
+当前脚本支持单进程单卡和 `torchrun` 多进程 DistributedDataParallel。当前模型约 143.5 万个可训练参数。单卡模式下 `--batch-size` 是单卡 batch size。DDP 模式下它是每张 GPU 的 batch size，全局 batch size 等于它乘以进程数。每个训练进程绑定一张 GPU，只有 rank 0 保存 checkpoint 和汇总日志。
+
+多卡训练示例：
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun \
+  --standalone \
+  --nproc_per_node=4 \
+  train_contact.py \
+  --data-dir train \
+  --output-dir checkpoints/flow_contact_ddp \
+  --epochs 200 \
+  --batch-size 8 \
+  --device cuda \
+  --amp \
+  --num-workers 2
+```
+
+启动前应确认所选 GPU 没有被其他任务占用。若只使用一张 GPU，继续使用普通 `python train_contact.py` 命令即可。
 
 默认训练设置如下：
 
@@ -152,22 +171,25 @@ python train_contact.py \
 
 ## 7. 接入 PushT 可视化
 
-可视化需要单独的 PushT 依赖环境，避免替换训练环境中的 GPU 版 PyTorch：
+建议用独立的 PushT 环境运行可视化，以免替换训练环境中的 GPU 版 PyTorch。默认 BIT* 规划器还依赖 Open3D 和 `object_planner_py`。编译后者需要 C++ 工具链、Python 开发头文件和 Eigen3。已有 `.venv-pusht` 时可跳过安装。
 
 ```bash
 python3 -m venv .venv-pusht
 source .venv-pusht/bin/activate
-pip install -r requirements-pusht.txt
+python -m pip install -r requirements-pusht.txt open3d==0.19.0
+python -m pip install ./third_party/Receding-Horizon-Pushing/third_part/new_object_planner
 ```
 
-使用已训练 checkpoint 运行 Flow → Contact 热图可视化：
+用训练输出目录中的权重运行一次无窗口预测，再执行自动推动并录制视频。请将路径换成相应训练任务的 `best.pt`。
 
 ```bash
-python pusht_flow_contact_viz.py \
+python pusht_flow_contact_viz.py --headless --once \
+  --checkpoint checkpoints/flow_contact/best.pt
+python pusht_flow_contact_viz.py --headless --auto-record \
   --checkpoint checkpoints/flow_contact/best.pt
 ```
 
-无图形界面时按脚本帮助中的 headless 或视频参数运行。当前可视化展示的是 BIT* 生成的短 flow、模型预测的接触分数和候选点热区，Action 执行仍由独立的 PushT 流程负责。
+不指定 `--checkpoint` 时脚本读取 `outputs/flow_contact_ddp_4gpu_bs32/best.pt`。详见[主实验入口](README.md)和[控制层设计](Project/control-layer-implementation.md)。
 
 ## 8. 常见问题
 

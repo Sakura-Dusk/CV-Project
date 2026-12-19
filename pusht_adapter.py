@@ -865,11 +865,52 @@ class PushTContactEnv(PushTEnv):
         self._active_step += 1
         return result
 
+    def step_substep(
+        self,
+        action: Iterable[float],
+        *,
+        exact_target: bool = False,
+    ) -> None:
+        """Advance exactly one physics substep toward a target position.
+
+        PushT's public ``step`` holds one target for several physics
+        substeps.  Fixed-contact control needs to rebuild that target after
+        every substep as the body rotates, so the controller uses this small
+        execution primitive during a push.  Transit and legacy callers keep
+        using ``step`` unchanged.
+        """
+
+        action_array = np.asarray(action, dtype=np.float64)
+        if action_array.shape != (2,) or not np.isfinite(action_array).all():
+            raise ValueError("action must be a finite 2-D target position")
+        current_position = np.asarray(self.agent.position, dtype=np.float64)
+        if exact_target:
+            # The PushT agent is a kinematic circular body.  During fixed
+            # contact the usual PD update introduces a position lag.  That
+            # lag changes the line from the pusher centre to the selected
+            # material point and is especially harmful at corners.  Prescribe
+            # the velocity that reaches this substep target exactly instead.
+            if self.agent.body_type != pymunk.Body.KINEMATIC:
+                raise RuntimeError("exact_target requires a kinematic pusher")
+            self.agent.velocity = tuple(
+                (action_array - current_position) / max(float(self.dt), 1e-8)
+            )
+        else:
+            velocity = np.asarray(self.agent.velocity, dtype=np.float64)
+            acceleration = self.k_p * (
+                action_array - current_position
+            ) - self.k_v * velocity
+            self.agent.velocity = tuple(velocity + acceleration * self.dt)
+        self.space.step(self.dt)
+        self.state_history.append(self.get_obs().copy())
+        self.action_history.append(action_array.astype(np.float32).copy())
+        self._active_step += 1
+
     def current_pose(self) -> np.ndarray:
         return pose_from_env(self)
 
     def save_episode(self, path: str | Path) -> None:
-        """Save the current trajectory and contact events as a portable npz."""
+        """Save trajectory, contact events, and optional direct-force trace."""
 
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -889,12 +930,19 @@ class PushTContactEnv(PushTEnv):
             )
         else:
             contacts = np.empty((0, 8), dtype=np.float32)
+        direct_force = np.asarray(
+            getattr(self, "direct_force_history", []),
+            dtype=np.float32,
+        )
+        if direct_force.size == 0:
+            direct_force = np.empty((0, 7), dtype=np.float32)
 
         np.savez_compressed(
             path,
             states=np.asarray(self.state_history, dtype=np.float32),
             actions=np.asarray(self.action_history, dtype=np.float32),
             contacts=contacts,
+            direct_force=direct_force,
         )
 
 

@@ -19,6 +19,29 @@ label_mask       [N_max]      # 可选，1 表示该候选有可靠标签
 
 `candidate_mask` 解决不同几何的候选数量不同。它必须同时作用于 loss、attention、pooling 和最终选点。`label_mask` 的含义不同，它用于保留候选但暂时跳过未知或质量不合格的标签。一个候选可以是有效的而暂时没有监督，此时 `candidate_mask=1` 且 `label_mask=0`。
 
+### 推杆可达性预处理字段
+
+对于已经确定推杆形状和尺寸的执行配置，可以在每个几何资产上单独运行
+`adaptive_contact_reachability.py`。它沿用全部基础候选和角点扩展候选，检查
+圆形推杆能否从无界外部自由空间接近，并且在目标候选处发生第一次接触。
+
+```text
+reachability_mask    [N_max]      # 1 表示当前推杆配置可执行，0 表示不可达
+unreachable_reason   [N_max]      # 不可达原因；可达行为 reachable
+precontact_centers   [N_max, 2]   # p + (r + gap) * outward_normal
+touch_centers        [N_max, 2]   # p + r * outward_normal
+precontact_region    [N_max]      # external / enclosed_free_space / obstacle
+```
+
+`candidate_mask` 和 `reachability_mask` 语义独立。不可达候选仍然保留在候选表中，
+不会被改写成 Contact 负标签，也不会因为推杆参数改变而重新编号。Contact 模型
+可以继续只使用 `candidate_mask`，Action 选点时再将两个掩码取交集。更换推杆
+半径、间隙或推杆形状后，应重新计算这组字段。
+
+当前实现的推杆是局部坐标中的圆盘，判定包含有限半径配置空间、外部自由空间
+连通性、预接触到接触点的直线接近，以及目标点处的相邻边多接触检查。它是
+Action 侧的几何可执行性元数据，和数据生成阶段的理想点法向作用保持分离。
+
 角点方向展开的元数据建议另存为 `parent_index[N_max]`、`corner_id[N_max]` 和 `direction_id[N_max]`。它们用于恢复候选和基础边界之间的关系，可以不作为物理输入。padding 行的元数据填 `-1`。
 
 这里的 256 只约束基础弧长采样数。若一个角点的方向集合为 \(\mathcal D_c\)，则追加候选数由该集合决定。推荐基础采样避开精确顶点，角点方向候选单独追加，此时
@@ -55,7 +78,7 @@ $$
 
 **问题定义**　给定一个静止的二维刚体和一个短步目标，选择圆形推杆首先应当接触的边界位置。分数表示从该处正确建立单点接触后，沿初始内法向直推，在规定行程内能观察到的最高目标覆盖率。接触点可以在推动中自然变化。
 
-本节定义下一版采集和监督规则。[实验进度第 10 节](Project/flow-contact-5.3-goals.md#10-初始接触点评分与数据质量)记录现有数据的复核结果。`mixed-v1` 的生成代码和标签仍沿用原规则。旧 PushT 的四字段格式保留在文末。
+本节定义下一版采集和监督规则。[实验进度第 10 节](archive/pushany/flow-contact-5.3-goals.md#10-初始接触点评分与数据质量)记录现有数据的复核结果。`mixed-v1` 的生成代码和标签仍沿用原规则。旧 PushT 的四字段格式保留在文末。
 
 ### 1. 模型接口与坐标
 

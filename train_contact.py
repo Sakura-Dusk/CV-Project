@@ -9,10 +9,22 @@ Example:
         --batch-size 32 \
         --device cuda
 
+Multi-GPU example, where ``--batch-size`` is per GPU:
+
+    CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun \
+        --standalone --nproc_per_node=4 train_contact.py \
+        --data-dir train \
+        --output-dir checkpoints/flow_contact_ddp \
+        --epochs 200 \
+        --batch-size 8 \
+        --device cuda \
+        --amp
+
 The data reader and model are intentionally independent of the downstream
 Action generator. This script only learns the per-candidate Contact score
 defined by ``data_format.md``. Padding candidates are excluded with
-``candidate_mask``.
+``candidate_mask``. ``torchrun`` automatically enables DistributedDataParallel
+when ``WORLD_SIZE`` is greater than one.
 """
 
 from __future__ import annotations
@@ -20,6 +32,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict
 import json
+import os
 from pathlib import Path
 import random
 from contextlib import nullcontext
@@ -27,8 +40,11 @@ from typing import Any, Iterable
 
 import numpy as np
 import torch
+import torch.distributed as distributed
 from torch import Tensor, nn
+from torch.nn.parallel import DistributedDataParallel
 from torch.utils.data import DataLoader, Subset
+from torch.utils.data.distributed import DistributedSampler
 
 from contact_dataset import ContactNPZDataset, collate_contact_samples_torch
 from models import FlowContactModel, FlowContactModelConfig
@@ -116,6 +132,40 @@ def choose_device(requested: str) -> torch.device:
     return torch.device(requested)
 
 
+def initialize_distributed(
+    requested: str,
+) -> tuple[torch.device, int, int, int, bool]:
+    """Initialize optional torchrun state and return device metadata."""
+
+    world_size = int(os.environ.get("WORLD_SIZE", "1"))
+    distributed_run = world_size > 1
+    if not distributed_run:
+        return choose_device(requested), 0, 0, 1, False
+
+    if not distributed.is_available():
+        raise RuntimeError("DDP was requested but torch.distributed is unavailable")
+    rank = int(os.environ["RANK"])
+    local_rank = int(os.environ["LOCAL_RANK"])
+    if requested == "auto":
+        requested = "cuda" if torch.cuda.is_available() else "cpu"
+    if requested == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("DDP requested CUDA, but CUDA is unavailable")
+        torch.cuda.set_device(local_rank)
+        device = torch.device("cuda", local_rank)
+        backend = "nccl"
+    else:
+        device = torch.device("cpu")
+        backend = "gloo"
+    distributed.init_process_group(backend=backend, rank=rank, world_size=world_size)
+    return device, rank, local_rank, world_size, True
+
+
+def cleanup_distributed(distributed_run: bool) -> None:
+    if distributed_run and distributed.is_initialized():
+        distributed.destroy_process_group()
+
+
 def make_grad_scaler(enabled: bool) -> Any:
     """Create a CUDA GradScaler across supported PyTorch API versions."""
 
@@ -174,6 +224,10 @@ def build_loaders(
     *,
     batch_size: int,
     num_workers: int,
+    distributed_run: bool = False,
+    rank: int = 0,
+    world_size: int = 1,
+    seed: int = 0,
 ) -> tuple[DataLoader, DataLoader, DataLoader]:
     common = {
         "batch_size": batch_size,
@@ -183,9 +237,22 @@ def build_loaders(
     }
     if num_workers > 0:
         common["persistent_workers"] = True
+    train_subset = Subset(dataset, train_indices)
+    train_sampler = (
+        DistributedSampler(
+            train_subset,
+            num_replicas=world_size,
+            rank=rank,
+            shuffle=True,
+            seed=seed,
+        )
+        if distributed_run
+        else None
+    )
     train_loader = DataLoader(
-        Subset(dataset, train_indices),
-        shuffle=True,
+        train_subset,
+        shuffle=train_sampler is None,
+        sampler=train_sampler,
         **common,
     )
     val_loader = DataLoader(
@@ -479,6 +546,32 @@ def run_epoch(
     return metrics
 
 
+def aggregate_distributed_metrics(
+    metrics: dict[str, float],
+    world_size: int,
+    rank: int,
+) -> dict[str, float]:
+    """Average scalar epoch metrics across DDP workers on rank 0."""
+
+    if world_size <= 1:
+        return metrics
+    gathered: list[dict[str, float] | None] = [None] * world_size
+    distributed.all_gather_object(gathered, metrics)
+    if rank != 0:
+        return metrics
+    keys = metrics.keys()
+    return {
+        key: float(np.mean([float(item[key]) for item in gathered if item is not None]))
+        for key in keys
+    }
+
+
+def broadcast_float(value: float, device: torch.device, src: int = 0) -> float:
+    tensor = torch.tensor([value], dtype=torch.float64, device=device)
+    distributed.broadcast(tensor, src=src)
+    return float(tensor.item())
+
+
 def save_json(path: Path, value: Any) -> None:
     path.write_text(
         json.dumps(value, indent=2, ensure_ascii=False, default=str) + "\n"
@@ -514,140 +607,209 @@ def main() -> None:
     args = parse_args()
     if args.epochs <= 0 or args.batch_size <= 0:
         raise ValueError("epochs and batch_size must be positive")
-    set_seed(args.seed)
-    device = choose_device(args.device)
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-
-    dataset = ContactNPZDataset(args.data_dir)
-    train_indices, val_indices, test_indices = split_indices(
-        len(dataset),
-        args.val_ratio,
-        args.test_ratio,
-        args.seed,
+    device, rank, local_rank, world_size, distributed_run = initialize_distributed(
+        args.device
     )
-    train_loader, val_loader, test_loader = build_loaders(
-        dataset,
-        train_indices,
-        val_indices,
-        test_indices,
-        batch_size=args.batch_size,
-        num_workers=args.num_workers,
-    )
+    main_process = rank == 0
+    try:
+        set_seed(args.seed)
+        args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    model = make_model(dataset.point_count, args).to(device)
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=args.learning_rate,
-        weight_decay=args.weight_decay,
-    )
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer,
-        mode="min",
-        factor=0.5,
-        patience=10,
-        min_lr=1e-6,
-    )
-    scaler = make_grad_scaler(bool(args.amp and device.type == "cuda"))
-
-    split_info = {
-        "train": train_indices,
-        "validation": val_indices,
-        "test": test_indices,
-        "sample_ids": dataset.sample_ids(),
-    }
-    save_json(args.output_dir / "split.json", split_info)
-    saved_args = serializable_args(args)
-    save_json(args.output_dir / "args.json", saved_args)
-    save_json(
-        args.output_dir / "model_config.json",
-        asdict(model.config),
-    )
-
-    if args.checkpoint is not None:
-        checkpoint = load_checkpoint(args.checkpoint, device)
-        model.load_state_dict(checkpoint["model_state_dict"])
-        with torch.no_grad():
-            test_metrics = run_epoch(
-                model,
-                test_loader,
-                device,
-                optimizer=None,
-                scaler=scaler,
-                args=args,
-            )
-        print(json.dumps({"test": test_metrics}, indent=2))
-        save_json(args.output_dir / "test_metrics.json", test_metrics)
-        return
-
-    best_value = float("inf")
-    best_epoch = -1
-    epochs_without_improvement = 0
-    history: list[dict[str, Any]] = []
-
-    for epoch in range(1, args.epochs + 1):
-        train_metrics = run_epoch(
-            model,
-            train_loader,
-            device,
-            optimizer=optimizer,
-            scaler=scaler,
-            args=args,
+        dataset = ContactNPZDataset(args.data_dir)
+        train_indices, val_indices, test_indices = split_indices(
+            len(dataset),
+            args.val_ratio,
+            args.test_ratio,
+            args.seed,
         )
-        with torch.no_grad():
-            val_metrics = run_epoch(
+        train_loader, val_loader, test_loader = build_loaders(
+            dataset,
+            train_indices,
+            val_indices,
+            test_indices,
+            batch_size=args.batch_size,
+            num_workers=args.num_workers,
+            distributed_run=distributed_run,
+            rank=rank,
+            world_size=world_size,
+            seed=args.seed,
+        )
+
+        model = make_model(dataset.point_count, args).to(device)
+        if distributed_run:
+            model = DistributedDataParallel(
                 model,
-                val_loader,
-                device,
-                optimizer=None,
-                scaler=scaler,
-                args=args,
+                device_ids=[local_rank] if device.type == "cuda" else None,
+                output_device=local_rank if device.type == "cuda" else None,
             )
-        scheduler.step(val_metrics["loss"])
-        record = {
-            "epoch": epoch,
-            "learning_rate": optimizer.param_groups[0]["lr"],
-            "train": train_metrics,
-            "validation": val_metrics,
+        model_for_io = model.module if distributed_run else model
+        optimizer = torch.optim.AdamW(
+            model.parameters(),
+            lr=args.learning_rate,
+            weight_decay=args.weight_decay,
+        )
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer,
+            mode="min",
+            factor=0.5,
+            patience=10,
+            min_lr=1e-6,
+        )
+        scaler = make_grad_scaler(bool(args.amp and device.type == "cuda"))
+
+        split_info = {
+            "train": train_indices,
+            "validation": val_indices,
+            "test": test_indices,
+            "sample_ids": dataset.sample_ids(),
         }
-        history.append(record)
-        print(json.dumps(record, ensure_ascii=False))
-
-        if val_metrics["loss"] < best_value:
-            best_value = val_metrics["loss"]
-            best_epoch = epoch
-            epochs_without_improvement = 0
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "validation_metrics": val_metrics,
-                    "model_config": asdict(model.config),
-                    "args": saved_args,
-                },
-                args.output_dir / "best.pt",
+        saved_args = serializable_args(args)
+        if main_process:
+            save_json(args.output_dir / "split.json", split_info)
+            save_json(args.output_dir / "args.json", saved_args)
+            save_json(
+                args.output_dir / "model_config.json",
+                asdict(model_for_io.config),
             )
-        else:
-            epochs_without_improvement += 1
 
-        if epochs_without_improvement >= args.patience:
-            print(f"early stopping at epoch {epoch}, best epoch {best_epoch}")
-            break
+        if args.checkpoint is not None:
+            if distributed_run:
+                raise ValueError(
+                    "--checkpoint evaluation should be run without torchrun"
+                )
+            checkpoint = load_checkpoint(args.checkpoint, device)
+            model_for_io.load_state_dict(checkpoint["model_state_dict"])
+            with torch.no_grad():
+                test_metrics = run_epoch(
+                    model_for_io,
+                    test_loader,
+                    device,
+                    optimizer=None,
+                    scaler=scaler,
+                    args=args,
+                )
+            print(json.dumps({"test": test_metrics}, indent=2))
+            save_json(args.output_dir / "test_metrics.json", test_metrics)
+            return
 
-    checkpoint = load_checkpoint(args.output_dir / "best.pt", device)
-    model.load_state_dict(checkpoint["model_state_dict"])
-    with torch.no_grad():
-        test_metrics = run_epoch(
-            model,
-            test_loader,
-            device,
-            optimizer=None,
-            scaler=scaler,
-            args=args,
-        )
-    save_json(args.output_dir / "history.json", history)
-    save_json(args.output_dir / "test_metrics.json", test_metrics)
-    print(json.dumps({"best_epoch": best_epoch, "test": test_metrics}, indent=2))
+        best_value = float("inf")
+        best_epoch = -1
+        epochs_without_improvement = 0
+        history: list[dict[str, Any]] = []
+
+        for epoch in range(1, args.epochs + 1):
+            if isinstance(train_loader.sampler, DistributedSampler):
+                train_loader.sampler.set_epoch(epoch)
+            train_metrics_local = run_epoch(
+                model,
+                train_loader,
+                device,
+                optimizer=optimizer,
+                scaler=scaler,
+                args=args,
+            )
+            train_metrics = aggregate_distributed_metrics(
+                train_metrics_local,
+                world_size,
+                rank,
+            )
+            if distributed_run:
+                distributed.barrier()
+
+            if main_process:
+                with torch.no_grad():
+                    val_metrics = run_epoch(
+                        model_for_io,
+                        val_loader,
+                        device,
+                        optimizer=None,
+                        scaler=scaler,
+                        args=args,
+                    )
+                val_loss = val_metrics["loss"]
+            else:
+                val_metrics = None
+                val_loss = 0.0
+
+            if distributed_run:
+                val_loss = broadcast_float(val_loss, device)
+            scheduler.step(val_loss)
+
+            stop_training = False
+            if main_process:
+                assert val_metrics is not None
+                record = {
+                    "epoch": epoch,
+                    "learning_rate": optimizer.param_groups[0]["lr"],
+                    "train": train_metrics,
+                    "validation": val_metrics,
+                }
+                history.append(record)
+                print(json.dumps(record, ensure_ascii=False), flush=True)
+
+                if val_loss < best_value:
+                    best_value = val_loss
+                    best_epoch = epoch
+                    epochs_without_improvement = 0
+                    torch.save(
+                        {
+                            "epoch": epoch,
+                            "model_state_dict": model_for_io.state_dict(),
+                            "optimizer_state_dict": optimizer.state_dict(),
+                            "validation_metrics": val_metrics,
+                            "model_config": asdict(model_for_io.config),
+                            "args": saved_args,
+                        },
+                        args.output_dir / "best.pt",
+                    )
+                else:
+                    epochs_without_improvement += 1
+                stop_training = epochs_without_improvement >= args.patience
+                if stop_training:
+                    print(
+                        f"early stopping at epoch {epoch}, "
+                        f"best epoch {best_epoch}",
+                        flush=True,
+                    )
+
+            if distributed_run:
+                stop_tensor = torch.tensor(
+                    [int(stop_training)],
+                    dtype=torch.int64,
+                    device=device,
+                )
+                distributed.broadcast(stop_tensor, src=0)
+                stop_training = bool(stop_tensor.item())
+                distributed.barrier()
+            if stop_training:
+                break
+
+        if distributed_run:
+            distributed.barrier()
+        if main_process:
+            checkpoint = load_checkpoint(args.output_dir / "best.pt", device)
+            model_for_io.load_state_dict(checkpoint["model_state_dict"])
+            with torch.no_grad():
+                test_metrics = run_epoch(
+                    model_for_io,
+                    test_loader,
+                    device,
+                    optimizer=None,
+                    scaler=scaler,
+                    args=args,
+                )
+            save_json(args.output_dir / "history.json", history)
+            save_json(args.output_dir / "test_metrics.json", test_metrics)
+            print(
+                json.dumps(
+                    {"best_epoch": best_epoch, "test": test_metrics},
+                    indent=2,
+                )
+            )
+        if distributed_run:
+            distributed.barrier()
+    finally:
+        cleanup_distributed(distributed_run)
 
 
 if __name__ == "__main__":

@@ -18,10 +18,11 @@ train/
 每个 NPZ 必须包含：
 
 ```text
-points_local   [256, 2] float32
-normals_local  [256, 2] float32
-flow_ref       [256, 2] float32
-contact_score  [256]    float32
+points_local    [400, 2] float32
+normals_local   [400, 2] float32
+flow_ref        [400, 2] float32
+candidate_mask  [400]    bool
+contact_score   [400]    float32
 ```
 
 文件编号可以使用不同位数。读取器按末尾数字进行自然排序。
@@ -50,6 +51,21 @@ python train_contact.py \
   --device cuda \
   --amp \
   --num-workers 4
+```
+
+多 GPU 训练使用 DistributedDataParallel。`--batch-size` 表示每张 GPU 的
+batch size：
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun \
+  --standalone --nproc_per_node=4 train_contact.py \
+  --data-dir train \
+  --output-dir checkpoints/flow_contact_ddp \
+  --epochs 200 \
+  --batch-size 8 \
+  --device cuda \
+  --amp \
+  --num-workers 2
 ```
 
 默认使用 Smooth L1 分数回归损失。可以选择：
@@ -135,11 +151,11 @@ top-1 regret
 
 ## 模型参数
 
-当前 `FlowContactModel` 使用边界 EdgeConv 和相对几何 Transformer，共有约 50.8 万个可训练参数。模型输出：
+当前 `FlowContactModel` 使用拓扑优先边界图、EdgeConv 和相对几何 Transformer，共有 1,434,745 个可训练参数。模型输出：
 
 ```text
-contact_logits [B,256]
-contact_score  [B,256]
+contact_logits [B,400]
+contact_score  [B,400]
 ```
 
 ## 冒烟测试

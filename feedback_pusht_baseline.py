@@ -9,6 +9,7 @@ paper's contact-frame velocity command into PushT's target-position action.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,6 +17,7 @@ import cvxpy as cp
 from gym_pusht.envs.pusht import pymunk_to_shapely
 import numpy as np
 import pygame
+import pymunk
 
 from pusht_adapter import (
     BoundaryFace,
@@ -127,6 +129,23 @@ class PushTFeedbackEnv(PushTContactEnv):
             np.array([512.0, 512.0, np.pi / 4.0], dtype=np.float32),
         )
         super().__init__(*args, **kwargs)
+
+
+class PushTDirectForceEnv(PushTFeedbackEnv):
+    """Feedback workspace with the kinematic pusher removed from physics.
+
+    The detached ``agent`` body is kept as an observation-compatible placeholder
+    because the base Gym environment exposes its position in the state
+    observation.  Direct-force execution never advances or collides this body.
+    """
+
+    direct_force_mode = True
+
+    def _setup(self) -> None:
+        super()._setup()
+        self.direct_force_history: list[list[float]] = []
+        if self.agent in self.space.bodies:
+            self.space.remove(*self.agent.shapes, self.agent)
 
 
 class VisualizationStopped(RuntimeError):
@@ -264,6 +283,8 @@ class FeedbackVisualizer:
         replan_index: int = 0,
         mpc_step: int = 0,
         present: bool = True,
+        draw_overlay: Callable[[pygame.Surface], None] | None = None,
+        video_frames: int = 1,
     ) -> None:
         if self.surface is None:
             return
@@ -301,9 +322,10 @@ class FeedbackVisualizer:
         )
         self._draw_line_path(transit_path, (30, 180, 190), 3)
 
-        for event in self.env.contact_events[-40:]:
-            point = tuple(np.round(event.point).astype(int))
-            pygame.draw.circle(self.surface, (245, 150, 30), point, 4, 2)
+        if getattr(self.env, "show_contact_trail", True):
+            for event in self.env.contact_events[-40:]:
+                point = tuple(np.round(event.point).astype(int))
+                pygame.draw.circle(self.surface, (245, 150, 30), point, 4, 2)
 
         if planned_contact is not None:
             point = tuple(np.round(planned_contact).astype(int))
@@ -323,14 +345,15 @@ class FeedbackVisualizer:
                 3,
             )
 
-        agent_point = np.asarray(self.env.agent.position, dtype=np.float32)
-        agent_xy = tuple(np.round(agent_point).astype(int))
-        radius = int(round(float(next(iter(self.env.agent.shapes)).radius)))
-        pygame.draw.circle(self.surface, (45, 100, 220), agent_xy, radius)
-        if predicted_agent_target is not None:
-            target_xy = tuple(np.round(predicted_agent_target).astype(int))
-            pygame.draw.line(self.surface, (235, 190, 30), agent_xy, target_xy, 3)
-            pygame.draw.circle(self.surface, (235, 190, 30), target_xy, 5, 2)
+        if not getattr(self.env, "direct_force_mode", False):
+            agent_point = np.asarray(self.env.agent.position, dtype=np.float32)
+            agent_xy = tuple(np.round(agent_point).astype(int))
+            radius = int(round(float(next(iter(self.env.agent.shapes)).radius)))
+            pygame.draw.circle(self.surface, (45, 100, 220), agent_xy, radius)
+            if predicted_agent_target is not None:
+                target_xy = tuple(np.round(predicted_agent_target).astype(int))
+                pygame.draw.line(self.surface, (235, 190, 30), agent_xy, target_xy, 3)
+                pygame.draw.circle(self.surface, (235, 190, 30), target_xy, 5, 2)
 
         if self.font is not None:
             global_coverage = float(self.env._get_coverage())
@@ -369,14 +392,18 @@ class FeedbackVisualizer:
                 text = self.font.render(line, True, (20, 20, 20))
                 self.surface.blit(text, (12, 10 + 22 * index))
 
-        frame_rgb = np.transpose(
-            pygame.surfarray.array3d(self.surface),
-            axes=(1, 0, 2),
-        )
+        if draw_overlay is not None:
+            draw_overlay(self.surface)
         if self.writer is not None:
             import cv2
 
-            self.writer.write(cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR))
+            frame_rgb = np.transpose(
+                pygame.surfarray.array3d(self.surface),
+                axes=(1, 0, 2),
+            )
+            frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
+            for _ in range(video_frames):
+                self.writer.write(frame_bgr)
         if self.window is not None and present:
             display_surface = pygame.transform.smoothscale(
                 self.surface,
@@ -399,6 +426,981 @@ class FeedbackVisualizer:
 
 def _body_to_world(body_pose: np.ndarray, local_point: np.ndarray) -> np.ndarray:
     return rotation_2d(float(body_pose[2])) @ np.asarray(local_point) + body_pose[:2]
+
+
+def _body_vector_to_world(body_pose: np.ndarray, local_vector: np.ndarray) -> np.ndarray:
+    """Transform a body-frame vector without applying body translation."""
+
+    vector = rotation_2d(float(body_pose[2])) @ np.asarray(
+        local_vector, dtype=np.float64
+    )
+    norm = float(np.linalg.norm(vector))
+    return vector / max(norm, 1e-8)
+
+
+@dataclass
+class FixedContactTracker:
+    """Track one body-fixed contact configuration during a push.
+
+    ``point_local`` and ``outward_normal_local`` are kept in the same local
+    frame as the selected candidate.  The pusher target is rebuilt from the
+    current body pose at every physics substep.  This gives the target the
+    tangential motion induced by object rotation while its relative motion
+    toward the object remains along the selected normal.
+    """
+
+    point_local: np.ndarray
+    outward_normal_local: np.ndarray
+    pusher_radius: float
+    tolerance_pixels: float = 3.0
+    progress_pixels: float = 0.0
+    max_error_pixels: float = 0.0
+    last_contact_local: np.ndarray | None = None
+    corner_contact_tolerance_pixels: float = 3.0
+    normal_line_tolerance_pixels: float = 1.5
+    radial_tolerance_pixels: float = 3.0
+    minimum_compression_pixels: float = 0.15
+    maximum_compression_fraction: float = 0.25
+    corner_compression_pixels: float = 0.5
+    contact_normal_alignment_tolerance: float = 0.25
+    last_compression_pixels: float = 0.15
+    last_line_error_pixels: float = 0.0
+    last_radial_error_pixels: float = 0.0
+    last_collision_count: int = 0
+
+    # Collision callbacks at a sharp corner can report the midpoint between
+    # the circle and polygon contact on either incident edge.  Keep the
+    # requested corner-direction anchor as the authoritative contact and use
+    # this tolerance only to reject a genuine switch to a distant edge.
+
+    def __post_init__(self) -> None:
+        self.point_local = np.asarray(self.point_local, dtype=np.float64).copy()
+        normal = np.asarray(self.outward_normal_local, dtype=np.float64)
+        normal_norm = float(np.linalg.norm(normal))
+        if self.point_local.shape != (2,) or normal.shape != (2,):
+            raise ValueError("fixed contact point and normal must have shape (2,)")
+        if normal_norm <= 1e-8:
+            raise ValueError("fixed contact normal must be non-zero")
+        self.outward_normal_local = normal / normal_norm
+        self.pusher_radius = float(self.pusher_radius)
+        self.tolerance_pixels = max(0.0, float(self.tolerance_pixels))
+        self.corner_contact_tolerance_pixels = max(
+            self.tolerance_pixels,
+            float(self.corner_contact_tolerance_pixels),
+        )
+        self.normal_line_tolerance_pixels = max(
+            0.0, float(self.normal_line_tolerance_pixels)
+        )
+        self.radial_tolerance_pixels = max(
+            self.tolerance_pixels,
+            float(self.radial_tolerance_pixels),
+        )
+        self.minimum_compression_pixels = max(
+            0.0, float(self.minimum_compression_pixels)
+        )
+        self.maximum_compression_fraction = float(
+            np.clip(self.maximum_compression_fraction, 0.0, 0.9)
+        )
+        self.corner_compression_pixels = max(
+            0.0, float(self.corner_compression_pixels)
+        )
+        self.contact_normal_alignment_tolerance = float(
+            np.clip(self.contact_normal_alignment_tolerance, 0.0, 1.0)
+        )
+        self.last_compression_pixels = self.minimum_compression_pixels
+        self.progress_pixels = max(0.0, float(self.progress_pixels))
+        self.max_error_pixels = max(0.0, float(self.max_error_pixels))
+
+    def world_geometry(
+        self,
+        env: PushTContactEnv,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Return the anchored point, outward normal, and body pose."""
+
+        body_pose = np.array(
+            [env.block.position.x, env.block.position.y, env.block.angle],
+            dtype=np.float64,
+        )
+        # Use Pymunk's own transform here.  This is the same transform used
+        # by the point-force data generator and remains correct when the
+        # body's centre-of-gravity convention changes.
+        point_world = np.asarray(
+            env.block.local_to_world(tuple(self.point_local)),
+            dtype=np.float64,
+        )
+        outward_world = _body_vector_to_world(
+            body_pose,
+            self.outward_normal_local,
+        )
+        return point_world, outward_world, body_pose
+
+    def target_for_step(
+        self,
+        env: PushTContactEnv,
+        inward_step_pixels: float,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Return a one-substep target on the selected contact normal.
+
+        ``progress_pixels`` used to be accumulated across the whole push.
+        That progressively drove the kinematic circle deep into the object,
+        so the collision solver could move the circle to an incident edge.
+        The command is now a bounded local compression for this substep.  The
+        anchor is rebuilt from the current object pose, which keeps the circle
+        centre on the requested normal line while a small overlap supplies a
+        sustained contact impulse.
+        """
+
+        drive = max(float(inward_step_pixels), 0.0)
+        # Keep the cumulative command for diagnostics and flow-progress
+        # reporting.  It is deliberately not used as geometric penetration.
+        self.progress_pixels += drive
+        maximum = self.pusher_radius * self.maximum_compression_fraction
+        outline = tee_outline_local()
+        is_corner_anchor = bool(
+            np.min(np.linalg.norm(outline - self.point_local[None], axis=1))
+            <= 1e-3
+        )
+        if is_corner_anchor:
+            # A finite circle can turn a large corner compression into two
+            # incident-edge contacts.  Keep the commanded overlap small at a
+            # vertex while retaining the requested centre-to-corner line.
+            maximum = min(maximum, self.corner_compression_pixels)
+        compression = float(
+            np.clip(
+                max(self.minimum_compression_pixels, drive),
+                0.0,
+                max(self.minimum_compression_pixels, maximum),
+            )
+        )
+        self.last_compression_pixels = compression
+        point_world, outward_world, _ = self.world_geometry(env)
+        target = point_world + outward_world * (self.pusher_radius - compression)
+        return (
+            target.astype(np.float32),
+            point_world.astype(np.float32),
+            outward_world.astype(np.float32),
+        )
+
+    def observe(
+        self,
+        env: PushTContactEnv,
+        new_events: list[object] | None = None,
+    ) -> tuple[bool, float, str]:
+        """Check that the pusher still touches this body-fixed point.
+
+        Collision events are projected back onto the boundary before they are
+        compared with the anchor because PushTContactEnv stores the midpoint
+        between the object and pusher contact positions.  A geometric check
+        is used when a physics step produced no callback.
+        """
+
+        point_world, outward_world, body_pose = self.world_geometry(env)
+        agent_position = np.asarray(env.agent.position, dtype=np.float64)
+        radial = agent_position - point_world
+        radial_norm = float(np.linalg.norm(radial))
+        line_error = (
+            abs(float(radial[0] * outward_world[1] - radial[1] * outward_world[0]))
+            / max(radial_norm, 1e-8)
+        )
+        radial_projection = float(np.dot(radial, outward_world))
+        expected_radius = self.pusher_radius - self.last_compression_pixels
+        radial_error = abs(radial_norm - expected_radius)
+        geometry_error = max(line_error, radial_error)
+        self.max_error_pixels = max(self.max_error_pixels, geometry_error)
+        self.last_line_error_pixels = float(line_error)
+        self.last_radial_error_pixels = float(radial_error)
+
+        # A valid contact must remain on the prescribed normal ray.  This is
+        # the condition that prevents a corner candidate from silently
+        # becoming contact with one of its incident edges.
+        line_valid = (
+            radial_norm > 1e-8
+            and radial_projection >= -self.normal_line_tolerance_pixels
+            and line_error <= self.normal_line_tolerance_pixels
+            and radial_error <= self.radial_tolerance_pixels
+        )
+        errors: list[float] = []
+        for event in new_events or []:
+            # PushTContactEnv records the midpoint between the body-side and
+            # pusher-side contact positions. Recover the body-side position
+            # from the current circle center before projecting to the local
+            # boundary. This is important for corner-expanded candidates,
+            # where classifying the midpoint against the nearest incident edge
+            # can create a several-pixel artificial drift.
+            midpoint = np.asarray(event.point, dtype=np.float64)
+            radial = midpoint - agent_position
+            radial_norm = float(np.linalg.norm(radial))
+            if radial_norm > 1e-8:
+                radial /= radial_norm
+                pusher_contact_world = (
+                    agent_position + self.pusher_radius * radial
+                )
+                body_contact_world = (
+                    2.0 * midpoint - pusher_contact_world
+                )
+            else:
+                body_contact_world = point_world
+            # Invert the same Pymunk transform used to produce the anchored
+            # point.  Manually subtracting ``body.position`` is subtly wrong
+            # for PushT because the rigid body has a nonzero local
+            # centre-of-gravity offset.
+            contact_local = np.asarray(
+                env.block.world_to_local(tuple(body_contact_world)),
+                dtype=np.float64,
+            )
+            event_normal = np.asarray(event.normal, dtype=np.float64)
+            event_normal_norm = float(np.linalg.norm(event_normal))
+            if event_normal_norm > 1e-8:
+                event_normal /= event_normal_norm
+                # Pymunk's callback normal depends on shape ordering. Orient
+                # it from the object toward the pusher using the midpoint.
+                midpoint_to_pusher = agent_position - midpoint
+                if float(np.dot(event_normal, midpoint_to_pusher)) < 0.0:
+                    event_normal = -event_normal
+                normal_error = abs(
+                    float(
+                        event_normal[0] * outward_world[1]
+                        - event_normal[1] * outward_world[0]
+                    )
+                )
+                if normal_error > self.contact_normal_alignment_tolerance:
+                    return (
+                        False,
+                        max(normal_error * self.pusher_radius, geometry_error),
+                        "collision_event",
+                    )
+            errors.append(
+                float(np.linalg.norm(contact_local - self.point_local))
+            )
+            self.last_contact_local = contact_local.astype(np.float64)
+        self.last_collision_count = len(errors)
+        if errors:
+            # Every reported contact must belong to the anchored material
+            # point.  Taking the minimum would silently accept an additional
+            # contact on another boundary location.
+            error = max(errors)
+            self.max_error_pixels = max(self.max_error_pixels, float(error))
+            # A direction-expanded corner is represented by one material
+            # vertex with several approach normals.  The finite-radius pusher
+            # is accepted only when the reconstructed body-side contacts stay
+            # close to that vertex.  Contact on an incident edge is reported
+            # as a switch and can trigger replan.
+            outline = tee_outline_local()
+            is_corner_anchor = bool(
+                np.min(np.linalg.norm(outline - self.point_local[None], axis=1))
+                <= 1e-3
+            )
+            allowed_error = self.corner_contact_tolerance_pixels if is_corner_anchor else self.tolerance_pixels
+            if error > allowed_error:
+                return False, max(error, geometry_error), "collision_event"
+
+        if errors:
+            error = max(errors)
+            valid = line_valid and error <= self.tolerance_pixels
+            return valid, max(error, geometry_error), "collision_event"
+
+        shape_distance = min(
+            float(shape.point_query(tuple(agent_position)).distance)
+            for shape in env.block.shapes
+        )
+        error = geometry_error
+        self.max_error_pixels = max(self.max_error_pixels, float(error))
+        valid = (
+            line_valid
+            and shape_distance <= self.pusher_radius + self.radial_tolerance_pixels
+        )
+        return valid, error, "geometric_check"
+
+
+@dataclass
+class DirectForceConfig:
+    """Parameters for force application at one body-fixed material point."""
+
+    mode: str = "follow"
+    point_speed_pixels_per_second: float = 45.0
+    minimum_speed_pixels_per_second: float = 2.0
+    maximum_force: float = 10000.0
+    stall_patience: int = 20
+    progress_epsilon: float = 1e-3
+    lookahead_steps: int = 2
+    point_tracking_gain: float = 5.0
+
+    def __post_init__(self) -> None:
+        if self.mode not in {"fixed", "follow"}:
+            raise ValueError("direct-force mode must be 'fixed' or 'follow'")
+        self.point_speed_pixels_per_second = max(
+            0.0,
+            float(self.point_speed_pixels_per_second),
+        )
+        self.minimum_speed_pixels_per_second = float(
+            np.clip(
+                self.minimum_speed_pixels_per_second,
+                0.0,
+                self.point_speed_pixels_per_second,
+            )
+        )
+        self.maximum_force = max(0.0, float(self.maximum_force))
+        self.stall_patience = max(1, int(self.stall_patience))
+        self.progress_epsilon = max(0.0, float(self.progress_epsilon))
+        self.lookahead_steps = max(0, int(self.lookahead_steps))
+        self.point_tracking_gain = max(0.0, float(self.point_tracking_gain))
+
+
+@dataclass
+class DirectForceContact:
+    """A body-fixed contact point used as the force application point."""
+
+    point_local: np.ndarray
+    outward_normal_local: np.ndarray
+    initial_angle: float
+    mode: str = "follow"
+
+    def __post_init__(self) -> None:
+        self.point_local = np.asarray(self.point_local, dtype=np.float64).copy()
+        normal = np.asarray(self.outward_normal_local, dtype=np.float64)
+        if self.point_local.shape != (2,) or normal.shape != (2,):
+            raise ValueError("direct-force contact geometry must have shape (2,)")
+        if not np.all(np.isfinite(self.point_local)) or not np.all(np.isfinite(normal)):
+            raise ValueError("direct-force contact geometry must be finite")
+        normal_norm = float(np.linalg.norm(normal))
+        if normal_norm <= 1e-8:
+            raise ValueError("direct-force contact normal must be non-zero")
+        self.outward_normal_local = normal / normal_norm
+        self.initial_angle = float(self.initial_angle)
+        if self.mode not in {"fixed", "follow"}:
+            raise ValueError("direct-force mode must be 'fixed' or 'follow'")
+
+    def world_geometry(
+        self,
+        env: PushTContactEnv,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        body_pose = np.array(
+            [env.block.position.x, env.block.position.y, env.block.angle],
+            dtype=np.float64,
+        )
+        point_world = np.asarray(
+            env.block.local_to_world(tuple(self.point_local)),
+            dtype=np.float64,
+        )
+        outward_world = _force_rotation(body_pose[2]) @ self.outward_normal_local
+        outward_world /= max(float(np.linalg.norm(outward_world)), 1e-8)
+        return point_world, outward_world, body_pose
+
+
+def _perpendicular(vector: np.ndarray) -> np.ndarray:
+    return np.array([-vector[1], vector[0]], dtype=np.float64)
+
+
+def _force_rotation(angle: float) -> np.ndarray:
+    """Keep Pymunk precision through the rollout and force calculation."""
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array([[c, -s], [s, c]], dtype=np.float64)
+
+
+def _normal_travel(
+    translation: np.ndarray,
+    rotation: float,
+    linear_response: np.ndarray,
+    angular_response: float,
+    translation_tolerance: float,
+    rotation_tolerance: float,
+) -> float:
+    """Select a nonnegative distance along the single available push direction.
+
+    Responses are body-origin displacement and turn per pixel of normal
+    point travel. Recompute after each integration as the body rotates.
+    """
+    t = max(translation_tolerance, 1e-8)
+    a = max(rotation_tolerance, 1e-8)
+    linear_gain = float(linear_response @ linear_response)
+    projection = float(linear_response @ translation)
+    # Where possible finish the translation within the allowed angle range.
+    if linear_gain > 1e-12:
+        travel = max(0.0, projection / linear_gain)
+        if abs(angular_response) > 1e-12:
+            center = rotation / angular_response
+            # Stay just inside the limit after roundoff in angle wrapping.
+            radius = max(a - 1e-9, 0.0) / abs(angular_response)
+            travel = max(0.0, min(max(travel, center - radius), center + radius))
+        if (np.linalg.norm(translation - linear_response * travel) <= t
+                and abs(rotation - angular_response * travel) <= a + 1e-12):
+            return travel
+    # When the two tolerance intervals don't overlap, minimize the larger
+    # normalized error. Both squared errors are convex in travel. Bisect
+    # the slope of the active one between zero and the farther minimum.
+    low = 0.0
+    high = max(
+        0.0,
+        projection / max(linear_gain, 1e-12),
+        rotation / angular_response if abs(angular_response) > 1e-8 else 0.0,
+    )
+    for _ in range(30):
+        travel = (low + high) / 2
+        distance = np.linalg.norm(translation - linear_response * travel)
+        angle_error = rotation - angular_response * travel
+        if distance / t >= abs(angle_error) / a:
+            slope = linear_gain * travel - projection
+        else:
+            slope = -angle_error * angular_response
+        if slope < 0:
+            low = travel
+        else:
+            high = travel
+    return low
+
+
+def _direct_force_state_step(
+    env: PushTContactEnv,
+    contact: DirectForceContact,
+    position: np.ndarray,
+    angle: float,
+    velocity: np.ndarray,
+    angular_velocity: float,
+    desired_point_speed_pixels_per_second: float,
+    maximum_force: float,
+    target_pose: np.ndarray | None = None,
+    point_tracking_gain: float = 5.0,
+    *,
+    translation_tolerance: float = 2.0,
+    rotation_tolerance: float = np.deg2rad(2.0),
+    minimum_speed: float = 0.0,
+    lookahead_steps: int = 2,
+) -> dict[str, object]:
+    """Predict one native Pymunk step with a unilateral normal point force."""
+    dt = float(env.dt)
+    block = env.block
+    mass = float(block.mass)
+    moment = float(block.moment)
+    damping = float(env.space.damping) ** dt
+    cog = np.asarray(block.center_of_gravity, dtype=np.float64)
+
+    # Like pusht_generator, evaluate geometry after position integration.
+    next_angle = angle + angular_velocity * dt
+    frame = _force_rotation(next_angle)
+    offset = frame @ cog
+    next_position = position + _force_rotation(angle) @ cog + velocity * dt - offset
+    point = next_position + frame @ contact.point_local
+    lever = frame @ (contact.point_local - cog)
+    inward = -(frame @ contact.outward_normal_local)
+    arm = float(_perpendicular(lever) @ inward)
+    inverse_mass = 1.0 / mass + arm**2 / moment
+    point_velocity = velocity + angular_velocity * _perpendicular(lever)
+    speed = max(float(desired_point_speed_pixels_per_second), 0.0)
+    if contact.mode == "fixed":
+        # Keep only the compressive projection of the initial world command.
+        speed *= max(0.0, float(np.cos(next_angle - contact.initial_angle)))
+
+    if target_pose is not None:
+        turn = arm / (moment * inverse_mass)
+        move = inward / (mass * inverse_mass) - _perpendicular(offset) * turn
+        remaining = _normal_travel(
+            target_pose[:2] - next_position,
+            wrap_angle(float(target_pose[2] - next_angle)),
+            move, turn, translation_tolerance, rotation_tolerance,
+        )
+        if remaining <= lookahead_steps * speed * dt:
+            speed = min(speed, max(minimum_speed, point_tracking_gain * remaining))
+        speed = min(speed, remaining / dt)
+        if remaining < 1e-7:
+            speed = 0.0
+
+    magnitude = min(speed / (dt * inverse_mass), max(0.0, float(maximum_force)))
+    force = inward * magnitude
+    return {
+        "position": next_position,
+        "angle": next_angle,
+        "velocity": damping * velocity + (np.asarray(env.space.gravity) + force / mass) * dt,
+        "angular_velocity": damping * angular_velocity + arm * magnitude * dt / moment,
+        "point": point,
+        "normal": -inward,
+        "force": force,
+        "force_magnitude": magnitude,
+        "current_point_speed": float(np.linalg.norm(point_velocity)),
+        "current_normal_speed": float(point_velocity @ inward),
+        "desired_point_speed": speed,
+    }
+
+
+def _apply_direct_force_step(
+    env: PushTContactEnv, contact: DirectForceContact, step: dict[str, object]
+) -> None:
+    """Use the generator's timing and delegate integration to Pymunk."""
+    block = env.block
+    magnitude = float(step["force_magnitude"])
+    if not np.isfinite(magnitude) or magnitude < 0.0:
+        raise ValueError("direct-force magnitude must be finite and nonnegative")
+    applied = False
+
+    def apply(body, gravity, damping, dt):
+        nonlocal applied
+        # Only a scalar crosses the actuator boundary. Reconstruct the
+        # material point and inward normal from the live pose, even on turns.
+        point = body.local_to_world(tuple(contact.point_local))
+        inward = -pymunk.Vec2d(*contact.outward_normal_local).rotated(body.angle)
+        force = inward * magnitude
+        if magnitude > 0.0:
+            body.apply_force_at_world_point(force, point)
+        pymunk.Body.update_velocity(body, gravity, damping, dt)
+        step["point"] = np.asarray(point)
+        step["force"] = np.asarray(force)
+        step["normal"] = np.asarray(-inward)
+        applied = True
+
+    block.velocity_func = apply
+    try:
+        env.space.step(float(env.dt))
+    finally:
+        block.velocity_func = pymunk.Body.update_velocity
+    if not applied:
+        raise RuntimeError("Pymunk did not integrate the direct-force substep")
+    env.state_history.append(env.get_obs().copy())
+    env._active_step += 1
+    if hasattr(env, "direct_force_history"):
+        env.direct_force_history.append([
+            float(env._active_step), *step["point"], *step["force"],
+            step["desired_point_speed"], step["current_point_speed"],
+        ])
+
+
+def _direct_force_state(env: PushTContactEnv) -> tuple[np.ndarray, float, np.ndarray, float]:
+    block = env.block
+    return (
+        np.asarray(block.position, dtype=np.float64),
+        float(block.angle),
+        np.asarray(block.velocity, dtype=np.float64),
+        float(block.angular_velocity),
+    )
+
+
+def _direct_force_flow(
+    env: PushTContactEnv,
+    contact: DirectForceContact,
+    target_pose: np.ndarray,
+    *,
+    config: DirectForceConfig,
+    max_steps: int,
+    translation_tolerance: float,
+    rotation_tolerance: float,
+    initial_state: tuple[np.ndarray, float, np.ndarray, float] | None = None,
+    min_steps: int = 0,
+    execute: bool = False,
+    on_step: object | None = None,
+) -> dict[str, object]:
+    """Run identical control and stopping rules in shadow and measured mode."""
+    target = np.asarray(target_pose, dtype=np.float64)
+    state = _direct_force_state(env) if initial_state is None else initial_state
+    start = np.asarray(state[0], dtype=np.float64).copy()
+    dt = float(env.dt)
+    max_steps = max(0, int(max_steps))
+    t = max(0.0, float(translation_tolerance))
+    a = max(0.0, float(rotation_tolerance))
+
+    def errors(position: np.ndarray, angle: float) -> tuple[float, float]:
+        return (
+            float(np.linalg.norm(position - target[:2])),
+            abs(wrap_angle(float(angle - target[2]))),
+        )
+
+    best_error = float("inf")
+    stall_steps = 0
+    last = {}
+    for steps in range(max_steps + 1):
+        position, angle, velocity, angular_velocity = state
+        te, ae = errors(position, angle)
+        reached = te <= t and ae <= a and steps >= min_steps
+        # A zero-force update naturally consumes the last pending motion
+        # in PushT (space.damping == 0). Never reset body velocities here.
+        at_rest = not np.any(velocity) and angular_velocity == 0.0
+        if reached and (at_rest or steps == max_steps):
+            outcome = "target_reached"
+            break
+
+        # Only errors outside their tolerance count toward a stall. Count
+        # cumulative improvement since the last significant gain, so tiny
+        # individual steps can still make progress.
+        error = float(np.hypot(
+            max(te - t, 0.0) / max(t, 1e-8),
+            max(ae - a, 0.0) / max(a, 1e-8),
+        ))
+        improved = error < best_error - config.progress_epsilon
+        if reached or improved:
+            best_error = error
+            stall_steps = 0
+        elif steps > 1:
+            stall_steps += 1
+        stalled = stall_steps >= config.stall_patience
+        if stalled and at_rest:
+            outcome = "stalled"
+            break
+        if steps == max_steps:
+            outcome = "timeout"
+            break
+
+        # A force on the last integration cannot affect its position.
+        release = stalled or steps + 1 == max_steps
+        last = _direct_force_state_step(
+            env, contact, *state,
+            0.0 if release else config.point_speed_pixels_per_second,
+            config.maximum_force,
+            target_pose=target,
+            point_tracking_gain=config.point_tracking_gain,
+            translation_tolerance=t,
+            rotation_tolerance=a,
+            minimum_speed=config.minimum_speed_pixels_per_second,
+            lookahead_steps=config.lookahead_steps,
+        )
+        if execute:
+            _apply_direct_force_step(env, contact, last)
+            state = _direct_force_state(env)
+            if on_step is not None:
+                on_step("force", np.asarray(last["point"], dtype=np.float32))
+        else:
+            state = (last["position"], last["angle"], last["velocity"], last["angular_velocity"])
+
+    return {
+        "status": ("direct_force_" if execute else "predicted_") + outcome,
+        "force_path": "normal",
+        "steps": steps,
+        "time_seconds": steps * dt,
+        "target_distance_pixels": float(np.linalg.norm(start - target[:2])),
+        "distance_pixels": float(np.linalg.norm(position - start)),
+        "pose": np.array([*position, angle], dtype=np.float32),
+        "target_reached": outcome == "target_reached",
+        "translation_tolerance": t,
+        "rotation_tolerance": a,
+        "translation_error": te,
+        "rotation_error": ae,
+        "stall_steps": stall_steps,
+        "force_magnitude": last.get("force_magnitude", 0.0),
+        "current_point_speed": last.get("current_point_speed", 0.0),
+        "desired_point_speed": last.get("desired_point_speed", 0.0),
+        "desired_normal_speed": last.get("desired_point_speed", 0.0),
+    }
+
+
+def predict_direct_force_rollout(
+    env: PushTContactEnv,
+    contact: DirectForceContact,
+    target_pose: np.ndarray,
+    *,
+    config: DirectForceConfig,
+    max_steps: int,
+    translation_tolerance: float,
+    rotation_tolerance: float,
+    initial_state: tuple[np.ndarray, float, np.ndarray, float] | None = None,
+    min_steps: int = 0,
+) -> dict[str, object]:
+    """Estimate duration and body-origin displacement without moving the body."""
+    return _direct_force_flow(
+        env, contact, target_pose, config=config, max_steps=max_steps,
+        translation_tolerance=translation_tolerance,
+        rotation_tolerance=rotation_tolerance,
+        initial_state=initial_state, min_steps=min_steps,
+    )
+
+
+def predict_direct_force_sequence(
+    env: PushTContactEnv,
+    contact: DirectForceContact,
+    target_poses: np.ndarray,
+    *,
+    config: DirectForceConfig,
+    max_steps: int,
+    translation_tolerance: float,
+    rotation_tolerance: float,
+) -> dict[str, object]:
+    """Shadow-roll out a complete adaptive Flow window.
+
+    Each successful segment starts the next one from the predicted pose with
+    zero velocity after the final unforced integration in PushT.
+    This diagnostic has no effect on contact selection.
+    """
+
+    target_poses = np.asarray(target_poses, dtype=np.float64)
+    if target_poses.ndim != 2 or target_poses.shape[1] != 3:
+        raise ValueError("target_poses must have shape (N, 3)")
+    if len(target_poses) == 0:
+        return {
+            "status": "predicted_sequence_target_reached",
+            "target_reached": True,
+            "reached_count": 0,
+            "target_count": 0,
+            "segments": [],
+            "pose": np.asarray(env.current_pose(), dtype=np.float32),
+            "steps": 0,
+        }
+
+    state = (
+        np.asarray(env.block.position, dtype=np.float64).copy(),
+        float(env.block.angle),
+        np.asarray(env.block.velocity, dtype=np.float64).copy(),
+        float(env.block.angular_velocity),
+    )
+    segment_results: list[dict[str, object]] = []
+    for target_pose in target_poses:
+        result = predict_direct_force_rollout(
+            env,
+            contact,
+            target_pose,
+            config=config,
+            max_steps=max_steps,
+            translation_tolerance=translation_tolerance,
+            rotation_tolerance=rotation_tolerance,
+            initial_state=state,
+        )
+        segment_results.append(result)
+        if not bool(result["target_reached"]):
+            break
+        pose = np.asarray(result["pose"], dtype=np.float64)
+        # PushT consumes the pending velocity during the release step.
+        state = (
+            pose[:2].copy(),
+            float(pose[2]),
+            np.zeros(2, dtype=np.float64),
+            0.0,
+        )
+
+    reached_count = sum(
+        1 for result in segment_results if bool(result["target_reached"])
+    )
+    final_result = segment_results[-1] if segment_results else None
+    return {
+        "status": (
+            "predicted_sequence_target_reached"
+            if reached_count == len(target_poses)
+            else "predicted_sequence_incomplete"
+        ),
+        "target_reached": reached_count == len(target_poses),
+        "reached_count": reached_count,
+        "target_count": int(len(target_poses)),
+        "segments": segment_results,
+        "pose": (
+            np.asarray(final_result["pose"], dtype=np.float32)
+            if final_result is not None
+            else np.array(
+                [state[0][0], state[0][1], state[1]], dtype=np.float32
+            )
+        ),
+        "steps": int(
+            sum(int(result["steps"]) for result in segment_results)
+        ),
+    }
+
+
+def advance_direct_force_substep(
+    env: PushTContactEnv,
+    contact: DirectForceContact,
+    desired_point_speed_pixels_per_second: float,
+    *,
+    maximum_force: float = 10000.0,
+    target_pose: np.ndarray | None = None,
+    point_tracking_gain: float = 5.0,
+) -> dict[str, object]:
+    """Apply one inward normal push at the selected material point."""
+    step = _direct_force_state_step(
+        env, contact, *_direct_force_state(env),
+        desired_point_speed_pixels_per_second, maximum_force,
+        target_pose=target_pose, point_tracking_gain=point_tracking_gain,
+    )
+    _apply_direct_force_step(env, contact, step)
+    return {
+        **step,
+        "desired_normal_speed": step["desired_point_speed"],
+        "target_pose": target_pose,
+        "pose": env.current_pose(),
+    }
+
+
+def run_direct_force_flow_target(
+    env: PushTContactEnv,
+    contact: DirectForceContact,
+    target_pose: np.ndarray,
+    *,
+    config: DirectForceConfig | None = None,
+    max_steps: int,
+    min_steps: int = 1,
+    translation_tolerance: float = 2.0,
+    rotation_tolerance: float = np.deg2rad(2.0),
+    on_step: object | None = None,
+) -> dict[str, object]:
+    """Predict and execute one Flow. Only measured pose can authorize continuation."""
+    if config is None:
+        config = DirectForceConfig(mode=contact.mode)
+    contact.mode = config.mode
+    options = dict(
+        config=config,
+        max_steps=max(1, int(max_steps)),
+        min_steps=max(0, int(min_steps)),
+        translation_tolerance=translation_tolerance,
+        rotation_tolerance=rotation_tolerance,
+    )
+    prediction = predict_direct_force_rollout(env, contact, target_pose, **options)
+    result = _direct_force_flow(
+        env, contact, target_pose, execute=True, on_step=on_step, **options
+    )
+    physics_per_control = _physics_substeps(env)
+    return {
+        **result,
+        "physics_substeps": result["steps"],
+        "control_steps": int(np.ceil(result["steps"] / physics_per_control)),
+        "planned_substeps": physics_per_control,
+        "prediction_status": prediction["status"],
+        "predicted_steps": prediction["steps"],
+        "predicted_time_seconds": prediction["time_seconds"],
+        "predicted_distance_pixels": prediction["distance_pixels"],
+    }
+
+
+def _physics_substeps(env: PushTContactEnv) -> int:
+    """Number of physics integrations represented by one control period."""
+
+    return max(1, int(round(1.0 / (float(env.dt) * float(env.control_hz)))))
+
+
+def advance_fixed_contact(
+    env: PushTContactEnv,
+    tracker: FixedContactTracker,
+    inward_step_pixels: float,
+    substeps: int | None = None,
+) -> dict[str, object]:
+    """Advance one control period while updating the anchored target.
+
+    The requested normal displacement is divided across the physics
+    substeps.  Both the target and the contact validation are evaluated after
+    each substep, which prevents a stale target from carrying the pusher to a
+    different boundary location during a single ``env.step`` call.
+    """
+
+    if substeps is None:
+        substeps = _physics_substeps(env)
+    substeps = max(1, int(substeps))
+    per_substep = max(float(inward_step_pixels), 0.0) / substeps
+    last_target: np.ndarray | None = None
+    last_point: np.ndarray | None = None
+    last_normal: np.ndarray | None = None
+    last_error = float("inf")
+    last_source = "geometric_check"
+    for _ in range(substeps):
+        target, point_world, outward_world = tracker.target_for_step(
+            env,
+            per_substep,
+        )
+        unclipped_target = target.copy()
+        target = np.clip(target, 0.0, float(env.world_size))
+        if float(np.linalg.norm(target - unclipped_target)) > 1e-5:
+            return {
+                "ok": False,
+                "status": "fixed_contact_target_out_of_bounds",
+                "target": target,
+                "point": point_world,
+                "normal": outward_world,
+                "error": float("inf"),
+                "source": "target_bounds",
+                "max_error": float(tracker.max_error_pixels),
+                "line_error": float(tracker.last_line_error_pixels),
+                "radial_error": float(tracker.last_radial_error_pixels),
+                "collision_count": int(tracker.last_collision_count),
+            }
+        contact_count_before = len(env.contact_events)
+        # The agent is a kinematic circle.  Exact substep tracking removes
+        # PD lag and makes the commanded centre-to-corner normal explicit.
+        env.step_substep(target, exact_target=True)
+        new_events = env.contact_events[contact_count_before:]
+        valid, error, source = tracker.observe(env, new_events)
+        last_target = target
+        last_point = point_world
+        last_normal = outward_world
+        last_error = float(error)
+        last_source = source
+        if not valid:
+            return {
+                "ok": False,
+                "status": (
+                    "contact_switched"
+                    if source == "collision_event"
+                    else "contact_lost"
+                ),
+                "target": last_target,
+                "point": last_point,
+                "normal": last_normal,
+                "error": last_error,
+                "source": last_source,
+                "max_error": float(tracker.max_error_pixels),
+                "line_error": float(tracker.last_line_error_pixels),
+                "radial_error": float(tracker.last_radial_error_pixels),
+                "collision_count": int(tracker.last_collision_count),
+            }
+    return {
+        "ok": True,
+        "status": "ok",
+        "target": last_target,
+        "point": last_point,
+        "normal": last_normal,
+        "error": last_error,
+        "source": last_source,
+        "max_error": float(tracker.max_error_pixels),
+        "line_error": float(tracker.last_line_error_pixels),
+        "radial_error": float(tracker.last_radial_error_pixels),
+        "collision_count": int(tracker.last_collision_count),
+    }
+
+
+def advance_normal_approach(
+    env: PushTContactEnv,
+    outward_local: np.ndarray,
+    inward_step_pixels: float,
+) -> list[object]:
+    """Advance toward a contact one physics substep at a time."""
+
+    substeps = _physics_substeps(env)
+    events: list[object] = []
+    outward_local = np.asarray(outward_local, dtype=np.float64)
+    step_pixels = max(float(inward_step_pixels), 0.0) / substeps
+    for _ in range(substeps):
+        body_pose = np.array(
+            [env.block.position.x, env.block.position.y, env.block.angle],
+            dtype=np.float64,
+        )
+        inward_world = -_body_vector_to_world(body_pose, outward_local)
+        current_agent = np.asarray(env.agent.position, dtype=np.float64)
+        target = current_agent + inward_world * step_pixels
+        contact_count_before = len(env.contact_events)
+        env.step_substep(
+            np.clip(target, 0.0, float(env.world_size)),
+            exact_target=True,
+        )
+        events.extend(env.contact_events[contact_count_before:])
+    return events
+
+
+def advance_to_target(
+    env: PushTContactEnv,
+    target: np.ndarray,
+    *,
+    exact_target: bool = False,
+) -> list[object]:
+    """Move the pusher to one target while exposing every physics substep.
+
+    Contact acquisition can request exact tracking after the collision-free
+    transit.  Transit itself keeps the ordinary PD motion for a smooth path.
+    """
+
+    target = np.asarray(target, dtype=np.float64)
+    events: list[object] = []
+    substeps = _physics_substeps(env)
+    for substep in range(substeps):
+        current_agent = np.asarray(env.agent.position, dtype=np.float64)
+        remaining = substeps - substep
+        sub_target = current_agent + (target - current_agent) / remaining
+        contact_count_before = len(env.contact_events)
+        env.step_substep(
+            np.clip(sub_target, 0.0, float(env.world_size)),
+            exact_target=exact_target,
+        )
+        events.extend(env.contact_events[contact_count_before:])
+        if events:
+            break
+    return events
 
 
 def _body_cog_pose(env: PushTContactEnv) -> np.ndarray:
@@ -455,12 +1457,15 @@ def _model_cog_pose_from_body_pose(
     )
 
 
-def coverage_for_pose(env: PushTContactEnv, target_pose: np.ndarray) -> float:
+def coverage_for_pose(
+    env: PushTContactEnv, target_pose: np.ndarray, *, body_pose: np.ndarray | None = None
+) -> float:
     """Measure overlap with a temporary target pose without changing env.goal_pose."""
 
     goal_body = env.get_goal_pose_body(np.asarray(target_pose, dtype=np.float32))
     goal_geometry = pymunk_to_shapely(goal_body, env.block.shapes)
-    block_geometry = pymunk_to_shapely(env.block, env.block.shapes)
+    body = env.block if body_pose is None else env.get_goal_pose_body(body_pose)
+    block_geometry = pymunk_to_shapely(body, env.block.shapes)
     goal_area = float(goal_geometry.area)
     if goal_area <= 1e-8:
         return 0.0
@@ -1250,14 +2255,64 @@ def execute_feedback_contact_push(
     max_steps: int,
     visualizer: FeedbackVisualizer | None = None,
     replan_index: int = 0,
+    normal_only: bool = True,
+    contact_tolerance_pixels: float = 3.0,
 ) -> dict[str, float | int | bool | str]:
-    """Run MPC steps from an already established contact state."""
+    """Run MPC steps from an already established contact state.
+
+    The selected contact is represented by a body-fixed point and an
+    outward normal.  At every control step the pusher target is rebuilt from
+    the current body pose, so rotation-induced tangential motion follows the
+    same material point.  The MPC supplies the normal progress.  A contact
+    point that moves beyond ``contact_tolerance_pixels`` ends this push and
+    lets the caller explicitly replan or change contact.
+
+    ``normal_only`` is retained for compatibility with older callers.  The
+    default and all current visualization calls use the fixed-normal path.
+    """
+
+    if not normal_only:
+        raise ValueError(
+            "Tangential MPC action is disabled. Use the fixed-contact normal controller."
+        )
 
     target_model = _model_cog_pose_from_body_pose(
         target_body_pose,
         controller.config.pixel_scale,
     )
     short_coverage = coverage_for_pose(env, target_body_pose)
+    initial_body_pose = np.array(
+        [env.block.position.x, env.block.position.y, env.block.angle],
+        dtype=np.float32,
+    )
+    initial_rotation = rotation_2d(float(initial_body_pose[2]))
+    normal_outward_local = initial_rotation.T @ np.asarray(outward, dtype=np.float64)
+    normal_outward_local /= max(float(np.linalg.norm(normal_outward_local)), 1e-8)
+    fixed_point_local = (
+        np.asarray(contact_point_local, dtype=np.float64).copy()
+        if contact_point_local is not None
+        else np.asarray(feedback_state.contact.point_local, dtype=np.float64).copy()
+    )
+    fixed_contact = FixedContactTracker(
+        fixed_point_local,
+        normal_outward_local,
+        float(next(iter(env.agent.shapes)).radius),
+        tolerance_pixels=contact_tolerance_pixels,
+    )
+    initial_anchor_error = float(
+        np.linalg.norm(
+            np.asarray(feedback_state.contact.point_local, dtype=np.float64)
+            - fixed_contact.point_local
+        )
+    )
+    if initial_anchor_error > fixed_contact.tolerance_pixels:
+        return {
+            "ok": False,
+            "steps": 0,
+            "short_coverage": short_coverage,
+            "status": "contact_anchor_mismatch",
+            "contact_error": initial_anchor_error,
+        }
     if visualizer is not None:
         visualizer.capture(
             f"contact acquired face={feedback_state.contact.face.index}",
@@ -1286,17 +2341,50 @@ def execute_feedback_contact_push(
                 "short_coverage": short_coverage,
                 "status": f"mpc_failed:{error}",
             }
-        predicted_contact, target_agent = predicted_contact_and_pusher_target(
-            env,
-            current,
-            feedback_state.contact.face,
-            feedback_state.p_x,
-            result.command_local,
-            result.mode,
-            controller,
-        )
         contact_count_before = len(env.contact_events)
-        env.step(target_agent.astype(np.float32))
+        if normal_only:
+            normal_step_pixels = (
+                float(result.command_local[0])
+                * controller.config.dt
+                / controller.config.pixel_scale
+            )
+            normal_step_pixels = max(normal_step_pixels, 1e-3)
+            fixed_step = advance_fixed_contact(
+                env,
+                fixed_contact,
+                normal_step_pixels,
+            )
+            target_agent = np.asarray(fixed_step["target"], dtype=np.float32)
+            predicted_contact = np.asarray(
+                fixed_step["point"],
+                dtype=np.float32,
+            )
+            outward_world = np.asarray(
+                fixed_step["normal"],
+                dtype=np.float32,
+            )
+            if not bool(fixed_step["ok"]):
+                return {
+                    "ok": False,
+                    "steps": step + 1,
+                    "short_coverage": short_coverage,
+                    "status": str(fixed_step["status"]),
+                    "contact_error": float(fixed_step["error"]),
+                    "contact_progress": float(fixed_contact.progress_pixels),
+                }
+        else:
+            predicted_contact, target_agent = predicted_contact_and_pusher_target(
+                env,
+                current,
+                feedback_state.contact.face,
+                feedback_state.p_x,
+                result.command_local,
+                result.mode,
+                controller,
+            )
+            env.step(target_agent.astype(np.float32))
+        if normal_only:
+            predicted_contact, outward_world, _ = fixed_contact.world_geometry(env)
         short_coverage = coverage_for_pose(env, target_body_pose)
         current_body_pose = np.array(
             [env.block.position.x, env.block.position.y, env.block.angle],
@@ -1345,7 +2433,27 @@ def execute_feedback_contact_push(
                 "short_coverage": short_coverage,
                 "status": "short_target_reached",
             }
-        if len(env.contact_events) > contact_count_before:
+        if normal_only:
+            current_body_pose = np.array(
+                [env.block.position.x, env.block.position.y, env.block.angle],
+                dtype=np.float32,
+            )
+            fixed_contact_now = active_tee_face(
+                predicted_contact,
+                current_body_pose,
+                approach_direction_world=-outward_world,
+                corner_tolerance=1.0,
+            )
+            feedback_state = _contact_state(
+                env,
+                fixed_contact_now,
+                controller.model.config,
+            )
+            outward = (
+                rotation_2d(float(current_body_pose[2]))
+                @ fixed_contact.outward_normal_local
+            )
+        elif len(env.contact_events) > contact_count_before:
             contact = active_tee_face(
                 env.contact_events[-1].point,
                 np.array(
@@ -1359,9 +2467,12 @@ def execute_feedback_contact_push(
                 contact,
                 controller.model.config,
             )
-            outward = rotation_2d(float(env.block.angle)) @ (
-                feedback_state.contact.face.outward_normal
-            )
+            if normal_only:
+                outward = rotation_2d(float(env.block.angle)) @ normal_outward_local
+            else:
+                outward = rotation_2d(float(env.block.angle)) @ (
+                    feedback_state.contact.face.outward_normal
+                )
         else:
             distance_to_block = min(
                 float(shape.point_query(tuple(env.agent.position)).distance)
@@ -1393,6 +2504,8 @@ def execute_feedback_contact_push(
         "steps": max_steps,
         "short_coverage": short_coverage,
         "status": "short_max_steps",
+        "contact_error": float(fixed_contact.max_error_pixels),
+        "contact_progress": float(fixed_contact.progress_pixels),
     }
 
 
@@ -1404,13 +2517,16 @@ def run_short_feedback_push(
     visualizer: FeedbackVisualizer | None = None,
     replan_index: int = 0,
     contact_override: ContactApproach | None = None,
+    normal_only: bool = True,
+    contact_tolerance_pixels: float = 3.0,
 ) -> dict[str, float | int | bool | str]:
     """Execute one short target Flow with Feedback MPC.
 
     When ``contact_override`` is provided, its contact point is used instead
     of the geometric contact search.  The transit path is still planned here,
     after ``retract_from_block``, because retraction changes the pusher start
-    pose.
+    pose.  ``normal_only`` keeps the MPC normal-speed decision and removes its
+    tangential action component for every executed control step.
     """
 
     radius = float(next(iter(env.agent.shapes)).radius)
@@ -1456,7 +2572,6 @@ def run_short_feedback_push(
     contact_point_local = selection.contact_point_local
     outward = selection.outward
     approach = selection.approach
-    contact_acquisition_distance = radius + transit_safety_margin + 8.0
     transit_path = selection.transit_path
     if visualizer is not None:
         visualizer.capture(
@@ -1468,6 +2583,20 @@ def run_short_feedback_push(
             replan_index=replan_index,
         )
     contact_count_before_transit = len(env.contact_events)
+    body_pose_before_transit = np.array(
+        [env.block.position.x, env.block.position.y, env.block.angle],
+        dtype=np.float64,
+    )
+    outward_local = rotation_2d(float(body_pose_before_transit[2])).T @ np.asarray(
+        outward,
+        dtype=np.float64,
+    )
+    fixed_contact = FixedContactTracker(
+        contact_point_local,
+        outward_local,
+        radius,
+        tolerance_pixels=contact_tolerance_pixels,
+    )
     for start, end in zip(transit_path[:-1], transit_path[1:]):
         segment_steps = max(1, int(np.ceil(np.linalg.norm(end - start) / 5.0)))
         for target in np.linspace(start, end, segment_steps + 1)[1:]:
@@ -1482,15 +2611,33 @@ def run_short_feedback_push(
                     replan_index=replan_index,
                 )
 
-    if len(env.contact_events) == contact_count_before_transit:
+    transit_events = env.contact_events[contact_count_before_transit:]
+    if transit_events:
+        valid, error, source = fixed_contact.observe(env, transit_events)
+        if not valid:
+            return {
+                "ok": False,
+                "steps": 0,
+                "short_coverage": coverage_for_pose(env, target_body_pose),
+                "status": "contact_acquisition_mismatch",
+                "contact_error": float(error),
+            }
+
+    if not transit_events:
         current_agent = np.asarray(env.agent.position, dtype=np.float32)
+        contact_world, outward_world, _ = fixed_contact.world_geometry(env)
+        # End slightly inside the nominal circle-contact offset.  The
+        # collision solver then creates a persistent contact event while the
+        # realised pusher centre remains at approximately one radius from the
+        # material point.
+        acquisition_target = contact_world + outward_world * (radius - 1.0)
         for target in np.linspace(
             current_agent,
-            current_agent - outward * contact_acquisition_distance,
+            acquisition_target,
             10,
             dtype=np.float32,
         )[1:]:
-            env.step(np.clip(target, 0.0, env.world_size))
+            advance_to_target(env, target, exact_target=True)
             if visualizer is not None:
                 visualizer.capture(
                     f"contact approach face={face.index}",
@@ -1500,17 +2647,90 @@ def run_short_feedback_push(
                     transit_path=transit_path,
                     replan_index=replan_index,
                 )
-            if len(env.contact_events) > contact_count_before_transit:
+            new_events = env.contact_events[contact_count_before_transit:]
+            if new_events:
+                valid, error, source = fixed_contact.observe(env, new_events)
+                if not valid:
+                    return {
+                        "ok": False,
+                        "steps": 0,
+                        "short_coverage": coverage_for_pose(
+                            env,
+                            target_body_pose,
+                        ),
+                        "status": "contact_acquisition_mismatch",
+                        "contact_error": float(error),
+                    }
                 break
-    if len(env.contact_events) == contact_count_before_transit:
-        return {"ok": False, "steps": 0, "short_coverage": coverage_for_pose(env, target_body_pose), "status": "contact_acquisition_failed"}
-
-    contact = active_tee_face(
-        env.contact_events[-1].point,
-        np.array([env.block.position.x, env.block.position.y, env.block.angle]),
-        approach_direction_world=-outward,
-        corner_tolerance=1e-4,
+        if not env.contact_events[contact_count_before_transit:]:
+            # The kinematic PD target can still lag behind the final
+            # acquisition point after the interpolation loop.  Hold that
+            # point for additional control periods before declaring failure.
+            for _ in range(20):
+                advance_to_target(env, acquisition_target, exact_target=True)
+                if visualizer is not None:
+                    visualizer.capture(
+                        "contact acquisition hold",
+                        short_target=target_body_pose,
+                        planned_contact=contact_point,
+                        planned_contact_local=contact_point_local,
+                        transit_path=transit_path,
+                        replan_index=replan_index,
+                    )
+                if env.contact_events[contact_count_before_transit:]:
+                    break
+    all_acquisition_events = env.contact_events[contact_count_before_transit:]
+    valid, acquisition_error, acquisition_source = fixed_contact.observe(
+        env,
+        all_acquisition_events,
     )
+    if not valid:
+        contact_world_now, outward_world_now, _ = fixed_contact.world_geometry(env)
+        agent_position_now = np.asarray(env.agent.position, dtype=np.float32)
+        return {
+            "ok": False,
+            "steps": 0,
+            "short_coverage": coverage_for_pose(env, target_body_pose),
+            "status": (
+                "contact_acquisition_failed"
+                if not all_acquisition_events
+                else "contact_acquisition_mismatch"
+            ),
+            "contact_error": float(acquisition_error),
+            "agent_position": agent_position_now.tolist(),
+            "expected_contact": contact_world_now.tolist(),
+            "expected_center_distance": float(
+                np.linalg.norm(agent_position_now - contact_world_now)
+            ),
+            "expected_outward": outward_world_now.tolist(),
+            "actual_contact_local": (
+                None
+                if fixed_contact.last_contact_local is None
+                else fixed_contact.last_contact_local.tolist()
+            ),
+            "expected_contact_local": fixed_contact.point_local.tolist(),
+        }
+
+    body_pose = np.array(
+        [env.block.position.x, env.block.position.y, env.block.angle],
+        dtype=np.float32,
+    )
+    _, current_outward_world, _ = fixed_contact.world_geometry(env)
+    if all_acquisition_events:
+        contact = active_tee_face(
+            all_acquisition_events[-1].point,
+            body_pose,
+            approach_direction_world=-current_outward_world,
+            corner_tolerance=1e-4,
+        )
+    else:
+        contact_world, _, _ = fixed_contact.world_geometry(env)
+        contact = active_tee_face(
+            contact_world,
+            body_pose,
+            approach_direction_world=-current_outward_world,
+            corner_tolerance=1e-4,
+        )
     feedback_state = _contact_state(env, contact, controller.model.config)
     return execute_feedback_contact_push(
         env,
@@ -1523,6 +2743,8 @@ def run_short_feedback_push(
         max_steps,
         visualizer=visualizer,
         replan_index=replan_index,
+        normal_only=normal_only,
+        contact_tolerance_pixels=contact_tolerance_pixels,
     )
 
 

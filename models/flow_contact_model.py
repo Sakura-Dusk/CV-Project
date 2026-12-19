@@ -499,6 +499,7 @@ class RelativeSelfAttention(nn.Module):
         geometry_features: Tensor,
         arc_position: Tensor,
         point_mask: Tensor,
+        bias_cache: dict[RelativeSelfAttention, Tensor] | None = None,
     ) -> Tensor:
         batch_size, token_count, hidden_width = tokens.shape
         qkv = self.qkv(tokens)
@@ -516,7 +517,11 @@ class RelativeSelfAttention(nn.Module):
             query,
             key.transpose(-2, -1),
         ) * self.scale
-        point_bias = self._relative_bias(geometry_features, arc_position)
+        point_bias = bias_cache.get(self) if bias_cache is not None else None
+        if point_bias is None:
+            point_bias = self._relative_bias(geometry_features, arc_position)
+            if bias_cache is not None:
+                bias_cache[self] = point_bias
         attention_logits = attention_logits.clone()
         attention_logits[:, :, 1:, 1:] = (
             attention_logits[:, :, 1:, 1:] + point_bias
@@ -582,6 +587,7 @@ class GraphTransformerBlock(nn.Module):
         geometry_features: Tensor,
         arc_position: Tensor,
         point_mask: Tensor,
+        bias_cache: dict[RelativeSelfAttention, Tensor] | None = None,
     ) -> Tensor:
         normalized = self.attention_norm(tokens)
         tokens = tokens + self.attention_dropout(
@@ -590,6 +596,7 @@ class GraphTransformerBlock(nn.Module):
                 geometry_features,
                 arc_position,
                 point_mask,
+                bias_cache,
             )
         )
         tokens = tokens + self.feed_forward(self.feed_forward_norm(tokens))
@@ -726,7 +733,13 @@ class FlowContactModel(nn.Module):
         flow_ref: Tensor,
         *,
         point_mask: Tensor | None = None,
+        bias_cache: dict[RelativeSelfAttention, Tensor] | None = None,
     ) -> dict[str, Tensor]:
+        """Score a Flow. An optional inference cache is local to one geometry,
+        mask and set of pairwise Flow distances. Clear it when any of these change.
+        """
+        if bias_cache is not None and (self.training or torch.is_grad_enabled()):
+            raise ValueError("Relative bias caching requires evaluation without gradients")
         (
             points_local,
             normals_local,
@@ -788,6 +801,7 @@ class FlowContactModel(nn.Module):
                 geometry_features,
                 arc_position,
                 point_mask,
+                bias_cache,
             )
 
         point_tokens = tokens[:, 1:]

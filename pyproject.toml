@@ -24,10 +24,11 @@ pushany-labels = "pushany_labels:main"
 pushany-import = "flow_contact_pushany_import:main"
 pushany-evaluate = "pushany.evaluate:main"
 pushany-verify = "pushany.verify:main"
+adaptive-contact-precompute = "adaptive_contact_reachability:main"
 
 [tool.setuptools]
 packages = ["pushany"]
-py-modules = ["pushany_alphabet", "pushany_bank", "pushany_labels", "pushany_env", "flow_contact_pushany_geometry", "flow_contact_pushany_import"]
+py-modules = ["pushany_alphabet", "pushany_bank", "pushany_labels", "pushany_env", "flow_contact_pushany_geometry", "flow_contact_pushany_import", "adaptive_contact_reachability"]
 
 [tool.setuptools.package-data]
 pushany = ["fonts/*.ttf", "fonts/*.txt"]
