@@ -24,6 +24,7 @@ pushany-labels = "pushany_labels:main"
 pushany-import = "flow_contact_pushany_import:main"
 pushany-evaluate = "pushany.evaluate:main"
 pushany-verify = "pushany.verify:main"
+pushany-analytic = "pushany.analytic_cli:main"
 adaptive-contact-precompute = "adaptive_contact_reachability:main"
 
 [tool.setuptools]

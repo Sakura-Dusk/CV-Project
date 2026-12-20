@@ -90,10 +90,7 @@ class PushAnyContactEnv(Env):
     ) -> None:
         if isinstance(shape_asset, (str, Path)):
             shape_asset = load_shape_asset(shape_asset)
-        if not isinstance(shape_asset, ShapeAsset):
-            raise TypeError("shape_asset 必须是 ShapeAsset 或资产目录")
-        if not shape_asset.region_candidate_available_mask[0]:
-            raise ValueError("ShapeAsset 没有完整的外部 256 个合法候选")
+        self._validate_shape_asset(shape_asset)
         if render_mode not in (None, "rgb_array", "human"):
             raise ValueError("render_mode 必须是 None、rgb_array 或 human")
         if not np.isfinite(world_size) or world_size <= 0:
@@ -146,8 +143,8 @@ class PushAnyContactEnv(Env):
         elif obs_type == "environment_state_agent_pos":
             self.observation_space = spaces.Dict({
                 "environment_state": spaces.Box(
-                    low=np.full(512, -np.inf, dtype=np.float64),
-                    high=np.full(512, np.inf, dtype=np.float64), dtype=np.float64,
+                    low=np.full(self._candidate_observation_size(), -np.inf, dtype=np.float64),
+                    high=np.full(self._candidate_observation_size(), np.inf, dtype=np.float64), dtype=np.float64,
                 ),
                 "agent_pos": spaces.Box(
                     low=np.full(2, -np.inf, dtype=np.float64),
@@ -180,6 +177,16 @@ class PushAnyContactEnv(Env):
         self._contact_event_count = 0
         self.np_random = np.random.default_rng()
         self._setup()
+
+    @staticmethod
+    def _validate_shape_asset(shape_asset) -> None:
+        if not isinstance(shape_asset, ShapeAsset):
+            raise TypeError("shape_asset 必须是 ShapeAsset 或资产目录")
+        if not shape_asset.region_candidate_available_mask[0]:
+            raise ValueError("ShapeAsset 没有完整的外部 256 个合法候选")
+
+    def _candidate_observation_size(self) -> int:
+        return 512
 
     def _setup(self) -> None:
         self.space = pymunk.Space()
