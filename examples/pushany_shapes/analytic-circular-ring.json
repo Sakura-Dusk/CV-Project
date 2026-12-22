@@ -1,7 +1,0 @@
-{
-  "name": "analytic-circular-ring",
-  "rings": [
-    [{"kind": "circular_arc", "source_id": "outer", "data": [[0, 0], 60, 0, 6.283185307179586]}],
-    [{"kind": "circular_arc", "source_id": "hole", "data": [[0, 0], 30, 0, -6.283185307179586]}]
-  ]
-}

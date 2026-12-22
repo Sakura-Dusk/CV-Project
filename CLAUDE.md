@@ -4,7 +4,7 @@
 
 仓库研究二维刚体推动。当前主实验使用 PushT，另保留 PushAny 多形状数据和 Gym。
 
-- PushAny 提供多形状几何资产、接触响应数据、Gym 环境和训练评测入口。
+- PushAny 提供多形状几何资产、物理生成器和与 PushT 共用的可视化入口。
 - PushT 使用单步 Flow → Contact 模型、双粒度轨迹规划和圆形推杆执行。直接施力和 Feedback MPC 用于对照。
 
 网络只预测逐点接触分数。接近、法向推动、停止检查、重新观测和后续 Action 由执行器负责。
@@ -14,17 +14,14 @@
 | 文件 | 作用 |
 |---|---|
 | `README.md` | 仓库总入口和当前运行方式 |
-| `PUSHANY_README.md` | PushAny 安装、数据、Gym、训练和评测 |
-| `archive/pushany/flow-contact-5.3-goals.md` | PushAny 阶段记录与研究计划 |
-| `archive/pushany/flow-contact-5.3-pushany-data-generation-plan.md` | PushAny 数据生成合同和实施细节 |
-| `archive/pushany/flow-contact-pushany-data.md` | 正式多形状数据清单和复现方式 |
+| `Project/flow-contact-data-generation.md` | 多形状训练数据生成方案 |
+| `Project/flow-contact-data-interface.md` | 七字段模型接口和数据存储 |
+| `TRAINING.md` | 本地训练与评估 |
 | `data_format.md` | T 形单步训练数据格式 |
-| `model_architecture.md` | T 形 Flow → Contact 模型结构 |
-| `TRAINING.md` | T 形模型训练和评估 |
+| `model_architecture.md` | Flow → Contact 模型结构 |
 | `REMOTE_TRAINING.md` | 远程训练流程 |
-| `adaptive-flow-planning.md` | 双粒度轨迹、换点与重规划 |
+| `Project/control-layer-implementation.md` | 轨迹、换点与重规划 |
 | `Project/control-layer-implementation.md` | 当前 PushT Action 和 adaptive 控制层实现 |
-| `archive/README.md` | 旧版查表、四步窗口与阶段文档 |
 
 ## 写作约定
 
@@ -37,11 +34,10 @@
 ## 当前范围
 
 - 基础任务是二维刚体和 PushT。
-- PushAny 当前使用每个区域 256 个合法候选点。
-- PushAny 正式数据位于 `data/pushany/mixed-v1/`。
-- T 形训练样本位于 `train/`，模型入口是 `train_contact.py`。
-- 旧版查表代码在 `archive/lookup/`。`data/flow_contact/` 和历史运行结果的路径保留，以便核对采集清单。
-- 四步方案通过 `--adaptive-policy waypoint` 启用。其余早期研究和备选方案见 `archive/adaptive/`。
+- PushAny 当前使用 400 行候选接口和几何静态资产。
+- 旧版 PushAny 发布数据位于 `data/pushany/mixed-v1/`，正式七字段数据位于 `training/`。
+- 模型入口是 `train_flow_contact.py`，默认 checkpoint 位于 `runs/flow-contact-final-gpu4567/best.pt`。
+- 当前控制器通过 `--adaptive-policy trajectory` 使用轨迹策略。旧 Lookup、Multiscale 和四步窗口实现已清理。
 
 ## 当前控制层
 
@@ -53,4 +49,4 @@
 
 ## 验证方式
 
-修改代码后至少运行相关的 Python 编译或测试命令，并检查运行入口是否存在。修改文档后检查 Markdown 链接和公式分隔符。不要恢复已删除的旧 RHP 入口，也不要把 `runs/`、`outputs/` 和本地虚拟环境当作源码依赖。
+修改代码后至少运行相关的 Python 编译或测试命令，并检查运行入口是否存在。修改文档后检查 Markdown 链接和公式分隔符。`third_party/Receding-Horizon-Pushing` 是当前 generator BIT* 规划器的源码依赖，不要将它与历史 Lookup 代码混淆。不要把 `runs/`、`outputs/` 和本地虚拟环境当作源码依赖。

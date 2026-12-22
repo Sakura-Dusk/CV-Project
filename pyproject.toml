@@ -3,33 +3,41 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pushany-contact-gym"
+name = "flow-contact-pusht"
 version = "0.1.0"
-description = "Reproducible shape-conditioned contact selection with Gymnasium and Pymunk"
-readme = "PUSHANY_README.md"
+description = "PushT and PushAny Flow to Contact control experiments"
+readme = "README.md"
 requires-python = ">=3.10,<3.13"
 dependencies = [
-  "numpy==1.26.4", "shapely==2.1.1", "pymunk==6.11.1",
-  "gymnasium==1.4.0", "pygame==2.6.1", "opencv-python-headless==4.11.0.86",
-  "fonttools==4.61.1",
+  "numpy==1.26.4",
+  "gym-pusht==0.1.8",
+  "pygame==2.6.1",
+  "pymunk==6.11.1",
+  "scipy==1.11.4",
+  "trimesh==4.6.2",
+  "shapely==2.1.1",
+  "opencv-python==4.11.0.86",
+  "cvxpy==1.6.5",
+  "osqp==1.0.4",
 ]
 
 [project.optional-dependencies]
 train = ["torch>=2.5,<3"]
 
 [project.scripts]
-pushany-alphabet = "pushany_alphabet:main"
-pushany-collect = "pushany_bank:main"
-pushany-labels = "pushany_labels:main"
-pushany-import = "flow_contact_pushany_import:main"
-pushany-evaluate = "pushany.evaluate:main"
-pushany-verify = "pushany.verify:main"
-pushany-analytic = "pushany.analytic_cli:main"
 adaptive-contact-precompute = "adaptive_contact_reachability:main"
 
 [tool.setuptools]
-packages = ["pushany"]
-py-modules = ["pushany_alphabet", "pushany_bank", "pushany_labels", "pushany_env", "flow_contact_pushany_geometry", "flow_contact_pushany_import", "adaptive_contact_reachability"]
-
-[tool.setuptools.package-data]
-pushany = ["fonts/*.ttf", "fonts/*.txt"]
+packages = ["models"]
+py-modules = [
+  "adaptive_contact_reachability",
+  "adaptive_force_trajectory",
+  "adaptive_pusher",
+  "feedback_pusht_baseline",
+  "flow_contact_dataset",
+  "flow_contact_viewer",
+  "pusht_adapter",
+  "pusht_flow_contact_viz",
+  "pushany_flow_contact_viz",
+  "train_flow_contact",
+]

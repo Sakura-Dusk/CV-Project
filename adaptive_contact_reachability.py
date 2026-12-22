@@ -1,7 +1,7 @@
 """Adaptive Flow 的二维候选采样和推杆首次接触可达性预处理。
 
-这个模块实现 ``2d-geometry-generation.md`` 中的下一版候选协议，和
-``flow_contact_pushany_geometry.py`` 的 legacy 资产接口保持独立。
+这个模块实现 ``2d-geometry-generation.md`` 中的候选协议。资产目录读取复用
+``pushany_generator`` 内置的几何资产格式。
 
 每个几何包含：
 
@@ -485,8 +485,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         sharp_corner_degrees=args.sharp_corner_degrees,
     )
     if args.asset_dir is not None:
-        # 延迟导入，保证仅使用 JSON 几何时不需要 legacy 资产的全部依赖。
-        from flow_contact_pushany_geometry import load_shape_asset
+        # 延迟导入，保证仅使用 JSON 几何时不需要资产依赖。
+        from pushany_generator.pushany_generator.vendor.flow_contact_pushany_geometry import (
+            load_shape_asset,
+        )
         result = build_adaptive_candidates_from_asset(load_shape_asset(args.asset_dir), config)
     else:
         result = build_adaptive_candidates(_read_rings(args.input), config)

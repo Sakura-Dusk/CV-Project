@@ -53,3 +53,9 @@ third_party/Receding-Horizon-Pushing/RHP_OCP/model_10/
 third_party/Receding-Horizon-Pushing/third_part/new_object_planner/assets/
 third_party/Receding-Horizon-Pushing/third_part/new_object_planner/examples/
 third_party/Receding-Horizon-Pushing/third_part/new_object_planner/tests/
+
+# training data
+training/
+!training/
+training/*
+!training/geometry_split_60.json

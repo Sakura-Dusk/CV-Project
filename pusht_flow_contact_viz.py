@@ -4,13 +4,13 @@ With --env feedback and the normal or force backend, the trajectory policy score
 generator-sized Flows and follows a finer reference with normal strokes.
 The optional waypoint policy uses weighted short Flow queries.
 
-The boundary candidate template is loaded from a training NPZ instead of
-being re-sampled with ``tee_boundary_local``.  The training pipeline used the
-T-block's area centroid as the local origin (y = 40.714 px for the default
-geometry), while Pymunk's ``body.position`` is the body-frame origin (y = 0 at
-the bottom edge), and the training normals contain face normals only.
-Re-sampling would shift the local origin by 40.714 px and introduce radial
-corner normals, so the checkpoint would see a different input distribution.
+The boundary candidate template and complete geometry asset are loaded from
+the seven-field training data instead of being re-sampled with
+``tee_boundary_local``.  The candidate and geometry coordinates use the
+PushT physical-CoM frame, while Pymunk's ``body.position`` is the body-frame
+origin (y = 0 at the bottom edge).  Re-sampling would change the local frame
+and introduce radial corner normals, so the checkpoint would see a different
+input distribution.
 The default feedback environment is the 1024px no-wall setup.  In the waypoint policy, four virtual
 waypoints are scored independently and combined with exponential weights.
 The waypoint policy selects the highest weighted score across all valid
@@ -31,13 +31,13 @@ Usage:
     python pusht_flow_contact_viz.py --auto-record
 
     python pusht_flow_contact_viz.py \
-        --checkpoint outputs/flow_contact/best.pt \
+        --checkpoint runs/flow-contact-final-gpu4567/best.pt \
         --planner-root third_party/Receding-Horizon-Pushing
 
     # Use feedback_pusht_baseline's 1024px no-wall PushT environment.
     python pusht_flow_contact_viz.py \
         --env feedback \
-        --checkpoint outputs/flow_contact/best.pt \
+        --checkpoint runs/flow-contact-final-gpu4567/best.pt \
         --planner-root third_party/Receding-Horizon-Pushing
 
 Keys:
@@ -76,7 +76,10 @@ import numpy as np
 import pygame
 import torch
 
-from models import FlowContactModel, FlowContactModelConfig
+from models.flow_contact_model_final import (
+    FlowContactModelFinal,
+    FlowContactModelFinalConfig,
+)
 from pusht_adapter import (
     BITStar2DPlanner,
     PushTContactEnv,
@@ -87,6 +90,7 @@ from pusht_adapter import (
     tee_outline_local,
     wrap_angle,
 )
+from flow_contact_viewer import run_shared_trajectory_viewer
 
 
 @dataclass
@@ -129,14 +133,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--checkpoint",
         type=Path,
-        default=Path("outputs/flow_contact_ddp_4gpu_bs32/best.pt"),
-        help="FlowContactModel checkpoint produced by train_contact.py",
+        default=Path("runs/flow-contact-final-gpu4567/best.pt"),
+        help="latest geometry-aware FlowContactModel checkpoint",
     )
     parser.add_argument(
         "--geometry-template",
         type=Path,
-        default=Path("train/sample_000.npz"),
-        help="NPZ sample whose points_local/normals_local define the input frame",
+        default=Path("training/samples/pusht/sample_000.npz"),
+        help="PushT sample whose points_local/normals_local define the candidate frame",
+    )
+    parser.add_argument(
+        "--geometry-asset",
+        type=Path,
+        default=Path("training/assets/pusht.npz"),
+        help="geometry asset containing geometry_points, ring_offset and moment_per_mass",
     )
     parser.add_argument(
         "--reachability-candidates",
@@ -492,10 +502,113 @@ def choose_device(requested: str) -> torch.device:
     return torch.device(requested)
 
 
+class PushTFinalModelAdapter:
+    """Expose the old PushT call signature on the final seven-field model.
+
+    The PushT controller only changes the candidate-local Flow at inference
+    time.  The complete PushT geometry and its physical inertia are static, so
+    this adapter supplies those three final-model inputs for every query while
+    preserving the existing planner and visualizer code.
+    """
+
+    def __init__(
+        self,
+        network: FlowContactModelFinal,
+        geometry_points: np.ndarray,
+        ring_offset: np.ndarray,
+        moment_per_mass: np.ndarray,
+    ) -> None:
+        self.network = network
+        self.config = network.config
+        self.geometry_points = np.asarray(geometry_points, dtype=np.float32)
+        self.ring_offset = np.asarray(ring_offset, dtype=np.int64)
+        self.moment_per_mass = np.asarray(moment_per_mass, dtype=np.float32)
+
+    def __call__(
+        self,
+        points_local: torch.Tensor,
+        normals_local: torch.Tensor,
+        flow_ref: torch.Tensor,
+        point_mask: torch.Tensor | None = None,
+        *,
+        bias_cache: object | None = None,
+    ) -> dict[str, torch.Tensor]:
+        del bias_cache  # retained for compatibility with the former model
+        unbatched = points_local.ndim == 2
+        if unbatched:
+            points_local = points_local.unsqueeze(0)
+            normals_local = normals_local.unsqueeze(0)
+            flow_ref = flow_ref.unsqueeze(0)
+        batch_size = points_local.shape[0]
+        if point_mask is None:
+            point_mask = torch.ones(
+                batch_size,
+                points_local.shape[1],
+                dtype=torch.bool,
+                device=points_local.device,
+            )
+        elif point_mask.ndim == 1:
+            point_mask = point_mask.unsqueeze(0)
+        geometry_points = torch.as_tensor(
+            self.geometry_points,
+            dtype=points_local.dtype,
+            device=points_local.device,
+        ).unsqueeze(0).expand(batch_size, -1, -1)
+        ring_offset = torch.as_tensor(
+            self.ring_offset,
+            dtype=torch.long,
+            device=points_local.device,
+        ).unsqueeze(0).expand(batch_size, -1)
+        moment_per_mass = torch.as_tensor(
+            self.moment_per_mass,
+            dtype=points_local.dtype,
+            device=points_local.device,
+        ).reshape(1, 1).expand(batch_size, -1)
+        outputs = self.network(
+            points_local=points_local,
+            normals_local=normals_local,
+            flow_ref=flow_ref,
+            candidate_mask=point_mask.bool(),
+            geometry_points=geometry_points,
+            ring_offset=ring_offset,
+            moment_per_mass=moment_per_mass,
+        )
+        if unbatched:
+            return {key: value.squeeze(0) for key, value in outputs.items()}
+        return outputs
+
+
+def load_geometry_asset(asset_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Load the static PushT geometry fields used by the final model."""
+
+    if not asset_path.is_file():
+        raise SystemExit(f"geometry asset does not exist: {asset_path}")
+    with np.load(asset_path, allow_pickle=False) as data:
+        required = ("geometry_points", "ring_offset", "moment_per_mass")
+        missing = [key for key in required if key not in data.files]
+        if missing:
+            raise SystemExit(f"{asset_path}: missing fields {missing}")
+        geometry_points = np.asarray(data["geometry_points"], dtype=np.float32)
+        ring_offset = np.asarray(data["ring_offset"], dtype=np.int64)
+        moment_per_mass = np.asarray(data["moment_per_mass"], dtype=np.float32)
+    if geometry_points.shape != (400, 2):
+        raise SystemExit(
+            f"{asset_path}: geometry_points has shape {geometry_points.shape}, expected (400, 2)"
+        )
+    if ring_offset.ndim != 1 or ring_offset.size < 2 or ring_offset[0] != 0 or ring_offset[-1] != 400:
+        raise SystemExit(f"{asset_path}: ring_offset must start at 0 and end at 400")
+    if np.any(np.diff(ring_offset) <= 0):
+        raise SystemExit(f"{asset_path}: ring_offset must be strictly increasing")
+    if moment_per_mass.size != 1 or not np.isfinite(moment_per_mass).all() or float(moment_per_mass[0]) <= 0:
+        raise SystemExit(f"{asset_path}: moment_per_mass must contain one positive finite value")
+    return geometry_points, ring_offset, moment_per_mass
+
+
 def load_model(
     checkpoint_path: Path,
     device: torch.device,
-) -> tuple[FlowContactModel, dict, int]:
+    geometry_asset_path: Path,
+) -> tuple[PushTFinalModelAdapter, dict, int]:
     if not checkpoint_path.is_file():
         raise SystemExit(f"checkpoint does not exist: {checkpoint_path}")
 
@@ -504,10 +617,23 @@ def load_model(
         map_location=device,
         weights_only=True,
     )
-    config = FlowContactModelConfig(**checkpoint["model_config"])
-    model = FlowContactModel(config).to(device)
-    model.load_state_dict(checkpoint["model_state_dict"])
-    model.eval()
+    config_data = dict(checkpoint["model_config"])
+    if "geometry_count" not in config_data:
+        raise SystemExit(
+            f"{checkpoint_path} is an older candidate-only checkpoint. "
+            "PushT now requires the latest seven-field geometry-aware checkpoint."
+        )
+    config = FlowContactModelFinalConfig(**config_data)
+    network = FlowContactModelFinal(config).to(device)
+    network.load_state_dict(checkpoint["model_state_dict"])
+    network.eval()
+    geometry_points, ring_offset, moment_per_mass = load_geometry_asset(geometry_asset_path)
+    model = PushTFinalModelAdapter(
+        network,
+        geometry_points,
+        ring_offset,
+        moment_per_mass,
+    )
     epoch = int(checkpoint.get("epoch", -1))
     return model, checkpoint, epoch
 
@@ -557,11 +683,11 @@ def load_geometry_template(
             f"(max error {np.max(np.abs(lengths - 1.0)):.3e})"
         )
 
-    # The training data uses the T-block's area centroid as the local origin
-    # (y = 40.714 for scale=30, length=4).  Pymunk's ``body.position`` is the
-    # body-frame origin, not the centre of gravity; ``tee_outline_local()``
-    # is expressed in that same body frame (y = 0 at the bottom edge).  Both
-    # frames share axes, so the difference is a pure translation.
+    # The seven-field training data uses the physical-CoM frame. Pymunk's
+    # ``body.position`` is the body-frame origin, while ``tee_outline_local``
+    # is expressed in that frame with y = 0 at the bottom edge. Both frames
+    # share axes, so the conversion is a pure translation inferred from the
+    # minimum boundary coordinate.
     body_frame_min = tee_outline_local().min(axis=0)
     shift = (points[candidate_mask].min(axis=0) - body_frame_min).astype(np.float32)
     if abs(float(shift[0])) > 1e-3:
@@ -680,7 +806,7 @@ def load_reachability_mask(
 def predict_heatmap(
     env: PushTContactEnv,
     planner: ShortFlowPlanner | BITStar2DPlanner,
-    model: FlowContactModel,
+    model: PushTFinalModelAdapter,
     template_points: np.ndarray,
     template_normals: np.ndarray,
     shift: np.ndarray,
@@ -837,7 +963,7 @@ class RigidFlowBiasCache:
 
 
 def predict_single_flow_scores(
-    model: FlowContactModel,
+    model: PushTFinalModelAdapter,
     source_pose: np.ndarray,
     target_pose: np.ndarray,
     template_points: np.ndarray,
@@ -1027,6 +1153,7 @@ def draw_legend(
 
 def draw_stroke_paths(
     surface: pygame.Surface, plan: TrajectoryPlan, flow: int = 0, control: int = 0,
+    rings_local: list[np.ndarray] | None = None,
 ) -> None:
     """Mark the model boundaries, the fine control target and predicted COG traces."""
     if not len(plan.flow_scores):
@@ -1045,10 +1172,13 @@ def draw_stroke_paths(
         pygame.draw.circle(surface, (69, 76, 98), point, 1)
     for index in plan.control_offsets:
         pygame.draw.circle(surface, orange, centers[index], 3)
+    if rings_local is None:
+        rings_local = [tee_outline_local()]
     for target, color in ((plan.flow_poses[flow + 1], orange),
                           (plan.control_poses[control + 1], purple)):
-        outline = tee_outline_local() @ rotation_2d(target[2]).T + target[:2]
-        pygame.draw.lines(surface, color, True, [pixel(q) for q in outline], 2)
+        for ring in rings_local:
+            outline = np.asarray(ring) @ rotation_2d(target[2]).T + target[:2]
+            pygame.draw.lines(surface, color, True, [pixel(q) for q in outline], 2)
     pygame.draw.circle(surface, purple, centers[control + 1], 5, 2)
 
 
@@ -2690,7 +2820,7 @@ def render_gym_scene(
 
 def run_gym_viewer(
     args: argparse.Namespace,
-    model: FlowContactModel,
+    model: PushTFinalModelAdapter,
     epoch: int,
     template_points: np.ndarray,
     template_normals: np.ndarray,
@@ -2814,9 +2944,176 @@ def run_gym_viewer(
         env.close()
 
 
+class PushTViewerAdapter:
+    """PushT object implementation for the shared trajectory viewer."""
+
+    name = "PushT"
+    # Keep the PushT execution view focused on planning and control progress.
+    # PushAny can opt into the score heatmap through its own adapter flag.
+    show_contact_heatmap = False
+
+    def __init__(
+        self,
+        *,
+        env,
+        model,
+        epoch,
+        device,
+        template_points,
+        template_normals,
+        shift,
+        reachability_mask,
+        planner,
+        controller,
+        args,
+    ):
+        self.env = env
+        self.model = model
+        self.epoch = int(epoch)
+        self.device = device
+        self.template_points = np.asarray(template_points, dtype=np.float32)
+        self.template_normals = np.asarray(template_normals, dtype=np.float32)
+        self.shift = np.asarray(shift, dtype=np.float32)
+        self.points = self.template_points.astype(np.float64) - self.shift
+        self.normals = self.template_normals.astype(np.float64)
+        self.selection_mask = np.asarray(reachability_mask, dtype=bool)
+        self.rings_local = [tee_outline_local().astype(np.float64)]
+        self.planner = planner
+        self.controller = controller
+        self.args = args
+        self.planner_name = type(planner).__name__
+        self.score_cache = RigidFlowBiasCache()
+        self.goal_text = f"goal {self.env.success_threshold:.0%}"
+
+    def reset_options(self):
+        return {}
+
+    def refresh(self):
+        self.controller.refresh_reachability()
+        self.selection_mask = self.controller.eligible.copy()
+
+    def reference_path(self, current):
+        self.planner.next_pose(current, self.env.goal_pose)
+        path = np.asarray(getattr(self.planner, "last_path", None), dtype=np.float64)
+        if path.ndim != 2 or len(path) < 2:
+            path = np.stack((current, self.env.goal_pose))
+        path[0] = current
+        path[-1] = self.env.goal_pose
+        return path
+
+    def score(self, source, target):
+        values, _, _ = predict_single_flow_scores(
+            self.model,
+            np.asarray(source),
+            np.asarray(target),
+            self.template_points,
+            self.template_normals,
+            self.shift,
+            np.linalg.norm(self.template_normals, axis=1) > 0.5,
+            self.device,
+            cache=self.score_cache,
+        )
+        return values
+
+    def goal_reached(self, pose):
+        from feedback_pusht_baseline import coverage_for_pose
+
+        return bool(
+            coverage_for_pose(self.env, self.env.goal_pose, body_pose=pose)
+            >= self.env.success_threshold
+        )
+
+    def coverage(self):
+        from feedback_pusht_baseline import coverage_for_pose
+
+        return float(coverage_for_pose(self.env, self.env.goal_pose))
+
+    def force_config(self, args):
+        from feedback_pusht_baseline import DirectForceConfig
+
+        return DirectForceConfig(
+            mode=args.force_mode,
+            point_speed_pixels_per_second=args.force_speed_pixels,
+            minimum_speed_pixels_per_second=args.force_min_speed_pixels,
+            maximum_force=args.force_max_force,
+            stall_patience=args.force_stall_patience,
+        )
+
+
+def make_pusht_shared_adapter(
+    args,
+    model,
+    epoch,
+    template_points,
+    template_normals,
+    shift,
+    reachability_mask,
+    planner_points,
+    device,
+):
+    from adaptive_force_trajectory import NormalPushPlanner
+    from adaptive_pusher import TrajectoryPusherEnv
+    from feedback_pusht_baseline import (
+        DirectForceConfig,
+        PushTDirectForceEnv,
+        PushTFeedbackEnv,
+    )
+
+    pusher_trajectory = args.push_backend == "normal"
+    if pusher_trajectory:
+        env = TrajectoryPusherEnv(
+            obs_type="state",
+            render_mode=None,
+            safety_margin=args.push_safety_margin,
+        )
+    else:
+        env_class = PushTDirectForceEnv if args.push_backend == "force" else PushTFeedbackEnv
+        env = env_class(obs_type="state", render_mode=None)
+    if args.push_backend != "force":
+        env.control_hz = 10
+        env.k_p = 50.0
+        env.k_v = 14.0
+    env.reset(seed=args.seed)
+    planner = build_planner(
+        args,
+        planner_points,
+        world_size=float(env.world_size),
+        include_walls=False,
+    )
+    force_config = DirectForceConfig(
+        mode=args.force_mode,
+        point_speed_pixels_per_second=args.force_speed_pixels,
+        minimum_speed_pixels_per_second=args.force_min_speed_pixels,
+        maximum_force=args.force_max_force,
+        stall_patience=args.force_stall_patience,
+    )
+    selection_mask = None if args.push_backend == "force" else reachability_mask
+    controller = NormalPushPlanner(
+        env,
+        template_points.astype(float) - shift,
+        template_normals,
+        force_config,
+        args.trajectory_tolerance_pixels,
+        reachability_mask=selection_mask,
+    )
+    return PushTViewerAdapter(
+        env=env,
+        model=model,
+        epoch=epoch,
+        device=device,
+        template_points=template_points,
+        template_normals=template_normals,
+        shift=shift,
+        reachability_mask=controller.eligible,
+        planner=planner,
+        controller=controller,
+        args=args,
+    )
+
+
 def run_feedback_viewer(
     args: argparse.Namespace,
-    model: FlowContactModel,
+    model: PushTFinalModelAdapter,
     epoch: int,
     template_points: np.ndarray,
     template_normals: np.ndarray,
@@ -2838,6 +3135,21 @@ def run_feedback_viewer(
         run_direct_force_flow_target,
         run_short_feedback_push,
     )
+
+    if args.adaptive_policy == "trajectory":
+        adapter = make_pusht_shared_adapter(
+            args,
+            model,
+            epoch,
+            template_points,
+            template_normals,
+            shift,
+            reachability_mask,
+            planner_points,
+            device,
+        )
+        run_shared_trajectory_viewer(adapter, args)
+        return
 
     class HeatmapFeedbackVisualizer(FeedbackVisualizer):
         """Present once per capture, without the baseline's event loop.
@@ -4085,7 +4397,7 @@ def main() -> None:
         args.max_frames = 1
 
     device = choose_device(args.device)
-    model, _, epoch = load_model(args.checkpoint, device)
+    model, _, epoch = load_model(args.checkpoint, device, args.geometry_asset)
     point_count = int(model.config.point_count)
     template_points, template_normals, shift = load_geometry_template(
         args.geometry_template,

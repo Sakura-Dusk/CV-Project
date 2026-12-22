@@ -956,10 +956,17 @@ def _apply_direct_force_step(
     env.state_history.append(env.get_obs().copy())
     env._active_step += 1
     if hasattr(env, "direct_force_history"):
-        env.direct_force_history.append([
-            float(env._active_step), *step["point"], *step["force"],
-            step["desired_point_speed"], step["current_point_speed"],
-        ])
+        if getattr(env, "direct_force_history_columns", 7) == 9:
+            env.direct_force_history.append([
+                float(env._active_step), *step["point"], *step["normal"],
+                *step["force"], step["desired_point_speed"],
+                step["current_point_speed"],
+            ])
+        else:
+            env.direct_force_history.append([
+                float(env._active_step), *step["point"], *step["force"],
+                step["desired_point_speed"], step["current_point_speed"],
+            ])
 
 
 def _direct_force_state(env: PushTContactEnv) -> tuple[np.ndarray, float, np.ndarray, float]:

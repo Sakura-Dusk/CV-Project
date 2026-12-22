@@ -66,7 +66,10 @@ class NormalPushPlanner:
         config: DirectForceConfig,
         tolerance: float = 15.0,
         reachability_mask: np.ndarray | None = None,
+        model_flow_builder: Callable[["NormalPushPlanner", np.ndarray], tuple[np.ndarray, np.ndarray]] | None = None,
     ):
+        self.env = env
+        self.model_flow_builder = model_flow_builder
         if env.space.damping != 0 or tuple(env.space.gravity) != (0, 0):
             raise ValueError("Normal push planning requires the native PushT dynamics")
         if not np.isfinite(tolerance) or tolerance <= 0:
@@ -81,20 +84,71 @@ class NormalPushPlanner:
         normals = np.asarray(normals, dtype=float)
         lengths = np.linalg.norm(normals, axis=1)
         self.geometry = lengths > 0.5
-        self.eligible = self.geometry.copy()
-        if isinstance(env, TrajectoryPusherEnv):
-            if reachability_mask is not None:
-                self.eligible &= reachability_mask
+        self.reachability_mask = (
+            np.ones(len(self.points), dtype=bool)
+            if reachability_mask is None
+            else np.asarray(reachability_mask, dtype=bool).copy()
+        )
+        self.eligible = self.geometry & self.reachability_mask
+        # Keep the planner independent of the concrete workspace.  PushT and
+        # PushAny expose the same small pusher protocol (``available``) while
+        # using different collision geometries.
+        if isinstance(env, TrajectoryPusherEnv) or (
+            callable(getattr(env, "available", None))
+            and bool(getattr(env, "is_trajectory_pusher", False))
+        ):
             for i in np.flatnonzero(self.eligible):
                 contact = DirectForceContact(self.points[i], normals[i], block.angle)
                 self.eligible[i] = env.available(contact)
+        self.normals = normals
+        self.lengths = lengths
+        self.force_limit = config.maximum_force * self.dt**2 / block.mass
+        self._rebuild_valid_contacts()
+        # PushT's original trajectory controller may choose another contact
+        # for a later stroke.  A physical PushAny pusher has a much stricter
+        # requirement: once a plan starts, the material point and its normal
+        # are the actuator's reference frame.  Subclasses can enable this
+        # without changing the PushT controller's default behaviour.
+        self.lock_contact_within_plan = False
+        # Do not turn an infeasible long stroke into dozens of one-tick
+        # pseudo-strokes. Both PushT and PushAny use the same guard. A shorter
+        # stroke is allowed only when the remaining endpoint error is already
+        # within the terminal correction band.
+        self.minimum_stroke_steps = 10
+        self.minimum_terminal_error = 2.0
+
+    def _rebuild_valid_contacts(self) -> None:
+        """Recompute compact rollout arrays after a reachability refresh."""
         self.valid = np.flatnonzero(self.eligible)
-        self.inward = -normals[self.valid] / lengths[self.valid, None]
+        self.inward = -self.normals[self.valid] / self.lengths[self.valid, None]
         lever = self.points[self.valid] - self.cog
         arm = lever[:, 0] * self.inward[:, 1] - lever[:, 1] * self.inward[:, 0]
         self.turn_gain = arm / self.radius**2
-        self.step = config.point_speed_pixels_per_second * self.dt / (1 + arm * self.turn_gain)
-        self.force_limit = config.maximum_force * self.dt**2 / block.mass
+        self.step = self.config.point_speed_pixels_per_second * self.dt / (
+            1 + arm * self.turn_gain
+        )
+
+    def refresh_reachability(self) -> None:
+        """Refresh physical pusher candidates at the current measured pose.
+
+        PushT's fixed template can use a static reachability table.  PushAny
+        can expose a hole or a concave passage after the object has moved, so
+        its kinematic pusher must recheck the approach geometry at each
+        adaptive window.  Direct-force environments simply retain the mask.
+        """
+        if not (
+            callable(getattr(self.env, "available", None))
+            and bool(getattr(self.env, "is_trajectory_pusher", False))
+        ):
+            return
+        self.eligible = self.geometry & self.reachability_mask
+        block = self.env.block
+        for i in np.flatnonzero(self.eligible):
+            contact = DirectForceContact(
+                self.points[i], self.normals[i], block.angle
+            )
+            self.eligible[i] = bool(self.env.available(contact))
+        self._rebuild_valid_contacts()
 
     def offset(self, angle: float) -> np.ndarray:
         c, s = np.cos(angle), np.sin(angle)
@@ -212,7 +266,7 @@ class NormalPushPlanner:
 
     def choose(
         self, state: np.ndarray, reference: np.ndarray, scores: np.ndarray,
-        previous: int | None, segment: int,
+        previous: int | None, segment: int, locked_index: int | None = None,
     ) -> NormalStroke | None:
         """Choose one contact and its duration across any number of model Flows."""
         distances = np.r_[0., np.cumsum(np.linalg.norm(np.diff(reference, axis=0), axis=1))]
@@ -229,17 +283,82 @@ class NormalPushPlanner:
         valid = np.logical_and.accumulate(deviation <= self.tolerance, axis=1)
         left = np.hypot(length - progress, deviation)
         valid &= left < remaining - 1e-4
+        if locked_index is not None:
+            # Keep both the sampled material point and its local normal.  A
+            # geometric corner can have several rows with identical points,
+            # but those rows represent different push directions.
+            valid &= (self.valid == int(locked_index))[:, None]
         if not valid.any():
             return None
 
         # Reward long advances while keeping room for the next push. Near
         # the endpoint, accuracy takes precedence over the learned prior.
         cost = left + deviation * np.minimum(1.0, (length - progress) / self.tolerance)
+        # Limit the angular excursion of one physical stroke.  This allows a
+        # temporary rotation while translating, while preventing one contact
+        # from turning the object far away from the requested endpoint and
+        # forcing an unproductive replan on the next window.
+        max_stroke_angle = getattr(self, "max_stroke_angle_error", None)
+        if max_stroke_angle is not None and np.isfinite(max_stroke_angle):
+            angle_delta = np.abs(bank[..., 2] - state[2])
+            valid &= angle_delta <= float(max_stroke_angle) + 1e-9
+            if not valid.any():
+                return None
+        minimum_steps = int(getattr(self, "minimum_stroke_steps", 0))
+        if minimum_steps > 1:
+            # A one- or two-tick result is useful only as the final correction.
+            # Otherwise it creates a rapid sequence of nominally completed
+            # strokes that repeatedly re-enters the same contact.
+            if count >= minimum_steps:
+                valid[:, : minimum_steps - 1] = False
+            elif remaining > float(getattr(self, "minimum_terminal_error", self.tolerance)):
+                return None
+            if not valid.any():
+                return None
+        angle_error = np.abs(reference[-1, 2] - bank[..., 2])
+        configured_angle_growth = getattr(self, "max_angle_error_growth", None)
+        if configured_angle_growth is not None:
+            max_angle_growth = float(configured_angle_growth)
+            # A long translational stroke may tolerate a tiny transient
+            # angular increase, but it must not keep turning away from the
+            # endpoint after the angular error has become small.  Without
+            # this gate a corner candidate can make the controller drift in
+            # rotation while still projecting forward along the path.
+            before_angle_error = abs(float(reference[-1, 2] - state[2]))
+            valid &= angle_error <= before_angle_error + max_angle_growth + 1e-9
+            if not valid.any():
+                return None
+        configured_angle_limit = getattr(self, "max_predicted_angle_error", None)
+        if configured_angle_limit is not None:
+            angle_limit = float(configured_angle_limit)
+            before_angle_error = abs(float(reference[-1, 2] - state[2]))
+            if before_angle_error <= angle_limit:
+                valid &= angle_error <= angle_limit + 1e-9
+            else:
+                # If a previous measured window already exceeded the soft
+                # bound, do not deadlock the controller.  Permit only
+                # candidates that reduce the existing angular error.  The
+                # next plan can then recover without accepting further drift.
+                valid &= angle_error <= before_angle_error + 1e-9
+            if not valid.any():
+                return None
+        angle_weight = float(getattr(self, "angle_error_weight", 0.0))
+        if angle_weight > 0.0:
+            # Score the endpoint angle explicitly.  Path projection alone can
+            # prefer a translationally advancing push that turns in the wrong
+            # direction, especially at a corner with duplicated candidates.
+            cost += angle_weight * angle_error
         confidence = self._flow_confidence(scores[:, self.valid], distances, float(start), progress)
         bonus = confidence * 0.25
         if previous is not None:
             same = np.all(self.points[self.valid] == self.points[previous], axis=1)
             bonus += 0.5 * same[:, None]
+            # Preserve the exact material point and local normal across a
+            # measured replan whenever that contact still produces a valid
+            # advancing stroke.  A different contact remains available when
+            # the continuity candidate is physically or geometrically
+            # infeasible.
+            bonus += 1.5 * (self.valid == int(previous))[:, None]
         # A tiny correction at the previous point should only earn a tiny
         # bonus. In particular, avoid nearly stationary pushes at the goal.
         gain = np.maximum(remaining - left, 0.)
@@ -280,15 +399,45 @@ class NormalPushPlanner:
             vertices.append(q)
         reference = np.array(vertices)
         state = reference[0]
-        poses, offsets = self._model_flows(reference)
+        if self.model_flow_builder is None:
+            poses, offsets = self._model_flows(reference)
+        else:
+            poses, offsets = self.model_flow_builder(self, reference)
         model_states = np.asarray([self.state(q) for q in poses])
         states, control_offsets = self._sample_controls(model_states, flow_step, flow_angle)
         control_poses = np.asarray([self.pose(q) for q in states])
         scores = np.empty((len(poses) - 1, len(self.points)), dtype=float)
-        for i, (a, b) in enumerate(zip(poses[:-1], poses[1:])):
-            if on_score is not None:
-                on_score(i + 1, len(scores))
-            scores[i] = score(a, b)
+        batch_score = getattr(score, "batch", None)
+        if callable(batch_score) and getattr(score, "supports_batch", False) is True:
+            # Model inference is considerably cheaper when all model Flows
+            # from this adaptive window share one forward pass.  Keep the
+            # scalar callback as the public fallback for PushT and for tests.
+            pairs = np.asarray(
+                [[a, b] for a, b in zip(poses[:-1], poses[1:])], dtype=float
+            )
+            supports_progress = bool(getattr(batch_score, "supports_progress", False))
+            if supports_progress and on_score is not None:
+                batch_output = batch_score(
+                    pairs[:, 0],
+                    pairs[:, 1],
+                    progress=on_score,
+                )
+            else:
+                batch_output = batch_score(pairs[:, 0], pairs[:, 1])
+            batch = np.asarray(batch_output, dtype=float)
+            if batch.shape != scores.shape:
+                raise ValueError(
+                    f"batched score returned {batch.shape}, expected {scores.shape}"
+                )
+            scores[...] = batch
+            if on_score is not None and not supports_progress:
+                for i in range(len(scores)):
+                    on_score(i + 1, len(scores))
+        else:
+            for i, (a, b) in enumerate(zip(poses[:-1], poses[1:])):
+                if on_score is not None:
+                    on_score(i + 1, len(scores))
+                scores[i] = score(a, b)
         scores = np.clip(np.nan_to_num(scores), 0, 1)
         plan = TrajectoryPlan(
             states, control_poses, poses, scores, offsets, control_offsets, self.tolerance, [],
@@ -302,12 +451,28 @@ class NormalPushPlanner:
             segment_path = model_states[begin:stop + 1]
             final = segment == len(reference) - 2
             threshold = min(1.0 if final else self.tolerance * 0.5, self.tolerance)
+            locked_index = None
             while np.linalg.norm(end - state) > threshold:
-                stroke = self.choose(state, segment_path, segment_scores, previous, segment)
+                stroke = self.choose(
+                    state, segment_path, segment_scores, previous, segment,
+                    locked_index=locked_index,
+                )
+                if stroke is None and locked_index is not None and self.lock_contact_within_plan:
+                    # A locked contact is the normal path.  If its normal can
+                    # no longer make a sufficiently long, bounded-angle
+                    # advance, deliberately release that lock and select one
+                    # replacement contact.  This is an explicit controller
+                    # decision, never a collision-induced point change.
+                    stroke = self.choose(
+                        state, segment_path, segment_scores, previous, segment,
+                        locked_index=None,
+                    )
                 if stroke is None:
                     return plan
                 plan.strokes.append(stroke)
                 previous = stroke.index
+                if self.lock_contact_within_plan:
+                    locked_index = stroke.index
                 state = stroke.states[-1]
                 if final and reached is not None and reached(self.pose(state)):
                     return plan
@@ -338,11 +503,13 @@ class NormalPushPlanner:
 
         if check_steps < 1:
             raise ValueError("check_steps must be positive")
-        pusher = isinstance(env, TrajectoryPusherEnv)
+        pusher = isinstance(env, TrajectoryPusherEnv) or bool(
+            getattr(env, "is_trajectory_pusher", False)
+        )
         if pusher:
             env.prepare(contact, self.config, on_move)
-        elif not isinstance(env, PushTDirectForceEnv):
-            raise TypeError("A trajectory requires a kinematic pusher or a direct-force environment")
+        elif not hasattr(env, "block") or not hasattr(env, "space"):
+            raise TypeError("A trajectory requires an environment with a dynamic block and space")
         count = len(stroke.states)
         actual = measured()
         initial = actual.copy()

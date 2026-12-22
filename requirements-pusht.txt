@@ -11,3 +11,4 @@ opencv-python==4.11.0.86
 torch==2.5.1+cpu
 cvxpy==1.6.5
 osqp==1.0.4
+Pillow==13.0.0

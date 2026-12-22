@@ -60,6 +60,8 @@ class TrajectoryPusherEnv(PushTFeedbackEnv):
         self.last_impulse = None
         self.failure = None
         self.measurements = PusherMeasurements()
+        self.last_transit_path = None
+        self.planned_transit_path = None
         self.collision_handeler.pre_solve = self._before_contact
 
     def _anchor(self, contact):
@@ -113,6 +115,7 @@ class TrajectoryPusherEnv(PushTFeedbackEnv):
     def _move(self, target, speed, phase, on_move):
         """Execute a straight transfer by bounded kinematic velocity commands."""
         start = np.asarray(self.agent.position)
+        self.last_transit_path = np.vstack((start, np.asarray(target))).astype(np.float32)
         length = np.linalg.norm(np.asarray(target) - start)
         count = int(np.ceil(length / (self.dt * speed)))
         self._stop()
@@ -187,6 +190,7 @@ class TrajectoryPusherEnv(PushTFeedbackEnv):
             except RuntimeError:
                 self.failure = "no_pusher_path"
                 return
+        self.planned_transit_path = np.asarray(path, dtype=np.float32)
         # Remove unnecessary grid waypoints, checking the complete swept circle.
         i = 0
         while i < len(path) - 1:

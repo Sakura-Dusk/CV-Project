@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="454" viewBox="0 0 960 454">
+  <title>孔位改变后，最优接触点从左侧直边换到左上角</title>
+  <desc>两块相同的正方形板，各有四个方孔。只改变孔心位置。对同一个平移目标，板 A 的最佳候选为 225，板 B 的最佳候选为 257。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #173449 }
+    .title { font-weight: 700; font-size: 23px }
+    .label { font-size: 18px; font-weight: 700 }
+    .note { font-size: 16px; fill: #446175 }
+    .value { font-size: 19px; font-weight: 700 }
+    .orange { fill: #ad470c }
+    .blue { fill: #006c8c }
+    .plate { fill: #d6e4eb; stroke: #34556c; stroke-width: 1.7 }
+    .hole { fill: #fff; stroke: #688597; stroke-width: 1.4 }
+  </style>
+  <defs>
+    <rect id="hole" x="-30" y="-30" width="60" height="60" class="hole"/>
+    <rect id="plate" x="-120" y="-120" width="240" height="240" class="plate"/>
+    <g id="forces">
+      <path d="M-181 -5.625 H-140" stroke="#006c8c" stroke-width="4"/>
+      <path d="M-143 -13.625 L-127 -5.625 L-143 2.375 Z" fill="#006c8c"/>
+      <circle cx="-120" cy="-5.625" r="5" fill="#006c8c"/>
+      <g transform="translate(-120,-120) rotate(30)">
+        <path d="M-64 0 H-20" stroke="#c45413" stroke-width="4"/>
+        <path d="M-23 -8 L-7 0 L-23 8 Z" fill="#c45413"/>
+        <circle r="5" fill="#c45413"/>
+      </g>
+      <text x="-159" y="-20" text-anchor="middle" class="label blue">225</text>
+      <text x="-159" y="-107" text-anchor="middle" class="label orange">257</text>
+    </g>
+  </defs>
+  <rect width="960" height="454" rx="14" fill="#fff"/>
+  <text x="480" y="34" text-anchor="middle" class="title">相同的外轮廓、惯量和边界统计量，不同的最优接触点</text>
+  <text x="480" y="63" text-anchor="middle" class="note">目标为向右平移 15.5 px、向下平移 6.9 px，转角为零。箭头表示候选的初始施力方向。</text>
+  <path d="M480 87 V425" stroke="#d6e4eb" stroke-width="2"/>
+  <g transform="translate(244,250)">
+    <use xlink:href="#plate"/>
+    <use xlink:href="#hole" x="80"/>
+    <use xlink:href="#hole" x="-80"/>
+    <use xlink:href="#hole" y="80"/>
+    <use xlink:href="#hole" y="-80"/>
+    <use xlink:href="#forces"/>
+    <text x="24" y="-140" text-anchor="middle" class="label">A · 孔心位于坐标轴</text>
+    <text y="155" text-anchor="middle" class="value blue">最优为 225，得分 0.7294</text>
+    <text y="181" text-anchor="middle" class="note">候选 257 得分 0.7163</text>
+  </g>
+  <g transform="translate(724,250)">
+    <use xlink:href="#plate"/>
+    <use xlink:href="#hole" x="48" y="64"/>
+    <use xlink:href="#hole" x="-64" y="48"/>
+    <use xlink:href="#hole" x="-48" y="-64"/>
+    <use xlink:href="#hole" x="64" y="-48"/>
+    <use xlink:href="#forces"/>
+    <text x="24" y="-140" text-anchor="middle" class="label">B · 孔心沿圆周移动</text>
+    <text y="155" text-anchor="middle" class="value orange">最优为 257，得分 0.7094</text>
+    <text y="181" text-anchor="middle" class="note">候选 225 得分 0.6927</text>
+  </g>
+</svg>

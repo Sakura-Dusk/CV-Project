@@ -1,12 +1,44 @@
 # Flow → Contact 模型架构
 
-整理日期：2026-12-10。
+## PushT 与 PushAny 联合训练的目标接口
+
+新模型的输入、数据生成和验收以[单步接触预测接口](Project/flow-contact-data-interface.md)为准。`B` 是批量大小，`K_max` 是批内最多的环数，计入外环和所有孔洞。
+
+```text
+points_local       [B, 400, 2]       float32
+normals_local      [B, 400, 2]       float32
+flow_ref           [B, 400, 2]       float32
+candidate_mask     [B, 400]          bool
+geometry_points    [B, 400, 2]       float32
+ring_offset        [B, K_max + 1]    int64
+moment_per_mass    [B, 1]            float32
+```
+
+- **候选分支**接收前四项。外轮廓上的 256 个基础点与角点的多个作用方向构成有效前缀，其余行由 `candidate_mask` 屏蔽。每个有效方向独立打分。
+- **几何分支**按 `ring_offset` 对 400 个有序采样点切片，外环和各孔洞分别闭合。DataLoader 用末值 400 右填充索引，模型按 `ring_offset[:, 1:] > ring_offset[:, :-1]` 跳过空环。全部几何点有效，无需额外点掩码。
+- **物理信息**由两组位置的共同原点和 `moment_per_mass` 表达。保留相对物理质心的坐标，可直接用候选位置和内法向的二维叉积计算力臂。位置与 Flow 除以尺度 `L` 时，单位质量惯量除以 `L²`。再次对点云做均值中心化会丢失偏心信息。
+- **特征融合**可通过几何全局池化或以候选为查询的交叉注意力实现。两组点独立编号，不能按相同行号拼接。输出 `contact_logits`、`contact_score` 均为 `[B, 400]`，遵循候选原序。标签只进入损失函数。
+
+## 旧模型与最终模型
+
+下图和后续章节记录候选模型的基础结构。`models/flow_contact_model.py` 保留为旧五字段基线，供历史实验重放。当前七字段训练入口使用 `models/flow_contact_model_final.py` 中的最终模型，已经接入三项静态资产输入。
+
+最终模型的固定配置如下。
+
+```text
+candidate features       14
+candidate EdgeConv       96 -> 192
+geometry EdgeConv        96 -> 192
+cross attention          192 hidden, 6 heads
+graph Transformer        4 layers, 192 hidden, 6 heads
+feed-forward             384
+KNN neighbors             12
+trainable parameters      1,791,769
+```
 
 ![Flow → Contact 模型架构](Project/assets/model-architecture.svg)
 
-本文定义与 [`data_format.md`](data_format.md) 对齐的第一版 Flow → Contact 模型。模型面向二维平面刚体，输入使用推动开始时的物体局部坐标，输出候选接触配置上的 Contact score。旧的固定 256 模型作为 legacy baseline 保留。
-
-本文只确定数据编码、网络结构和跨二维几何泛化所需的归纳偏置。训练数据按照 [`data_format.md`](data_format.md) 提供，训练损失和 `contact_score` 的具体变换 `g` 暂时单独确定。
+已有模型使用 [Adaptive Flow 候选表](data_format.md#adaptive-flow-主方案数据版本)，固定 256 候选的模型作为早期基线保留。
 
 ## 1. 模型接口
 
@@ -273,7 +305,7 @@ candidate_mask
 测试集    另一组未见二维几何
 ```
 
-训练中可以增加边界采样扰动、尺度扰动和随机循环移位。所有扰动必须同步作用于点、法向、Flow 和标签索引。
+联合训练时将同一轮廓的所有密度变体放在同一集合。旋转增强同步旋转候选位置、外法向、Flow 和完整几何，标签和惯量不变。若重排候选行，应同步重排监督和掩码。几何分支可独立地在每个环内循环移位。
 
 ## 8. 当前模型的假设
 
@@ -303,7 +335,7 @@ KNN 邻居数 = 12
 Dropout = 0.1
 ```
 
-上述配置是首版容量基线。当前纯 PyTorch 实现包含 1,434,745 个可训练参数，参数量可以通过 `count_trainable_parameters()` 重新统计。当前配置是针对 3000 条 PushT 数据的容量起点，后续可以根据训练误差和几何级验证结果调整宽度或层数。
+上述配置是当前最终版容量基线。纯 PyTorch 实现包含 1,791,769 个可训练参数，参数量可以通过 `count_trainable_parameters_final()` 重新统计。当前配置用于 PushT 与 PushAny 的几何级联合训练。
 
 训练损失暂不在本文固定。数据提供的 `contact_score` 直接作为监督目标。若数据同时保存原始 coverage 和 `g(q)` 变换结果，二者应分别记录，便于比较不同分数定义。
 

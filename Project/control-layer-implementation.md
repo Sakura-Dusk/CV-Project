@@ -2,18 +2,20 @@
 
 ## 1. 文档范围
 
-本文记录 PushT 可视化和 adaptive Flow 实验中 Action 控制层的实际实现。文档以以下文件的当前代码为准。
+本文记录 PushT 与 PushAny 可视化和 adaptive Flow 实验中 Action 控制层的实际实现。文档以以下文件的当前代码为准。
 
 - `pusht_flow_contact_viz.py`
 - `feedback_pusht_baseline.py`
 - `adaptive_force_trajectory.py`
 - `adaptive_pusher.py`
+- `flow_contact_viewer.py`
 - `pusht_adapter.py`
 - `pusht_generator/pusht_generator/generate.py`
+- `pushany_flow_contact_viz.py`
 
 Contact 模型只输出候选接触配置的分数。接近接触点、保持接触、沿法向推动、判断接触有效性和切换接触点均由控制层完成。
 
-反馈环境默认使用 `--push-backend normal --adaptive-policy trajectory`。推杆的执行和验证见第 4 节。旧版四步窗口和 MPC 控制细节见[逐路标控制](../archive/adaptive/waypoint-control.md)。另提供 `--push-backend force` 版本。该版本移除运动学推杆，在选定的物体局部材料点直接施加 Pymunk 力。
+反馈环境默认使用 `--push-backend normal --adaptive-policy trajectory`。推杆的执行和验证见第 4 节。当前控制器只保留轨迹策略和直接施力对照。`--push-backend force` 版本在选定的物体局部材料点直接施加 Pymunk 力。
 
 ## 2. 环境和执行器
 
@@ -49,7 +51,7 @@ $$
 
 ## 4. 轨迹规划与圆形推杆
 
-在 `--env feedback` 下，推杆 `normal` 和直接施力 `force` 默认启用 `--adaptive-policy trajectory`。按 P 规划一次，按 E 执行。橙色轮廓表示当前模型 Flow 的目标，紫色轮廓表示控制参考步的目标。灰色线上的橙色点标出模型边界，小黑点标出控制边界。青色曲线表示预演的质心运动。预览热图显示第一个模型 Flow 的分数，黑圈标出首段选点。执行时红圈标出作用点，进度条的橙色刻度和紫色游标分别对应模型边界和当前控制目标。
+在 `--env feedback` 下，推杆 `normal` 和直接施力 `force` 默认启用 `--adaptive-policy trajectory`。按 P 规划一次，按 E 执行。橙色轮廓表示当前模型 Flow 的目标，紫色轮廓表示控制参考步的目标。灰色线上的橙色点标出模型边界，小黑点标出控制边界。青色曲线表示预演的质心运动。执行时红圈标出作用点，顶部规划状态面板显示当前计划、Flow、control、stroke 和路径误差，Flow/control 进度条的橙色刻度和紫色游标分别对应模型边界和当前控制目标。推动过程中不绘制候选分数热区。
 
 ### 模型预测和控制跟踪
 
@@ -76,7 +78,7 @@ $$
 .venv-pusht/bin/python pusht_flow_contact_viz.py --auto-record
 ```
 
-`--auto-record` 自动启用 `--auto-replan`，按当前配置完成预测和推动，成功、执行失败或耗尽规划次数时结束。默认在 `outputs/` 下按后端、种子和时间戳生成 MP4。可以用 `--video outputs/run.mp4` 指定路径，添加 `--headless` 可关闭显示窗口。每次预测热图显示 1.5 秒，最终结果显示 2 秒。轨迹执行期间每个 0.01 秒的物理子步录一帧，默认 60 fps 对应 0.6 倍速，`--video-fps 100` 对应仿真原速。
+`--auto-record` 自动启用 `--auto-replan`，按当前配置完成预测和推动，成功、执行失败或耗尽规划次数时结束。默认在 `outputs/` 下按后端、种子和时间戳生成 MP4。可以用 `--video outputs/run.mp4` 指定路径，添加 `--headless` 可关闭显示窗口。计划和最终结果短暂显示状态面板，推动期间持续显示规划状态面板和 Flow/control 进度条。轨迹执行期间每个 0.01 秒的物理子步录一帧，默认 60 fps 对应 0.6 倍速，`--video-fps 100` 对应仿真原速。
 
 `TrajectoryPusherEnv` 保留原环境的半径 15 像素运动学圆盘。它只向推杆发送速度和角速度命令。Pymunk 负责物块的碰撞响应、速度和位置积分。推杆模式不对物块调用施力接口，也不修改接触法向、冲量、摩擦、阻尼、质量或惯量。
 
@@ -143,7 +145,32 @@ Pymunk 先用已有速度积分位置。随后，控制器在速度更新回调�
   --adaptive-max-flow-steps 120
 ```
 
-## 6. 直接施力模式的历史闭环对照
+## 6. PushAny adaptive 控制层
+
+PushAny 使用与 PushT `adaptive_policy=trajectory` 完全相同的轨迹控制状态机。两者通过 `flow_contact_viewer.py` 进入同一个计划、stroke 执行、暂停、事件处理和视频录制循环，并共享 `NormalPushPlanner` 的候选预演、路径偏差检查、停滞检查和重规划边界。PushAny 适配器只提供几何、模型输入、目标覆盖率和 Pymunk 碰撞环境。
+
+PushAny 的差异只保留在模型、几何和执行器协议适配层。
+
+1. `PushAnyViewerAdapter` 将当前实测位姿和 seed 生成的目标位姿连接成一条 SE(2) 参考段。模型 Flow 使用生成器约定的 17 像素和 0.21 弧度边界，`--flow-step` 与 `--flow-angle-deg` 只控制更细的控制采样。
+2. 每个模型 Flow 使用七字段模型重新编码 `points_local`、`normals_local`、`flow_ref`、`candidate_mask`、`geometry_points`、`ring_offset` 和 `moment_per_mass`，得到一个候选分数向量。
+3. `NormalPushPlanner` 使用 PushAny 的真实质量和惯量预演每个候选的内法向作用力，选择能沿参考轨迹取得最大有效进展的 contact stroke。使用物理推杆时，适配器在每个窗口刷新 transit 可达性，并排除圆形推杆会同时接触两条边的凸角候选。直边和可保持单一接触的凹角候选仍可使用。直接作用力时只使用几何候选掩码。
+4. 物理推杆模式由 `PushAnyTrajectoryPusherEnv` 实现与 PushT `TrajectoryPusherEnv` 相同的 `available`、`prepare`、`advance` 和接触诊断协议，碰撞网格和惯量来自 PushAny ShapeAsset。直接作用力模式由 `PushAnyDirectForceEnv` 仅移除工具刚体，控制器仍走共享执行路径。
+5. 实测路径偏差超出轨迹容差、持续无进展或 stroke 执行失败时，当前窗口结束，控制器从实测位姿重新规划。PushAny 物理推杆在一个窗口内优先锁定首个可行接触点，只有该点无法继续沿参考轨迹推进时才允许显式换点。计划耗尽后才进入下一个窗口。
+
+PushAny 的凸分解会引入亚像素级边界误差，因此物理推杆只在候选获取和接触验证处使用不超过 0.5 px 的数值容差，并将最终接触吸附到实际 Pymunk 碰撞网格。该容差不改变质量、惯量、摩擦或碰撞求解规则。批量模型评分按小批次推进并回调界面事件，避免重规划时窗口长时间无响应。
+
+PushAny 的物理推杆执行接近、退开、碰撞接触验证和推杆滑移诊断。直接作用力始终作用于物体局部材料点，法向随物体旋转更新，物理质量、惯量、阻尼、摩擦和碰撞网格仍由解析 ShapeAsset 与 Pymunk 负责。
+
+PushAny 可视化使用共享 `SharedTrajectoryVisualizer`。它保留 PushT 的画布、窗口尺寸、背景、目标／当前物体配色、规划状态面板、Flow/control 进度条、暂停键、视频编码、事件处理、预测和实测轨迹、接触法向箭头、推杆圆形和 transit 路径，只由适配器替换 ShapeAsset 的外环／孔洞绘制。推动过程中不显示候选分数热区。终端 stroke JSON 也采用 PushT 的字段集合。
+
+```bash
+.venv-pusht/bin/python pushany_flow_contact_viz.py \
+  --auto-record --seed 0 --video outputs/pushany_0.mp4
+```
+
+`--headless --once` 执行一个完整 adaptive window 并保存 JSON。日志中的 `segments` 现在表示 trajectory stroke，`selected_index` 记录接触配置，`point_change_count` 按局部材料点坐标统计真实 contact 更换，`status` 为 `stroke_complete` 时表示该 stroke 通过了路径和进度检查。
+
+## 7. 直接施力模式的历史闭环对照
 
 在第 5 节的命令后添加 `--auto-replan --headless --seed 0`，替换种子可复现新版运行。对照使用上一版在细步上逐步评分的历史运行。两版均采用默认检查点、generator BIT*、无墙无外部扰动的 1024 像素环境，五个初态均在首次规划内成功。两版的参考路径形状和接触奖励也有差异，表格反映整体运行效果。
 

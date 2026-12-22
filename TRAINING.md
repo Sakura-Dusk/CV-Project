@@ -1,21 +1,19 @@
 # Flow → Contact 训练
 
-远程主机从 clone、配置环境到训练与评估的完整流程见 [`REMOTE_TRAINING.md`](REMOTE_TRAINING.md)。
+当前训练入口是 `train_flow_contact.py`。它使用 `training/` 中的七字段数据、几何级划分和最终几何感知模型。数据读取器位于 `flow_contact_dataset.py`，模型位于 `models/flow_contact_model_final.py`。
 
-训练脚本读取 `data_format.md` 规定的 NPZ 样本，只训练 Contact score。Action 生成不在训练脚本中。
-
-## 数据格式
-
-将完整数据放在一个目录中，例如：
+## 数据布局
 
 ```text
-train/
-  sample_000.npz
-  sample_001.npz
-  ...
+training/
+  manifest.json
+  queries.jsonl
+  assets/<geometry>.npz
+  samples/<geometry>/sample_*.npz
+  geometry_split_60.json
 ```
 
-每个 NPZ 必须包含：
+样本文件包含以下字段：
 
 ```text
 points_local    [400, 2] float32
@@ -25,149 +23,91 @@ candidate_mask  [400]    bool
 contact_score   [400]    float32
 ```
 
-文件编号可以使用不同位数。读取器按末尾数字进行自然排序。
-
-## 依赖
-
-训练至少需要：
+静态几何资产包含：
 
 ```text
-numpy
-torch
+geometry_points    [400, 2] float32
+ring_offset        [K + 1] int64
+moment_per_mass    [1]     float32
 ```
 
-仓库中的 `.venv-pusht` 已包含 PyTorch CPU 版本。外部计算资源可以按环境使用匹配 CUDA 的 PyTorch 版本。
+`ring_offset` 在组批时向右填充到批内最大的环数。`candidate_mask` 屏蔽候选填充行。
 
-## 训练命令
+## 几何划分
 
-GPU 训练示例：
+60 种形状的划分保存在 `training/geometry_split_60.json`。当前划分为 42 个训练形状、9 个验证形状和 9 个测试形状。训练时显式传入该文件：
 
 ```bash
-python train_contact.py \
-  --data-dir train \
-  --output-dir checkpoints/flow_contact \
-  --epochs 200 \
-  --batch-size 32 \
+.venv-pusht/bin/python train_flow_contact.py \
+  --data-dir training \
+  --split-file training/geometry_split_60.json \
+  --output-dir runs/flow-contact-final/cross-geometry-seed0 \
   --device cuda \
   --amp \
-  --num-workers 4
+  --epochs 200 \
+  --batch-size 16
 ```
 
-多 GPU 训练使用 DistributedDataParallel。`--batch-size` 表示每张 GPU 的
-batch size：
+当前仓库中的 `training/manifest.json` 仍是已生成的部分数据。全部形状生成并注册后，再使用完整的 60 形状清单进行训练。
+
+## 多 GPU 训练
+
+`--batch-size` 表示每张 GPU 的 batch size：
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun \
-  --standalone --nproc_per_node=4 train_contact.py \
-  --data-dir train \
-  --output-dir checkpoints/flow_contact_ddp \
+CUDA_VISIBLE_DEVICES=4,5,6,7 torchrun \
+  --standalone \
+  --nproc_per_node=4 \
+  train_flow_contact.py \
+  --data-dir training \
+  --split-file training/geometry_split_60.json \
+  --output-dir runs/flow-contact-final/gpu4567 \
+  --device cuda \
+  --amp \
   --epochs 200 \
   --batch-size 8 \
-  --device cuda \
-  --amp \
   --num-workers 2
 ```
 
-默认使用 Smooth L1 分数回归损失。可以选择：
+训练至少需要 `numpy` 和 `torch`。运行环境依赖见 `requirements-pusht.txt`，远程 GPU 环境应安装与驱动匹配的 CUDA 版 PyTorch。
 
-```bash
---loss smooth_l1
---loss mse
---loss bce
-```
+## 输出
 
-如果需要加入点间排序约束：
-
-```bash
---rank-weight 0.2 \
---rank-margin 0.05 \
---rank-pairs 1024
-```
-
-## 数据划分
-
-脚本按照随机种子划分：
-
-```text
-训练集 70%
-验证集 15%
-测试集 15%
-```
-
-划分结果保存到：
-
-```text
-checkpoints/flow_contact/split.json
-```
-
-当前 3,000 条数据全部来自同一个 T 形几何，因此该划分用于 PushT 上的状态和 Flow 泛化评估。
-
-## 输出文件
-
-训练目录会保存：
+训练目录通常包含：
 
 ```text
 best.pt
 history.json
 test_metrics.json
-split.json
 args.json
 model_config.json
 ```
 
-`best.pt` 包含：
-
-```text
-模型参数
-优化器状态
-最佳 epoch
-验证指标
-模型配置
-训练参数
-```
+`best.pt` 保存模型参数、优化器状态、最佳 epoch、模型配置和训练参数。
 
 ## 评估已有 checkpoint
 
 ```bash
-python train_contact.py \
-  --data-dir train \
-  --output-dir checkpoints/eval \
-  --checkpoint checkpoints/flow_contact/best.pt \
+.venv-pusht/bin/python train_flow_contact.py \
+  --data-dir training \
+  --split-file training/geometry_split_60.json \
+  --output-dir runs/flow-contact-eval \
+  --checkpoint runs/flow-contact-final-gpu4567/best.pt \
   --device cuda \
   --batch-size 64
 ```
 
-脚本会输出并保存：
-
-```text
-score_mae
-score_rmse
-Spearman correlation
-top-1 / top-5 / top-10 overlap
-top-k selected score
-top-k oracle score
-top-1 regret
-```
-
-## 模型参数
-
-当前 `FlowContactModel` 使用拓扑优先边界图、EdgeConv 和相对几何 Transformer，共有 1,434,745 个可训练参数。模型输出：
-
-```text
-contact_logits [B,400]
-contact_score  [B,400]
-```
+评估结果包括分数误差、排序相关性、Top-k 重合率、选中点真实分数和 Top-1 regret。
 
 ## 冒烟测试
 
-在当前环境可以使用一轮 CPU 训练检查完整链路：
-
 ```bash
-python train_contact.py \
-  --data-dir train \
-  --output-dir /tmp/flow_contact_smoke \
+.venv-pusht/bin/python train_flow_contact.py \
+  --data-dir training \
+  --split-file training/geometry_split_60.json \
+  --output-dir /tmp/flow-contact-smoke \
   --epochs 1 \
-  --batch-size 32 \
+  --batch-size 4 \
   --device cpu \
   --num-workers 0
 ```
