@@ -8,7 +8,7 @@ Example after the data and model smoke checks have passed::
 
     python train_flow_contact.py \
         --data-dir training \
-        --output-dir runs/flow-contact-final/cross-geometry-seed0 \
+        --output-dir experiments/flow-contact/cross-geometry-seed0 \
         --device cuda --amp --epochs 200 --batch-size 16
 """
 
@@ -48,7 +48,19 @@ from models.flow_contact_model_final import (
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("training"))
-    parser.add_argument("--output-dir", type=Path, default=Path("runs/flow-contact-final"))
+    parser.add_argument(
+        "--validation-data-dir",
+        type=Path,
+        default=None,
+        help="separate validation root containing manifest.json and queries.jsonl",
+    )
+    parser.add_argument(
+        "--test-data-dir",
+        type=Path,
+        default=None,
+        help="optional contact-score test root. Omit when final evaluation is closed-loop pushing",
+    )
+    parser.add_argument("--output-dir", type=Path, default=Path("experiments/flow-contact"))
     parser.add_argument("--split-file", type=Path, default=None)
     parser.add_argument("--epochs", type=int, default=200)
     parser.add_argument("--batch-size", type=int, default=16)
@@ -415,6 +427,55 @@ def _serializable_args(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _manifest_asset_ids(root: Path) -> tuple[str, ...]:
+    manifest_path = root / "manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Dataset root has no manifest.json: {root}")
+    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assets = payload.get("assets", {})
+    if not isinstance(assets, dict) or not assets:
+        raise ValueError(f"Dataset manifest has no assets: {manifest_path}")
+    return tuple(sorted(str(asset_id) for asset_id in assets))
+
+
+def _local_geometry_splits(root: Path, split: str) -> dict[str, tuple[str, ...]]:
+    """Assign every asset in one physical root to one logical split.
+
+    This is used when train and validation are stored as separate roots such
+    as ``training/train`` and ``training/dev``. The dataset validator still
+    sees a complete, disjoint assignment for each root.
+    """
+
+    if split not in ("train", "validation", "test"):
+        raise ValueError(f"unsupported split: {split}")
+    asset_ids = _manifest_asset_ids(root)
+    return {
+        name: asset_ids if name == split else ()
+        for name in ("train", "validation", "test")
+    }
+
+
+def _resolve_data_roots(args: argparse.Namespace) -> tuple[Path, Path, Path | None, bool]:
+    """Resolve legacy single-root or new train/dev directory layouts."""
+
+    data_root = args.data_dir
+    nested_train = data_root / "train"
+    nested_dev = data_root / "dev"
+    separate_layout = (
+        args.validation_data_dir is not None
+        or (nested_train.is_dir() and nested_dev.is_dir())
+    )
+    if separate_layout:
+        train_root = nested_train if nested_train.is_dir() else data_root
+        validation_root = args.validation_data_dir or nested_dev
+        if not validation_root.is_dir():
+            raise FileNotFoundError(
+                f"Validation dataset root does not exist: {validation_root}"
+            )
+        return train_root, validation_root, args.test_data_dir, True
+    return data_root, data_root, args.test_data_dir or data_root, False
+
+
 def main() -> None:
     args = parse_args()
     if args.epochs <= 0 or args.batch_size <= 0:
@@ -424,7 +485,10 @@ def main() -> None:
     )
     main_process = rank == 0
     try:
-        set_seed(args.seed + rank)
+        # DDP synchronizes parameters from rank 0, and using one base seed
+        # keeps model initialization and stochastic regularization reproducible
+        # across workers. DistributedSampler still partitions the data by rank.
+        set_seed(args.seed)
         if main_process:
             args.output_dir.mkdir(parents=True, exist_ok=True)
         if distributed_run:
@@ -432,31 +496,69 @@ def main() -> None:
             if args.checkpoint is not None:
                 raise ValueError("--checkpoint evaluation must run without torchrun")
 
-        geometry_splits = load_geometry_splits(args.split_file)
-        train_dataset = FlowContactDataset(
-            args.data_dir,
-            "train",
-            split_file=args.split_file,
-            geometry_splits=geometry_splits,
-            exclude_near_wall=args.exclude_near_wall,
-            cache_samples=not args.no_sample_cache,
-        )
-        validation_dataset = FlowContactDataset(
-            args.data_dir,
-            "validation",
-            split_file=args.split_file,
-            geometry_splits=geometry_splits,
-            exclude_near_wall=args.exclude_near_wall,
-            cache_samples=not args.no_sample_cache,
-        )
-        test_dataset = FlowContactDataset(
-            args.data_dir,
-            "test",
-            split_file=args.split_file,
-            geometry_splits=geometry_splits,
-            exclude_near_wall=args.exclude_near_wall,
-            cache_samples=not args.no_sample_cache,
-        )
+        train_root, validation_root, test_root, separate_layout = _resolve_data_roots(args)
+        if separate_layout:
+            if args.split_file is not None:
+                raise ValueError(
+                    "--split-file is only for the legacy single-root layout. "
+                    "Separate train and validation roots define their own geometry sets."
+                )
+            train_splits = _local_geometry_splits(train_root, "train")
+            validation_splits = _local_geometry_splits(validation_root, "validation")
+            geometry_splits = {
+                "train": train_splits["train"],
+                "validation": validation_splits["validation"],
+                "test": (),
+            }
+            train_dataset = FlowContactDataset(
+                train_root,
+                "train",
+                geometry_splits=train_splits,
+                exclude_near_wall=args.exclude_near_wall,
+                cache_samples=not args.no_sample_cache,
+            )
+            validation_dataset = FlowContactDataset(
+                validation_root,
+                "validation",
+                geometry_splits=validation_splits,
+                exclude_near_wall=args.exclude_near_wall,
+                cache_samples=not args.no_sample_cache,
+            )
+            test_dataset = None
+            if test_root is not None:
+                test_dataset = FlowContactDataset(
+                    test_root,
+                    "test",
+                    geometry_splits=_local_geometry_splits(test_root, "test"),
+                    exclude_near_wall=args.exclude_near_wall,
+                    cache_samples=not args.no_sample_cache,
+                )
+        else:
+            geometry_splits = load_geometry_splits(args.split_file)
+            train_dataset = FlowContactDataset(
+                train_root,
+                "train",
+                split_file=args.split_file,
+                geometry_splits=geometry_splits,
+                exclude_near_wall=args.exclude_near_wall,
+                cache_samples=not args.no_sample_cache,
+            )
+            validation_dataset = FlowContactDataset(
+                validation_root,
+                "validation",
+                split_file=args.split_file,
+                geometry_splits=geometry_splits,
+                exclude_near_wall=args.exclude_near_wall,
+                cache_samples=not args.no_sample_cache,
+            )
+            test_dataset = FlowContactDataset(
+                test_root,
+                "test",
+                split_file=args.split_file,
+                geometry_splits=geometry_splits,
+                exclude_near_wall=args.exclude_near_wall,
+                cache_samples=not args.no_sample_cache,
+            )
         common_loader_args = {
             "batch_size": args.batch_size,
             "num_workers": args.num_workers,
@@ -484,7 +586,11 @@ def main() -> None:
         validation_loader = DataLoader(
             validation_dataset, shuffle=False, **common_loader_args
         )
-        test_loader = DataLoader(test_dataset, shuffle=False, **common_loader_args)
+        test_loader = (
+            DataLoader(test_dataset, shuffle=False, **common_loader_args)
+            if test_dataset is not None
+            else None
+        )
 
         checkpoint_payload = None
         if args.checkpoint is not None:
@@ -528,7 +634,12 @@ def main() -> None:
                     "geometry_splits": geometry_splits,
                     "train_samples": train_dataset.sample_ids(),
                     "validation_samples": validation_dataset.sample_ids(),
-                    "test_samples": test_dataset.sample_ids(),
+                    "test_samples": [] if test_dataset is None else test_dataset.sample_ids(),
+                    "data_roots": {
+                        "train": str(train_root),
+                        "validation": str(validation_root),
+                        "test": None if test_root is None else str(test_root),
+                    },
                     "exclude_near_wall": args.exclude_near_wall,
                     "world_size": world_size,
                 },
@@ -537,10 +648,12 @@ def main() -> None:
         if args.checkpoint is not None:
             checkpoint = checkpoint_payload or _load_checkpoint(args.checkpoint, device)
             model_for_io.load_state_dict(checkpoint["model_state_dict"])
+            evaluation_loader = test_loader or validation_loader
+            evaluation_name = "test" if test_loader is not None else "validation"
             with torch.no_grad():
                 metrics = run_epoch(
                     model_for_io,
-                    test_loader,
+                    evaluation_loader,
                     device,
                     optimizer=None,
                     scaler=scaler,
@@ -552,8 +665,8 @@ def main() -> None:
                     rank_pairs=args.rank_pairs,
                 )
             if main_process:
-                _save_json(args.output_dir / "test_metrics.json", metrics)
-                print(json.dumps({"test": metrics}, ensure_ascii=False, indent=2))
+                _save_json(args.output_dir / f"{evaluation_name}_metrics.json", metrics)
+                print(json.dumps({evaluation_name: metrics}, ensure_ascii=False, indent=2))
             return
 
         best_value = float("inf")
@@ -647,7 +760,7 @@ def main() -> None:
 
         if distributed_run:
             distributed_barrier(device, local_rank)
-        if main_process:
+        if main_process and test_loader is not None:
             checkpoint = _load_checkpoint(args.output_dir / "best.pt", device)
             model_for_io.load_state_dict(checkpoint["model_state_dict"])
             with torch.no_grad():
@@ -669,6 +782,19 @@ def main() -> None:
             print(
                 json.dumps(
                     {"best_epoch": best_epoch, "test": test_metrics},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+        elif main_process:
+            _save_json(args.output_dir / "history.json", history)
+            print(
+                json.dumps(
+                    {
+                        "best_epoch": best_epoch,
+                        "validation": "saved in history.json",
+                        "closed_loop_test": "run separately on complete pushing tasks",
+                    },
                     ensure_ascii=False,
                     indent=2,
                 )

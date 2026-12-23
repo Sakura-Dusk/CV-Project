@@ -6,9 +6,22 @@
 data/
 third_party/
 
-# Local experiments stay ignored; curated release assets are tracked explicitly.
-# See archive/lookup/flow-contact-release-assets.json for the published scope.
+# Local experiments, checkpoints, and historical artifacts stay outside the
+# source tree. The README files remain visible as directory documentation.
 runs/
+experiments/*
+!experiments/README.md
+checkpoints/*
+!checkpoints/README.md
+!checkpoints/pushany/
+checkpoints/pushany/*
+!checkpoints/pushany/latest/
+checkpoints/pushany/latest/*
+archive/*
+!archive/README.md
+!runs/
+!runs/README.md
+!runs/flow-contact-final-gpu4567-b16
 .claude/
 .agents/
 .aws/

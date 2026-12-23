@@ -11,7 +11,7 @@ PushT physical-CoM frame, while Pymunk's ``body.position`` is the body-frame
 origin (y = 0 at the bottom edge).  Re-sampling would change the local frame
 and introduce radial corner normals, so the checkpoint would see a different
 input distribution.
-The default feedback environment is the 1024px no-wall setup.  In the waypoint policy, four virtual
+The default feedback environment is the 512px no-wall setup.  In the waypoint policy, four virtual
 waypoints are scored independently and combined with exponential weights.
 The waypoint policy selects the highest weighted score across all valid
 candidates.  Physical pushers additionally require a reachable approach.
@@ -31,13 +31,13 @@ Usage:
     python pusht_flow_contact_viz.py --auto-record
 
     python pusht_flow_contact_viz.py \
-        --checkpoint runs/flow-contact-final-gpu4567/best.pt \
+        --checkpoint checkpoints/pushany/latest/best.pt \
         --planner-root third_party/Receding-Horizon-Pushing
 
-    # Use feedback_pusht_baseline's 1024px no-wall PushT environment.
+    # Use feedback_pusht_baseline's 512px no-wall PushT environment.
     python pusht_flow_contact_viz.py \
         --env feedback \
-        --checkpoint runs/flow-contact-final-gpu4567/best.pt \
+        --checkpoint checkpoints/pushany/latest/best.pt \
         --planner-root third_party/Receding-Horizon-Pushing
 
 Keys:
@@ -62,7 +62,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from adaptive_force_trajectory import TrajectoryPlan
@@ -91,6 +91,14 @@ from pusht_adapter import (
     wrap_angle,
 )
 from flow_contact_viewer import run_shared_trajectory_viewer
+from rgb_pose_frontend import (
+    PoseEstimate,
+    PushTRGBPoseEstimator,
+    TemporalGoalPoseTracker,
+    render_pusht_rgb_frame,
+    resize_rgb_frame,
+)
+from lerobot_pusht_adapter import LeRobotPushTEpisode, load_lerobot_pusht_episode
 
 
 @dataclass
@@ -133,7 +141,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--checkpoint",
         type=Path,
-        default=Path("runs/flow-contact-final-gpu4567/best.pt"),
+        default=Path("checkpoints/pushany/latest/best.pt"),
         help="latest geometry-aware FlowContactModel checkpoint",
     )
     parser.add_argument(
@@ -169,8 +177,94 @@ def parse_args() -> argparse.Namespace:
         default="feedback",
         help=(
             "gym: 512px walled PushTEnv; "
-            "feedback: 1024px no-wall PushTFeedbackEnv from feedback_pusht_baseline"
+            "feedback: 512px no-wall PushTFeedbackEnv from feedback_pusht_baseline"
         ),
+    )
+    parser.add_argument(
+        "--pose-source",
+        choices=("state", "rgb"),
+        default=None,
+        help=(
+            "compatibility alias for --input. state uses exact simulator "
+            "coordinates and rgb uses the RGB pose frontend"
+        ),
+    )
+    parser.add_argument(
+        "--input",
+        dest="input_source",
+        choices=("state", "rgb"),
+        default=None,
+        help=(
+            "PushT controller input. state uses exact simulator coordinates. "
+            "rgb initializes the physical scene from the supplied start/goal "
+            "state, then uses only RGB-estimated poses for model inputs and "
+            "closed-loop control"
+        ),
+    )
+    parser.add_argument(
+        "--rgb-image-size",
+        type=int,
+        choices=(96, 512),
+        default=512,
+        help=(
+            "RGB pose input resolution. 512 renders a native 512x512 "
+            "simulator frame after exact-state initialization. The LeRobot "
+            "frame is used only with --rgb-initial-frame dataset"
+        ),
+    )
+    parser.add_argument(
+        "--rgb-feedback-stride",
+        type=int,
+        default=10,
+        help=(
+            "number of physics substeps that reuse one RGB pose during "
+            "execution. 10 matches the default 10 Hz control period, while "
+            "1 refreshes RGB on every physics substep"
+        ),
+    )
+    parser.add_argument(
+        "--rgb-initial-frame",
+        choices=("simulator", "dataset"),
+        default="simulator",
+        help=(
+            "RGB frame used for the first pose estimate when a LeRobot episode "
+            "is supplied. simulator initializes the exact state first and then "
+            "renders a native frame. dataset uses the LeRobot video frame"
+        ),
+    )
+    parser.add_argument(
+        "--lerobot-root",
+        type=Path,
+        default=None,
+        help=(
+            "local LeRobot PushT dataset directory. When supplied with "
+            "--pose-source rgb, the selected episode provides its pusher "
+            "state. Its first RGB frame is used only with "
+            "--rgb-initial-frame dataset"
+        ),
+    )
+    parser.add_argument(
+        "--lerobot-repo-id",
+        default="lerobot/pusht",
+        help="Hugging Face dataset id associated with the local snapshot",
+    )
+    parser.add_argument("--lerobot-episode", type=int, default=0)
+    parser.add_argument("--lerobot-split", default="train")
+    parser.add_argument(
+        "--lerobot-endpoints",
+        type=Path,
+        default=None,
+        help=(
+            "CSV containing exact LeRobot T start and goal poses. Its first "
+            "RGB frame is optional for the frontend, while the CSV T pose and the "
+            "LeRobot pusher state initialize the physical simulator"
+        ),
+    )
+    parser.add_argument(
+        "--lerobot-state-scale",
+        type=float,
+        default=1.0,
+        help="optional multiplier for raw LeRobot observation.state values",
     )
     parser.add_argument(
         "--score-scale",
@@ -405,7 +499,10 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--trajectory-tolerance-pixels", type=float, default=15.0,
-        help="max deviation from the reference in COG and radius-scaled rotation pixels",
+        help=(
+            "rollout and path-selection tolerance in COG/radius-scaled pixels. "
+            "PushT physical execution uses this value + 1 px"
+        ),
     )
     parser.add_argument(
         "--adaptive-window",
@@ -470,6 +567,10 @@ def parse_args() -> argparse.Namespace:
         help="save the rendered window to this PNG path",
     )
     args = parser.parse_args()
+    if args.input_source is not None and args.pose_source is not None:
+        if args.input_source != args.pose_source:
+            parser.error("--input and --pose-source specify different input modes")
+    args.pose_source = args.input_source or args.pose_source or "state"
     if args.auto_record:
         if args.once:
             parser.error("--auto-record cannot be combined with --once")
@@ -500,6 +601,46 @@ def choose_device(requested: str) -> torch.device:
     if requested == "cuda" and not torch.cuda.is_available():
         raise SystemExit("--device cuda was requested but CUDA is unavailable")
     return torch.device(requested)
+
+
+def load_optional_lerobot_episode(args: argparse.Namespace) -> LeRobotPushTEpisode | None:
+    """Load the requested LeRobot episode without affecting normal runs."""
+
+    if args.lerobot_root is None:
+        return None
+    if args.pose_source != "rgb" and args.lerobot_endpoints is None:
+        raise SystemExit(
+            "--pose-source state with --lerobot-root requires "
+            "--lerobot-endpoints so the complete five-value physical state is defined"
+        )
+    if not args.lerobot_root.exists():
+        raise SystemExit(f"--lerobot-root does not exist: {args.lerobot_root}")
+    try:
+        return load_lerobot_pusht_episode(
+            repo_id=args.lerobot_repo_id,
+            root=args.lerobot_root,
+            split=args.lerobot_split,
+            episode_index=args.lerobot_episode,
+            state_scale=args.lerobot_state_scale,
+            endpoints_csv=args.lerobot_endpoints,
+        )
+    except Exception as error:
+        raise SystemExit(f"unable to load LeRobot PushT episode: {error}") from error
+
+
+def lerobot_goal_pose(
+    episode: LeRobotPushTEpisode | None,
+    fallback: np.ndarray,
+) -> np.ndarray:
+    """Return an endpoint CSV goal when one was supplied, otherwise fallback."""
+
+    if episode is not None and episode.initial_goal_pose is not None:
+        result = np.asarray(episode.initial_goal_pose, dtype=np.float32).copy()
+    else:
+        result = np.asarray(fallback, dtype=np.float32).copy()
+    if result.shape == (3,):
+        result[2] = wrap_angle(float(result[2]))
+    return result
 
 
 class PushTFinalModelAdapter:
@@ -602,6 +743,21 @@ def load_geometry_asset(asset_path: Path) -> tuple[np.ndarray, np.ndarray, np.nd
     if moment_per_mass.size != 1 or not np.isfinite(moment_per_mass).all() or float(moment_per_mass[0]) <= 0:
         raise SystemExit(f"{asset_path}: moment_per_mass must contain one positive finite value")
     return geometry_points, ring_offset, moment_per_mass
+
+
+def resolve_training_file(path: Path) -> Path:
+    """Resolve legacy ``training/...`` defaults in split train/dev layouts."""
+
+    if path.is_file():
+        return path
+    parts = path.parts
+    if parts and parts[0] == "training":
+        relative = Path(*parts[1:])
+        for split in ("train", "dev", "validation", "test"):
+            candidate = Path("training") / split / relative
+            if candidate.is_file():
+                return candidate
+    return path
 
 
 def load_model(
@@ -814,6 +970,9 @@ def predict_heatmap(
     reachability_mask: np.ndarray | None = None,
     adaptive_window: int = 4,
     adaptive_gamma: float = 0.7,
+    current_pose_override: np.ndarray | None = None,
+    goal_pose_override: np.ndarray | None = None,
+    pose_provider: Callable[[], tuple[np.ndarray, np.ndarray]] | None = None,
 ) -> HeatmapPrediction:
     """Predict and combine contact scores over a short future Flow window.
 
@@ -822,15 +981,26 @@ def predict_heatmap(
     state.  Each adjacent pose pair is converted to a local ``flow_ref`` and
     evaluated by one independent model call.  The resulting score vectors are
     combined with weights ``adaptive_gamma ** step``.  The execution loop
-    keeps these waypoints and the winning index for the entire window.
+    keeps these waypoints and the winning index for the entire window.  When
+    ``pose_provider`` is supplied, it is called before every model Flow and
+    the same virtual relative motion is re-anchored at the latest RGB pose.
+    This changes model input only and never writes to simulator state.
     """
     if adaptive_window <= 0:
         raise ValueError("adaptive_window must be positive")
     if not 0.0 < adaptive_gamma <= 1.0:
         raise ValueError("adaptive_gamma must be in (0, 1]")
 
-    current_pose = env.current_pose().astype(np.float32)
-    goal_pose = np.asarray(env.goal_pose, dtype=np.float32)
+    current_pose = (
+        env.current_pose()
+        if current_pose_override is None
+        else np.asarray(current_pose_override, dtype=np.float32)
+    ).astype(np.float32)
+    goal_pose = (
+        np.asarray(env.goal_pose, dtype=np.float32)
+        if goal_pose_override is None
+        else np.asarray(goal_pose_override, dtype=np.float32)
+    )
 
     plan_started = time.perf_counter()
     virtual_poses = [current_pose.copy()]
@@ -893,11 +1063,24 @@ def predict_heatmap(
         for source_pose, destination_pose in zip(
             virtual_poses[:-1], virtual_poses[1:]
         ):
-            source_rotation = rotation_2d(float(source_pose[2]))
-            destination_rotation = rotation_2d(float(destination_pose[2]))
-            source_world = body_points @ source_rotation.T + source_pose[:2]
+            model_source_pose = source_pose
+            model_destination_pose = destination_pose
+            if pose_provider is not None:
+                latest_current, _latest_goal = pose_provider()
+                latest_current = np.asarray(latest_current, dtype=np.float32)
+                model_source_pose = latest_current
+                model_destination_pose = latest_current.copy()
+                model_destination_pose[:2] += (
+                    np.asarray(destination_pose[:2]) - np.asarray(source_pose[:2])
+                )
+                model_destination_pose[2] = latest_current[2] + wrap_angle(
+                    float(destination_pose[2] - source_pose[2])
+                )
+            source_rotation = rotation_2d(float(model_source_pose[2]))
+            destination_rotation = rotation_2d(float(model_destination_pose[2]))
+            source_world = body_points @ source_rotation.T + model_source_pose[:2]
             destination_world = (
-                body_points @ destination_rotation.T + destination_pose[:2]
+                body_points @ destination_rotation.T + model_destination_pose[:2]
             )
             # Row-vector equivalent of R(source)^T * displacement.
             flow_template = (destination_world - source_world) @ source_rotation
@@ -2791,6 +2974,35 @@ def save_frame(surface: pygame.Surface, path: Path) -> None:
     print(f"saved frame: {path}")
 
 
+def rgb_reset_request_state(env: PushTContactEnv, state: np.ndarray) -> np.ndarray:
+    """Convert an RGB pose into gym-pusht's legacy reset-state convention.
+
+    ``gym-pusht._set_state`` assigns the body position before its angle.  The
+    T has an off-centre body origin, so that order adds
+    ``cog - R(angle) @ cog`` to the final body position.  This helper returns
+    the inverse-transformed state that must be passed to ``reset(options=...)``
+    so the resulting physical body pose equals the RGB estimate.  It is used
+    only during initialization.  Later RGB estimates are planning inputs and
+    never call ``reset``.
+    """
+
+    values = np.asarray(state, dtype=np.float32)
+    if values.shape != (5,):
+        raise ValueError("RGB reset state must be [pusher_x, pusher_y, object_x, object_y, angle]")
+    # Keep the physical angle in the same principal branch as the RGB
+    # registration frontend.  Angles differing by 2*pi are geometrically
+    # identical, but the trajectory controller's path-error metric is
+    # evaluated in an unwrapped state space.
+    values = values.copy()
+    values[4] = wrap_angle(float(values[4]))
+    if hasattr(env, "block"):
+        cog = np.asarray(env.block.center_of_gravity, dtype=np.float32)
+        rotated_cog = rotation_2d(float(values[4])) @ cog
+        requested_object_position = values[2:4] - (cog - rotated_cog)
+        values[2:4] = requested_object_position
+    return values.astype(np.float64)
+
+
 def render_gym_scene(
     env: PushTContactEnv,
     prediction: HeatmapPrediction | None,
@@ -2835,15 +3047,138 @@ def run_gym_viewer(
         world_size=512.0,
         include_walls=True,
     )
+    rgb_pose_estimator: PushTRGBPoseEstimator | None = None
+    rgb_goal_tracker: TemporalGoalPoseTracker | None = None
     env = PushTContactEnv(
-        obs_type="state",
-        render_mode="human",
+        obs_type="pixels" if args.pose_source == "rgb" else "state",
+        render_mode="rgb_array" if args.pose_source == "rgb" else "human",
+        observation_width=args.rgb_image_size,
+        observation_height=args.rgb_image_size,
         damping=args.damping,
     )
     env.control_hz = 10
     env.k_p = 50.0
     env.k_v = 14.0
     env.reset(seed=args.seed)
+    lerobot_episode = load_optional_lerobot_episode(args)
+    physical_goal_pose = lerobot_goal_pose(lerobot_episode, env.goal_pose)
+    if args.pose_source == "rgb":
+        rgb_pose_estimator = PushTRGBPoseEstimator(
+            canvas_size=float(env.world_size),
+        )
+        rgb_goal_tracker = TemporalGoalPoseTracker(rgb_pose_estimator)
+
+    initial_dataset_frame = (
+        None
+        if lerobot_episode is None or args.rgb_initial_frame != "dataset"
+        else resize_rgb_frame(
+            lerobot_episode.image_for_world(float(env.world_size)),
+            args.rgb_image_size,
+        )
+    )
+    use_initial_dataset_frame = initial_dataset_frame is not None
+
+    def rgb_pose() -> PoseEstimate:
+        nonlocal use_initial_dataset_frame
+        if rgb_pose_estimator is None:
+            raise RuntimeError("RGB pose estimator is not configured")
+        if use_initial_dataset_frame:
+            frame = initial_dataset_frame
+            use_initial_dataset_frame = False
+        else:
+            frame = env._render()
+        if rgb_goal_tracker is None:
+            raise RuntimeError("RGB goal tracker is not configured")
+        return rgb_goal_tracker.estimate(frame)
+
+    def planning_poses() -> tuple[np.ndarray | None, np.ndarray | None]:
+        if rgb_pose_estimator is None:
+            return None, None
+        estimate = rgb_pose()
+        print(
+            "RGB pose | object="
+            f"{np.round(estimate.object_pose, 2).tolist()} "
+            "goal="
+            f"{np.round(estimate.goal_pose, 2).tolist()} "
+            "pusher="
+            f"{np.round(estimate.pusher_pose, 2).tolist()}"
+        )
+        return estimate.object_pose, estimate.goal_pose
+
+    if rgb_pose_estimator is not None:
+        # The physical simulator state is initialized exactly once. RGB
+        # observations after reset are used for planning and feedback and are
+        # never written back into the physical bodies.
+        if (
+            lerobot_episode is not None
+            and args.rgb_initial_frame == "simulator"
+        ):
+            initial_state = lerobot_episode.state_for_world(float(env.world_size))
+            env.reset(
+                options={"reset_to_state": rgb_reset_request_state(env, initial_state)}
+            )
+            env.goal_pose = physical_goal_pose.astype(np.float32).copy()
+            use_initial_dataset_frame = False
+            print(
+                "LeRobot exact state + simulator RGB frame"
+                + " | object="
+                + f"{np.round(initial_state[2:], 2).tolist()} "
+                + "goal="
+                + f"{np.round(physical_goal_pose, 2).tolist()} "
+                + "pusher="
+                + f"{np.round(initial_state[:2], 2).tolist()}"
+            )
+        elif lerobot_episode is not None:
+            initial_estimate = rgb_pose()
+            initial_state = lerobot_episode.state_for_world(float(env.world_size))
+            # Reuse the dataset frame at the first planning call after the
+            # exact state reset, rather than consuming it for diagnostics.
+            use_initial_dataset_frame = True
+        else:
+            # Preserve the exact simulator reset for physical initialization.
+            # The RGB frontend starts observing after this reset.
+            current = np.asarray(env.current_pose(), dtype=np.float32)
+            pusher = np.asarray(env.agent.position, dtype=np.float32)
+            initial_state = np.array(
+                [
+                    pusher[0],
+                    pusher[1],
+                    current[0],
+                    current[1],
+                    current[2],
+                ],
+                dtype=np.float32,
+            )
+        env.reset(
+            options={"reset_to_state": rgb_reset_request_state(env, initial_state)}
+        )
+        env.goal_pose = physical_goal_pose.astype(np.float32).copy()
+        print(
+            ("LeRobot exact state + RGB feedback" if lerobot_episode is not None else "Simulator exact state + RGB feedback")
+            + " | object="
+            + f"{np.round(initial_state[2:], 2).tolist()} "
+            + "goal="
+            + f"{np.round(physical_goal_pose, 2).tolist()} "
+            + "pusher="
+            + f"{np.round(initial_state[:2], 2).tolist()}"
+        )
+    elif lerobot_episode is not None:
+        initial_state = lerobot_episode.state_for_world(float(env.world_size))
+        reset_options = {
+            "reset_to_state": rgb_reset_request_state(env, initial_state)
+        }
+        initial_rgb_goal = lerobot_goal_pose(lerobot_episode, env.goal_pose)
+        print(
+            "LeRobot oracle state"
+            + " | object="
+            + f"{np.round(initial_state[2:], 2).tolist()} "
+            + "goal="
+            + f"{np.round(initial_rgb_goal, 2).tolist()} "
+            + "pusher="
+            + f"{np.round(initial_state[:2], 2).tolist()}"
+        )
+        env.reset(seed=args.seed, options=reset_options)
+        env.goal_pose = initial_rgb_goal.astype(np.float32).copy()
     # Create the window once with double buffering; per-frame rendering uses
     # env._draw() so the scene and heatmap are presented with one flip.
     pygame.init()
@@ -2860,6 +3195,7 @@ def run_gym_viewer(
     try:
         if args.once or args.headless:
             print("BIT* planning...")
+            current_pose, goal_pose = planning_poses()
             prediction = predict_heatmap(
                 env,
                 planner,
@@ -2871,6 +3207,9 @@ def run_gym_viewer(
                 reachability_mask=reachability_mask,
                 adaptive_window=args.adaptive_window,
                 adaptive_gamma=args.adaptive_gamma,
+                current_pose_override=current_pose,
+                goal_pose_override=goal_pose,
+                pose_provider=planning_poses if rgb_pose_estimator is not None else None,
             )
             print_prediction(prediction)
             render_gym_scene(env, prediction, epoch, planner, args.score_scale)
@@ -2895,7 +3234,7 @@ def run_gym_viewer(
                     elif event.key == pygame.K_e:
                         print(
                             "E push requires --env feedback "
-                            "(baseline 1024 MPC)."
+                            "(baseline 512 MPC)."
                         )
                     elif event.key == pygame.K_r:
                         env.reset()
@@ -2907,6 +3246,7 @@ def run_gym_viewer(
 
             if predict_requested:
                 print("BIT* planning...")
+                current_pose, goal_pose = planning_poses()
                 prediction = predict_heatmap(
                     env,
                     planner,
@@ -2918,6 +3258,9 @@ def run_gym_viewer(
                     reachability_mask=reachability_mask,
                     adaptive_window=args.adaptive_window,
                     adaptive_gamma=args.adaptive_gamma,
+                    current_pose_override=current_pose,
+                    goal_pose_override=goal_pose,
+                    pose_provider=planning_poses if rgb_pose_estimator is not None else None,
                 )
                 print_prediction(prediction)
                 saved = False
@@ -2966,6 +3309,7 @@ class PushTViewerAdapter:
         planner,
         controller,
         args,
+        rgb_pose_estimator: PushTRGBPoseEstimator | None = None,
     ):
         self.env = env
         self.model = model
@@ -2981,27 +3325,207 @@ class PushTViewerAdapter:
         self.planner = planner
         self.controller = controller
         self.args = args
+        self.rgb_image_size = int(getattr(args, "rgb_image_size", 512))
+        self.rgb_initial_frame = str(
+            getattr(args, "rgb_initial_frame", "simulator")
+        )
         self.planner_name = type(planner).__name__
         self.score_cache = RigidFlowBiasCache()
         self.goal_text = f"goal {self.env.success_threshold:.0%}"
+        self.rgb_pose_estimator = rgb_pose_estimator
+        self.rgb_goal_tracker = (
+            None
+            if rgb_pose_estimator is None
+            else TemporalGoalPoseTracker(rgb_pose_estimator)
+        )
+        self.latest_rgb_estimate: PoseEstimate | None = None
+        self.initial_rgb_state: np.ndarray | None = None
+        self.initial_rgb_reset_state: np.ndarray | None = None
+        self.initial_rgb_goal: np.ndarray | None = None
+        self.initial_rgb_frame: np.ndarray | None = None
+        self.use_initial_rgb_frame = False
 
     def reset_options(self):
-        return {}
+        if self.initial_rgb_state is None:
+            return {}
+        reset_state = (
+            self.initial_rgb_reset_state
+            if self.initial_rgb_reset_state is not None
+            else self.initial_rgb_state
+        )
+        return {"reset_to_state": reset_state.copy()}
+
+    def after_reset(self):
+        """Apply the physical initial goal to the simulator setup.
+
+        The object and pusher are reset from exact simulator or LeRobot state.
+        From this point onward the Pymunk bodies evolve normally and are never
+        overwritten by visual estimates.
+        """
+
+        if self.initial_rgb_goal is not None:
+            self.env.goal_pose = self.initial_rgb_goal.copy()
+
+    @property
+    def uses_rgb_pose(self) -> bool:
+        return self.rgb_pose_estimator is not None
+
+    def refresh_rgb_pose(self) -> PoseEstimate:
+        if self.rgb_pose_estimator is None:
+            raise RuntimeError("RGB pose estimator is not configured")
+        if self.use_initial_rgb_frame and self.initial_rgb_frame is not None:
+            frame = self.initial_rgb_frame
+            self.use_initial_rgb_frame = False
+        else:
+            frame = render_pusht_rgb_frame(self.env, image_size=self.rgb_image_size)
+        if self.rgb_goal_tracker is None:
+            raise RuntimeError("RGB goal tracker is not configured")
+        estimate = self.rgb_goal_tracker.estimate(frame)
+        self.latest_rgb_estimate = estimate
+        return estimate
+
+    def initialize_from_rgb(
+        self, lerobot_episode: LeRobotPushTEpisode | None = None
+    ) -> None:
+        """Prepare the physical reset state without feeding it to control.
+
+        LeRobot supplies an exact start state when present.  Without a
+        dataset, the state already sampled by the simulator is retained as
+        the physical initialization.  The first rendered frame is consumed
+        later by ``reference_path`` and the controller feedback callbacks.
+        """
+
+        if self.rgb_pose_estimator is None:
+            if lerobot_episode is not None:
+                self.initial_rgb_state = lerobot_episode.state_for_world(
+                    float(self.env.world_size)
+                )
+                self.initial_rgb_reset_state = rgb_reset_request_state(
+                    self.env, self.initial_rgb_state
+                )
+                self.initial_rgb_goal = lerobot_goal_pose(
+                    lerobot_episode, self.env.goal_pose
+                )
+                print(
+                    "LeRobot oracle state"
+                    + " | object="
+                    + f"{np.round(self.initial_rgb_state[2:], 2).tolist()} "
+                    + "goal="
+                    + f"{np.round(self.initial_rgb_goal, 2).tolist()} "
+                    + "pusher="
+                    + f"{np.round(self.initial_rgb_state[:2], 2).tolist()}"
+                )
+            return
+        if lerobot_episode is not None:
+            self.initial_rgb_state = lerobot_episode.state_for_world(
+                float(self.env.world_size)
+            )
+            if self.rgb_initial_frame == "dataset":
+                self.initial_rgb_frame = resize_rgb_frame(
+                    lerobot_episode.image_for_world(float(self.env.world_size)),
+                    self.rgb_image_size,
+                )
+                self.use_initial_rgb_frame = True
+                if self.rgb_goal_tracker is None:
+                    raise RuntimeError("RGB goal tracker is not configured")
+                estimate = self.rgb_goal_tracker.estimate(self.initial_rgb_frame)
+            else:
+                # The exact endpoint state is applied by the shared viewer's
+                # reset. The first RGB estimate then comes from that native
+                # simulator frame after reset.
+                self.initial_rgb_frame = None
+                self.use_initial_rgb_frame = False
+                estimate = None
+        else:
+            # Keep the simulator's exact reset state for physical
+            # initialization.  RGB is an observation source after reset, not
+            # an oracle replacement for the initial simulator state.
+            current = np.asarray(self.env.current_pose(), dtype=np.float32)
+            pusher = np.asarray(self.env.agent.position, dtype=np.float32)
+            self.initial_rgb_state = np.array(
+                [
+                    pusher[0],
+                    pusher[1],
+                    current[0],
+                    current[1],
+                    current[2],
+                ],
+                dtype=np.float32,
+            )
+            estimate = None
+        self.initial_rgb_reset_state = rgb_reset_request_state(
+            self.env, self.initial_rgb_state
+        )
+        self.initial_rgb_goal = lerobot_goal_pose(
+            lerobot_episode,
+            self.env.goal_pose if estimate is None else estimate.goal_pose,
+        )
+        print(
+            ("LeRobot exact state + RGB feedback" if lerobot_episode is not None else "Simulator exact state + RGB feedback")
+            + " | object="
+            + f"{np.round(self.initial_rgb_state[2:], 2).tolist()} "
+            + "goal="
+            + f"{np.round(self.initial_rgb_goal, 2).tolist()} "
+            "pusher="
+            + f"{np.round(self.initial_rgb_state[:2], 2).tolist()}"
+        )
 
     def refresh(self):
         self.controller.refresh_reachability()
         self.selection_mask = self.controller.eligible.copy()
 
+    def feedback_pose(self) -> np.ndarray:
+        """Return the pose exposed to the adaptive controller.
+
+        RGB runs refresh the image and return the estimated object pose.  The
+        coordinate/oracle path keeps reading the simulator pose exactly as it
+        did before RGB feedback was added.
+        """
+
+        if self.rgb_pose_estimator is None:
+            return np.asarray(self.env.current_pose(), dtype=np.float32)
+        return self.refresh_rgb_pose().object_pose.astype(np.float32, copy=True)
+
+    def feedback_pusher_pose(self) -> np.ndarray:
+        """Return the latest RGB pusher centre for geometric reachability."""
+
+        if self.rgb_pose_estimator is None:
+            return np.asarray(self.env.agent.position, dtype=np.float32)
+        if self.latest_rgb_estimate is None:
+            self.refresh_rgb_pose()
+        assert self.latest_rgb_estimate is not None
+        return self.latest_rgb_estimate.pusher_pose.astype(np.float32, copy=True)
+
     def reference_path(self, current):
-        self.planner.next_pose(current, self.env.goal_pose)
+        if self.rgb_pose_estimator is not None:
+            estimate = self.refresh_rgb_pose()
+            current = estimate.object_pose.copy()
+            goal = estimate.goal_pose.copy()
+        else:
+            goal = self.env.goal_pose
+        self.planner.next_pose(current, goal)
         path = np.asarray(getattr(self.planner, "last_path", None), dtype=np.float64)
         if path.ndim != 2 or len(path) < 2:
-            path = np.stack((current, self.env.goal_pose))
+            path = np.stack((current, goal))
         path[0] = current
-        path[-1] = self.env.goal_pose
+        path[-1] = goal
         return path
 
     def score(self, source, target):
+        # Refresh the actual RGB observation before every model call.  The
+        # source/target pair describes a virtual short Flow.  Re-anchor that
+        # same relative Flow at the latest RGB pose, so visual estimates affect
+        # model input while the physical Pymunk state remains untouched.
+        if self.rgb_pose_estimator is not None:
+            estimate = self.refresh_rgb_pose()
+            source = np.asarray(source, dtype=np.float32)
+            target = np.asarray(target, dtype=np.float32)
+            source_delta = estimate.object_pose - source
+            model_source = estimate.object_pose.copy()
+            model_target = target.copy()
+            model_target[:2] += source_delta[:2]
+            model_target[2] = model_source[2] + wrap_angle(float(target[2] - source[2]))
+            source, target = model_source, model_target
         values, _, _ = predict_single_flow_scores(
             self.model,
             np.asarray(source),
@@ -3018,10 +3542,54 @@ class PushTViewerAdapter:
     def goal_reached(self, pose):
         from feedback_pusht_baseline import coverage_for_pose
 
+        if self.rgb_pose_estimator is not None:
+            if self.latest_rgb_estimate is None:
+                self.refresh_rgb_pose()
+            assert self.latest_rgb_estimate is not None
+            target = self.latest_rgb_estimate.goal_pose
+            return bool(
+                coverage_for_pose(self.env, target, body_pose=np.asarray(pose))
+                >= self.env.success_threshold
+            )
         return bool(
             coverage_for_pose(self.env, self.env.goal_pose, body_pose=pose)
             >= self.env.success_threshold
         )
+
+    def feedback_goal_reached(self) -> bool:
+        """Evaluate termination from the latest RGB object and goal estimate."""
+
+        if self.rgb_pose_estimator is None:
+            return bool(
+                self.coverage() >= self.env.success_threshold
+            )
+        # ``NormalPushPlanner.execute`` already refreshed RGB after the last
+        # physics substep.  Reusing that latest visual estimate avoids taking
+        # an additional frame while the pusher is still settling on the final
+        # contact, where a transient occlusion could otherwise replace a good
+        # estimate with a rejected fragment.
+        estimate = self.latest_rgb_estimate
+        if estimate is None:
+            estimate = self.refresh_rgb_pose()
+        from feedback_pusht_baseline import coverage_for_pose
+
+        visual_coverage = float(
+            coverage_for_pose(
+                self.env,
+                estimate.goal_pose,
+                body_pose=estimate.object_pose,
+            )
+        )
+        if os.environ.get("PUSHT_RGB_DEBUG"):
+            print(
+                "RGB goal feedback | object="
+                f"{np.round(estimate.object_pose, 3).tolist()} "
+                "goal="
+                f"{np.round(estimate.goal_pose, 3).tolist()} "
+                f"coverage={visual_coverage:.4f} "
+                f"threshold={self.env.success_threshold:.4f}"
+            )
+        return bool(visual_coverage >= self.env.success_threshold)
 
     def coverage(self):
         from feedback_pusht_baseline import coverage_for_pose
@@ -3074,6 +3642,19 @@ def make_pusht_shared_adapter(
         env.k_p = 50.0
         env.k_v = 14.0
     env.reset(seed=args.seed)
+    lerobot_episode = load_optional_lerobot_episode(args)
+    rgb_pose_estimator = (
+        PushTRGBPoseEstimator(
+            canvas_size=float(env.world_size),
+        )
+        if args.pose_source == "rgb"
+        else None
+    )
+    rgb_goal_tracker = (
+        None
+        if rgb_pose_estimator is None
+        else TemporalGoalPoseTracker(rgb_pose_estimator)
+    )
     planner = build_planner(
         args,
         planner_points,
@@ -3094,9 +3675,10 @@ def make_pusht_shared_adapter(
         template_normals,
         force_config,
         args.trajectory_tolerance_pixels,
+        execution_tolerance=args.trajectory_tolerance_pixels + 1.0,
         reachability_mask=selection_mask,
     )
-    return PushTViewerAdapter(
+    adapter = PushTViewerAdapter(
         env=env,
         model=model,
         epoch=epoch,
@@ -3108,7 +3690,17 @@ def make_pusht_shared_adapter(
         planner=planner,
         controller=controller,
         args=args,
+        rgb_pose_estimator=rgb_pose_estimator,
     )
+    if rgb_pose_estimator is not None:
+        # The physical simulator remains the actuator and collision engine.
+        # Adaptive feedback, measured path error, and replan decisions use the
+        # latest RGB object pose through this callback.
+        controller.pose_provider = adapter.feedback_pose
+        controller.pusher_pose_provider = adapter.feedback_pusher_pose
+        controller.pose_refresh_interval = int(args.rgb_feedback_stride)
+    adapter.initialize_from_rgb(lerobot_episode)
+    return adapter
 
 
 def run_feedback_viewer(
@@ -3220,7 +3812,121 @@ def run_feedback_viewer(
     # Suppress the baseline's text panel during heatmap display; the push
     # temporarily restores it to show transit/MPC progress.
     visualizer.font = None
+    # Build the physical scene first. RGB observes the resulting frame after
+    # reset and never replaces the simulator state.
     env.reset(seed=args.seed)
+    lerobot_episode = load_optional_lerobot_episode(args)
+    physical_goal_pose = lerobot_goal_pose(lerobot_episode, env.goal_pose)
+    rgb_pose_estimator = (
+        PushTRGBPoseEstimator(
+            canvas_size=float(env.world_size),
+        )
+        if args.pose_source == "rgb"
+        else None
+    )
+    initial_rgb_goal = None
+    reset_options = None
+    initial_dataset_frame = (
+        None
+        if lerobot_episode is None or args.rgb_initial_frame != "dataset"
+        else resize_rgb_frame(
+            lerobot_episode.image_for_world(float(env.world_size)),
+            args.rgb_image_size,
+        )
+    )
+    use_initial_dataset_frame = initial_dataset_frame is not None
+    if rgb_pose_estimator is not None:
+        if (
+            lerobot_episode is not None
+            and args.rgb_initial_frame == "simulator"
+        ):
+            initial_state = lerobot_episode.state_for_world(float(env.world_size))
+            reset_options = {
+                "reset_to_state": rgb_reset_request_state(env, initial_state)
+            }
+            initial_rgb_goal = physical_goal_pose.astype(np.float32).copy()
+            print(
+                "LeRobot exact state + simulator RGB frame"
+                + " | object="
+                + f"{np.round(initial_state[2:], 2).tolist()} "
+                + "goal="
+                + f"{np.round(initial_rgb_goal, 2).tolist()} "
+                + "pusher="
+                + f"{np.round(initial_state[:2], 2).tolist()}"
+            )
+        else:
+            if lerobot_episode is not None:
+                initial_state = lerobot_episode.state_for_world(float(env.world_size))
+            else:
+                # The simulator reset provides the exact physical start
+                # state.  RGB observes this state after reset and does not
+                # overwrite it with an estimated initialization.
+                current = np.asarray(env.current_pose(), dtype=np.float32)
+                pusher = np.asarray(env.agent.position, dtype=np.float32)
+                initial_state = np.array(
+                    [
+                        pusher[0],
+                        pusher[1],
+                        current[0],
+                        current[1],
+                        current[2],
+                    ],
+                    dtype=np.float32,
+                )
+            reset_options = {
+                "reset_to_state": rgb_reset_request_state(env, initial_state)
+            }
+            initial_rgb_goal = physical_goal_pose.astype(np.float32).copy()
+            print(
+                ("LeRobot exact state + RGB feedback" if lerobot_episode is not None else "Simulator exact state + RGB feedback")
+                + " | object="
+                + f"{np.round(initial_state[2:], 2).tolist()} "
+                + "goal="
+                + f"{np.round(initial_rgb_goal, 2).tolist()} "
+                + "pusher="
+                + f"{np.round(initial_state[:2], 2).tolist()}"
+            )
+    elif lerobot_episode is not None:
+        initial_state = lerobot_episode.state_for_world(float(env.world_size))
+        reset_options = {
+            "reset_to_state": rgb_reset_request_state(env, initial_state)
+        }
+        initial_rgb_goal = physical_goal_pose.astype(np.float32).copy()
+        print(
+            "LeRobot oracle state"
+            + " | object="
+            + f"{np.round(initial_state[2:], 2).tolist()} "
+            + "goal="
+            + f"{np.round(initial_rgb_goal, 2).tolist()} "
+            + "pusher="
+            + f"{np.round(initial_state[:2], 2).tolist()}"
+        )
+    env.reset(seed=args.seed, options=reset_options)
+    if initial_rgb_goal is not None:
+        env.goal_pose = initial_rgb_goal
+
+    def latest_rgb_poses() -> tuple[np.ndarray, np.ndarray]:
+        if rgb_pose_estimator is None:
+            raise RuntimeError("RGB pose estimator is not configured")
+        nonlocal use_initial_dataset_frame
+        frame = (
+            initial_dataset_frame
+            if use_initial_dataset_frame
+            else render_pusht_rgb_frame(env, image_size=args.rgb_image_size)
+        )
+        use_initial_dataset_frame = False
+        if rgb_goal_tracker is None:
+            raise RuntimeError("RGB goal tracker is not configured")
+        estimate = rgb_goal_tracker.estimate(frame)
+        print(
+            "RGB model state | object="
+            f"{np.round(estimate.object_pose, 2).tolist()} "
+            "goal="
+            f"{np.round(estimate.goal_pose, 2).tolist()} "
+            "pusher="
+            f"{np.round(estimate.pusher_pose, 2).tolist()}"
+        )
+        return estimate.object_pose, estimate.goal_pose
     transit_check = None
     if args.push_backend != "force":
         transit_check = PusherTransitPlanner(
@@ -3253,6 +3959,7 @@ def run_feedback_viewer(
         trajectory_controller = NormalPushPlanner(
             env, template_points.astype(float) - shift, template_normals,
             force_config, args.trajectory_tolerance_pixels,
+            execution_tolerance=args.trajectory_tolerance_pixels + 1.0,
             reachability_mask=selection_reachability_mask,
         )
     stroke_count = 0
@@ -3260,10 +3967,16 @@ def run_feedback_viewer(
 
     def plan_feedback() -> HeatmapPrediction:
         if trajectory_controller is None:
+            current_override = goal_override = None
+            if rgb_pose_estimator is not None:
+                current_override, goal_override = latest_rgb_poses()
             return predict_heatmap(
                 env, planner, model, template_points, template_normals, shift, device,
                 reachability_mask=selection_reachability_mask,
                 adaptive_window=args.adaptive_window, adaptive_gamma=args.adaptive_gamma,
+                current_pose_override=current_override,
+                goal_pose_override=goal_override,
+                pose_provider=latest_rgb_poses if rgb_pose_estimator is not None else None,
             )
         started = time.perf_counter()
         source = np.array([*env.block.position, env.block.angle])
@@ -3315,7 +4028,8 @@ def run_feedback_viewer(
             selection_mask=trajectory_controller.eligible, planner_name=type(planner).__name__,
             planner_status=(
                 f"{count} model Flows | {len(plan.path) - 1} controls ({args.flow_step:g} px / {args.flow_angle_deg:g} deg) | "
-                f"{len(plan.strokes)} strokes | tolerance {plan.tolerance:g} px"
+                f"{len(plan.strokes)} strokes | rollout tolerance {plan.tolerance:g} px | "
+                f"execution tolerance {trajectory_controller.execution_tolerance:g} px"
             ),
             plan_seconds=time.perf_counter() - started,
             top_index=plan.strokes[0].index if plan.strokes else -1,
@@ -3602,10 +4316,30 @@ def run_feedback_viewer(
                 else:
                     # The measured source may differ from the preceding waypoint.
                     # Only the score of the locked contact can authorize this push.
+                    score_source = np.asarray(env.current_pose(), dtype=np.float32)
+                    score_target = np.asarray(next_target, dtype=np.float32)
+                    if rgb_pose_estimator is not None:
+                        # A continuation score is a new Contact-model query.
+                        # Refresh the latest RGB frame and re-anchor the same
+                        # virtual displacement at the visually estimated pose.
+                        latest_object, _latest_goal = latest_rgb_poses()
+                        previous_virtual = np.asarray(
+                            prediction.flow_poses[flow_index - 1],
+                            dtype=np.float32,
+                        )
+                        score_source = np.asarray(latest_object, dtype=np.float32)
+                        score_target = score_source.copy()
+                        score_target[:2] += (
+                            np.asarray(next_target, dtype=np.float32)[:2]
+                            - previous_virtual[:2]
+                        )
+                        score_target[2] = score_source[2] + wrap_angle(
+                            float(next_target[2] - previous_virtual[2])
+                        )
                     next_scores, _, _ = predict_single_flow_scores(
                         model,
-                        np.asarray(env.current_pose(), dtype=np.float32),
-                        next_target,
+                        score_source,
+                        score_target,
                         template_points,
                         template_normals,
                         shift,
@@ -4385,6 +5119,8 @@ def main() -> None:
         raise SystemExit("--trajectory-tolerance-pixels must be positive and finite")
     if args.adaptive_max_flow_steps <= 0:
         raise SystemExit("--adaptive-max-flow-steps must be positive")
+    if args.rgb_feedback_stride <= 0:
+        raise SystemExit("--rgb-feedback-stride must be positive")
     if args.adaptive_min_flow_steps <= 0:
         raise SystemExit("--adaptive-min-flow-steps must be positive")
     if args.auto_replan and args.env != "feedback":
@@ -4396,6 +5132,8 @@ def main() -> None:
     if args.headless and args.max_frames is None:
         args.max_frames = 1
 
+    args.geometry_template = resolve_training_file(args.geometry_template)
+    args.geometry_asset = resolve_training_file(args.geometry_asset)
     device = choose_device(args.device)
     model, _, epoch = load_model(args.checkpoint, device, args.geometry_asset)
     point_count = int(model.config.point_count)

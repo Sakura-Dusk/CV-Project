@@ -145,8 +145,9 @@ def load_geometry_splits(path: str | Path | None) -> dict[str, tuple[str, ...]]:
     """Load a split file or return the reproducible cross-geometry default.
 
     The optional JSON file accepts either ``{"train": [...], ...}`` or
-    ``{"geometry_splits": {"train": [...], ...}}``.  The three split names
-    are deliberately fixed so a test asset cannot silently enter training.
+    ``{"geometry_splits": {"train": [...], ...}}``.  ``test`` may be
+    omitted when final evaluation is performed by a complete pushing task.
+    Any provided split names remain geometry-disjoint.
     """
 
     if path is None:
@@ -158,8 +159,8 @@ def load_geometry_splits(path: str | Path | None) -> dict[str, tuple[str, ...]]:
         name: tuple(str(value) for value in payload.get(name, []))
         for name in ("train", "validation", "test")
     }
-    if not all(result.values()):
-        raise ValueError("A geometry split file must define non-empty train, validation, and test lists")
+    if not result["train"] or not result["validation"]:
+        raise ValueError("A geometry split file must define non-empty train and validation lists")
     return result
 
 

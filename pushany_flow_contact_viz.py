@@ -1,4 +1,4 @@
-"""Seeded PushAny Flow -> Contact visualization in a 1024px wall-free scene.
+"""Seeded PushAny Flow -> Contact visualization in a 512px wall-free scene.
 
 The controller uses the final seven-field FlowContact model and a physical
 kinematic circular pusher.  Each adaptive window scores the same SE(2) Flow
@@ -64,9 +64,9 @@ if "--headless" not in sys.argv and os.environ.get("SDL_VIDEODRIVER") == "dummy"
     os.environ.pop("SDL_VIDEODRIVER", None)
 
 
-WORLD_SIZE = 1024.0
+WORLD_SIZE = 512.0
 DEFAULT_SHAPE = "upper-Q"
-DEFAULT_CHECKPOINT = Path("runs/flow-contact-final-gpu4567/best.pt")
+DEFAULT_CHECKPOINT = Path("checkpoints/pushany/latest/best.pt")
 DEFAULT_TRAINING_ROOT = Path("training")
 DEFAULT_FLOW_STEP = 8.0
 DEFAULT_FLOW_ANGLE_DEG = 5.0
@@ -117,9 +117,11 @@ def seeded_goal(
 ) -> np.ndarray:
     """Generate one reproducible, safely visible target pose."""
     rng = np.random.default_rng(int(seed))
-    points = np.vstack(asset.rings)
-    radius = float(np.linalg.norm(points, axis=1).max())
-    margin = radius + 24.0
+    # ``_pose_inside_world`` checks the actual boundary points. Adding the
+    # object radius here would count the radius twice and leaves no feasible
+    # 130px-scale targets for the 512px scene. Keep a small boundary margin
+    # and let the actual shape points determine the occupied extent.
+    margin = 24.0
     for _ in range(2000):
         distance = float(rng.uniform(distance_min, distance_max))
         direction = float(rng.uniform(-math.pi, math.pi))
@@ -128,7 +130,11 @@ def seeded_goal(
         goal = np.array([center[0], center[1], angle], dtype=np.float64)
         if _pose_inside_world(asset, goal, world_size, margin):
             return goal
-    raise RuntimeError("seeded goal sampling failed to find a pose inside the 1024px workspace")
+    raise RuntimeError(
+        "seeded goal sampling failed to find a pose inside the "
+        f"{world_size:g}px workspace. Reduce the goal-distance range or "
+        "increase --world-size."
+    )
 
 
 
@@ -175,12 +181,25 @@ def rigid_flow(points_local: np.ndarray, current_pose: np.ndarray, target_pose: 
 
 
 def load_shape_data(shape: str, training_root: Path):
-    sample_path = training_root / "samples" / shape / "sample_000.npz"
-    asset_path = training_root / "assets" / f"{shape}.npz"
-    if not sample_path.is_file():
-        raise FileNotFoundError(f"candidate template not found: {sample_path}")
-    if not asset_path.is_file():
-        raise FileNotFoundError(f"model geometry asset not found: {asset_path}")
+    roots = [training_root]
+    if training_root.name not in {"train", "dev", "validation", "test"}:
+        roots.extend(
+            training_root / name
+            for name in ("train", "dev", "validation", "test")
+        )
+    sample_path = asset_path = None
+    for root in roots:
+        candidate_sample = root / "samples" / shape / "sample_000.npz"
+        candidate_asset = root / "assets" / f"{shape}.npz"
+        if candidate_sample.is_file() and candidate_asset.is_file():
+            sample_path = candidate_sample
+            asset_path = candidate_asset
+            break
+    if sample_path is None or asset_path is None:
+        searched = ", ".join(str(root) for root in roots)
+        raise FileNotFoundError(
+            f"shape {shape!r} was not found below training roots: {searched}"
+        )
     with np.load(sample_path, allow_pickle=False) as sample:
         required = ("points_local", "normals_local", "candidate_mask")
         missing = [key for key in required if key not in sample.files]
@@ -712,7 +731,7 @@ class PushAnyDirectForceEnv(pushany_generator.AnalyticRawEnv):
     def _hide_agent(self) -> None:
         # AnalyticRawEnv keeps an observation-compatible tool body and draws
         # it in _draw(). Direct force has no physical tool, so move that
-        # placeholder well outside the 1024px canvas.
+        # placeholder well outside the 512px canvas.
         self.agent.position = (-1.0e6, -1.0e6)
         self.agent.angle = 0.0
 
@@ -805,6 +824,12 @@ def predict_batch(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--input",
+        choices=("state",),
+        default="state",
+        help="PushAny currently accepts exact simulator coordinates only",
+    )
     parser.add_argument("--shape", default=DEFAULT_SHAPE)
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
     parser.add_argument("--training-root", type=Path, default=DEFAULT_TRAINING_ROOT)
@@ -865,8 +890,10 @@ def parse_args() -> argparse.Namespace:
             "Flow scores during replanning (1 keeps exact scoring)"
         ),
     )
-    parser.add_argument("--goal-distance-min", type=float, default=130.0)
-    parser.add_argument("--goal-distance-max", type=float, default=260.0)
+    # The previous 1024px scene used 130--260px. Keep the same relative
+    # displacement range after moving the default scene to 512px.
+    parser.add_argument("--goal-distance-min", type=float, default=65.0)
+    parser.add_argument("--goal-distance-max", type=float, default=130.0)
     parser.add_argument("--goal-angle-max-deg", type=float, default=DEFAULT_GOAL_ANGLE_DEG)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--headless", action="store_true")
@@ -1133,6 +1160,10 @@ def main() -> int:
         normals.astype(np.float64),
         shared_force_config,
         tolerance=float(args.trajectory_tolerance_pixels),
+        # Keep rollout selection at 15 px while allowing a one-pixel
+        # numerical/physical tracking margin during execution, matching the
+        # PushT trajectory controller.
+        execution_tolerance=float(args.trajectory_tolerance_pixels) + 1.0,
         reachability_mask=candidate_mask,
         model_flow_builder=lambda planner, vertices: build_pushany_model_flows(
             planner,

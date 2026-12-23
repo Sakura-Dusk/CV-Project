@@ -1,6 +1,6 @@
 """Final seven-field geometry-aware Flow -> Contact model.
 
-The model follows the architecture specified in ``model_architecture.md``.
+The model follows the architecture specified in ``docs/design/model_architecture.md``.
 Candidate rows use the 14-dimensional boundary features and a topology-first
 EdgeConv stack.  Complete geometry is encoded independently from
 ``geometry_points`` and ``ring_offset``.  Candidate tokens attend to the

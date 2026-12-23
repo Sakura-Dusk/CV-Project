@@ -44,7 +44,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--checkpoint",
         type=Path,
-        default=Path("runs/flow-contact-final-gpu4567/best.pt"),
+        default=Path("checkpoints/pushany/latest/best.pt"),
     )
     parser.add_argument(
         "--geometry-template",

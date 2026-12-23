@@ -272,6 +272,9 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
 
     env = adapter.env
     env.reset(seed=args.seed, options=adapter.reset_options())
+    after_reset = getattr(adapter, "after_reset", None)
+    if callable(after_reset):
+        after_reset()
     renderer = SharedTrajectoryVisualizer(
         adapter,
         show=not args.headless,
@@ -287,8 +290,14 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
     point_changes = 0
     direction_changes = 0
 
-    def goal_reached(pose):
+    def goal_reached_for_plan(pose):
         return bool(adapter.goal_reached(np.asarray(pose, dtype=np.float64)))
+
+    def goal_reached_from_feedback():
+        feedback_checker = getattr(adapter, "feedback_goal_reached", None)
+        if callable(feedback_checker):
+            return bool(feedback_checker())
+        return bool(adapter.goal_reached(np.asarray(env.current_pose(), dtype=np.float64)))
 
     def one_window():
         nonlocal previous_index, window_index, stroke_count, point_changes, direction_changes
@@ -354,7 +363,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
             previous=previous_index,
             flow_step=args.flow_step,
             flow_angle=np.deg2rad(args.flow_angle_deg),
-            reached=goal_reached,
+            reached=goal_reached_for_plan,
             on_score=scoring_progress if renderer.surface is not None else None,
         )
         planning_seconds = time.perf_counter() - started
@@ -368,7 +377,9 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
             f"planner: {adapter.planner_name} | {len(plan.flow_poses) - 1} model Flows | "
             f"{len(plan.control_poses) - 1} controls ({args.flow_step:g} px / "
             f"{args.flow_angle_deg:g} deg) | {len(plan.strokes)} strokes | "
-            f"tolerance {plan.tolerance:g} px | {planning_seconds:.2f}s"
+            f"rollout tolerance {plan.tolerance:g} px | "
+            f"execution tolerance {getattr(adapter.controller, 'execution_tolerance', plan.tolerance):g} px | "
+            f"{planning_seconds:.2f}s"
         )
         print(
             "planned (index, force ticks): "
@@ -390,7 +401,12 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
             )
 
             def on_step(_point):
-                measured = adapter.controller.state(env.current_pose())
+                feedback_pose = getattr(
+                    adapter.controller, "last_feedback_pose", None
+                )
+                if feedback_pose is None:
+                    feedback_pose = env.current_pose()
+                measured = adapter.controller.state(feedback_pose)
                 flow, control, error = plan.project(stroke.segment, measured)
                 renderer.set_progress(
                     flow_index=flow,
@@ -399,7 +415,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
                     max_path_error=max(renderer.max_path_error, error),
                     max_prediction_error=renderer.max_prediction_error,
                 )
-                path.append(env.current_pose().copy())
+                path.append(np.asarray(feedback_pose, dtype=np.float32).copy())
                 renderer.capture_shared(
                     f"contact {selected}",
                     points_local=adapter.points,
@@ -453,7 +469,11 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
                 on_step=on_step,
                 on_move=on_move,
             )
-            end_pose = env.current_pose().copy()
+            end_pose = (
+                np.asarray(adapter.controller.last_feedback_pose, dtype=np.float32).copy()
+                if getattr(adapter.controller, "last_feedback_pose", None) is not None
+                else env.current_pose().copy()
+            )
             path.append(end_pose.copy())
             record = {
                 **result,
@@ -469,7 +489,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
                 point_changes += int(material_changed)
                 direction_changes += int(direction_changed)
                 previous_index = selected
-            if goal_reached(end_pose):
+            if goal_reached_from_feedback():
                 return True
             if result["status"] != "stroke_complete":
                 print(f"trajectory requests replan reason={result['status']}")
@@ -494,7 +514,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
             or getattr(args, "once", False)
         ):
             for _ in range(1 if args.once else int(args.max_replans)):
-                if goal_reached(env.current_pose()):
+                if goal_reached_from_feedback():
                     break
                 if not one_window():
                     break
@@ -518,7 +538,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
                         one_window()
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_a:
                         for _ in range(int(args.max_replans)):
-                            if goal_reached(env.current_pose()) or not one_window():
+                            if goal_reached_from_feedback() or not one_window():
                                 break
                 if renderer.clock is not None:
                     renderer.clock.tick(30)
@@ -526,7 +546,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
         pass
     finally:
         renderer.set_final(
-            success=goal_reached(env.current_pose()),
+            success=goal_reached_from_feedback(),
             coverage=adapter.coverage(),
             seed=args.seed,
             plans=window_index,
@@ -547,7 +567,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
         close = getattr(env, "close", None)
         if callable(close):
             close()
-    final_success = goal_reached(env.current_pose())
+    final_success = goal_reached_from_feedback()
     print(
         f"trajectory plans={window_index} replans={max(0, window_index - 1)} "
         f"strokes={stroke_count} point_changes={point_changes} "

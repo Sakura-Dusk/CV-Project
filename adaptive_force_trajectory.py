@@ -14,6 +14,8 @@ from feedback_pusht_baseline import (
     PushTDirectForceEnv,
     advance_direct_force_substep,
 )
+from pusht_adapter import rotation_2d, tee_outline_local
+from shapely.geometry import LineString, Point, Polygon
 
 
 @dataclass
@@ -65,17 +67,47 @@ class NormalPushPlanner:
         normals: np.ndarray,
         config: DirectForceConfig,
         tolerance: float = 15.0,
+        execution_tolerance: float | None = None,
         reachability_mask: np.ndarray | None = None,
         model_flow_builder: Callable[["NormalPushPlanner", np.ndarray], tuple[np.ndarray, np.ndarray]] | None = None,
+        pose_provider: Callable[[], np.ndarray] | None = None,
+        pusher_pose_provider: Callable[[], np.ndarray] | None = None,
+        pose_refresh_interval: int = 1,
     ):
         self.env = env
         self.model_flow_builder = model_flow_builder
+        # When supplied, this is the controller feedback pose.  The physics
+        # engine still advances the real body, but planning feedback and path
+        # error checks use the image-derived pose instead of reading the body
+        # state directly.  ``None`` preserves the original simulator-state
+        # behaviour for coordinate/oracle runs.
+        self.pose_provider = pose_provider
+        self.pusher_pose_provider = pusher_pose_provider
+        self.pose_refresh_interval = max(1, int(pose_refresh_interval))
+        self.last_feedback_pose: np.ndarray | None = None
+        self._feedback_pose_calls = 0
+        self._feedback_pose_cache: np.ndarray | None = None
+        self.world_size = float(getattr(env, "world_size", 512.0))
+        agent_shapes = list(getattr(env.agent, "shapes", ()))
+        self.pusher_radius = float(
+            getattr(agent_shapes[0], "radius", 15.0)
+            if agent_shapes
+            else 15.0
+        )
+        self.safety_margin = float(getattr(env, "safety_margin", 0.0))
         if env.space.damping != 0 or tuple(env.space.gravity) != (0, 0):
             raise ValueError("Normal push planning requires the native PushT dynamics")
         if not np.isfinite(tolerance) or tolerance <= 0:
             raise ValueError("Trajectory tolerance must be positive and finite")
         self.config = config
         self.tolerance = tolerance
+        self.execution_tolerance = (
+            float(tolerance)
+            if execution_tolerance is None
+            else float(execution_tolerance)
+        )
+        if not np.isfinite(self.execution_tolerance) or self.execution_tolerance <= 0:
+            raise ValueError("Execution tolerance must be positive and finite")
         self.dt = float(env.dt)
         block = env.block
         self.cog = np.asarray(block.center_of_gravity, dtype=float)
@@ -136,6 +168,30 @@ class NormalPushPlanner:
         its kinematic pusher must recheck the approach geometry at each
         adaptive window.  Direct-force environments simply retain the mask.
         """
+        if self.pose_provider is not None:
+            # RGB feedback runs use image poses and known T geometry.  Calling
+            # ``env.available`` here would expose the simulator's current
+            # object and pusher poses to the controller.
+            self.eligible = self.geometry & self.reachability_mask
+            if self.pusher_pose_provider is not None and isinstance(
+                self.env, TrajectoryPusherEnv
+            ):
+                object_pose = np.asarray(self.pose_provider(), dtype=np.float64)
+                pusher_pose = np.asarray(
+                    self.pusher_pose_provider(), dtype=np.float64
+                )
+                visual_eligible = self.eligible.copy()
+                for index in np.flatnonzero(visual_eligible):
+                    visual_eligible[index] = self._rgb_contact_approachable(
+                        int(index), object_pose, pusher_pose
+                    )
+                # Keep the static prior if the visual estimate temporarily
+                # makes every route look blocked.  Execution will still be
+                # validated by the real collision engine.
+                if visual_eligible.any():
+                    self.eligible = visual_eligible
+            self._rebuild_valid_contacts()
+            return
         if not (
             callable(getattr(self.env, "available", None))
             and bool(getattr(self.env, "is_trajectory_pusher", False))
@@ -149,6 +205,134 @@ class NormalPushPlanner:
             )
             self.eligible[i] = bool(self.env.available(contact))
         self._rebuild_valid_contacts()
+
+    def _rgb_contact_approachable(
+        self,
+        index: int,
+        object_pose: np.ndarray,
+        pusher_pose: np.ndarray,
+    ) -> bool:
+        """Check a pusher approach using RGB poses and the known T polygon.
+
+        This geometric check replaces ``env.available`` in RGB mode.  It does
+        not read the simulator bodies or collision events.  A candidate that
+        is already the current contact remains eligible, while a new contact
+        must have a straight, clearance-safe approach in the wall-free
+        workspace.  The physics engine performs the final collision check
+        during execution.
+        """
+
+        if object_pose.shape != (3,) or pusher_pose.shape != (2,):
+            return False
+        rotation = rotation_2d(float(object_pose[2]))
+        point_world = self.points[index] @ rotation.T + object_pose[:2]
+        outward_world = self.normals[index] @ rotation.T
+        normal_length = float(np.linalg.norm(outward_world))
+        if normal_length <= 1e-8:
+            return False
+        outward_world /= normal_length
+        # Match TrajectoryPusherEnv.ready_position without consulting Pymunk.
+        ready = point_world + outward_world * (
+            self.pusher_radius + self.safety_margin + 2.0
+        )
+        if np.any(ready < self.pusher_radius) or np.any(
+            ready > self.world_size - self.pusher_radius
+        ):
+            return False
+        if float(np.linalg.norm(pusher_pose - point_world)) <= self.pusher_radius + 2.0:
+            return True
+        polygon = Polygon(tee_outline_local() @ rotation.T + object_pose[:2])
+        clearance = self.pusher_radius + self.safety_margin
+        expanded = polygon.buffer(clearance)
+        path = LineString([tuple(pusher_pose), tuple(ready)])
+        if not path.intersects(expanded):
+            return True
+
+        # A blocked straight line can still be reachable by going around the
+        # finite T in the wall-free workspace.  Use a small geometry-only A*
+        # search, mirroring the simulator transit planner without querying
+        # Pymunk.  The first segment is allowed to leave the old contact
+        # neighbourhood, since the physical pusher withdraws from its current
+        # anchor before taking the new route.
+        resolution = 8.0
+        minimum = clearance
+        maximum = self.world_size - clearance
+        columns = int(np.floor((maximum - minimum) / resolution)) + 1
+        if columns <= 1:
+            return False
+
+        def cell_point(cell: tuple[int, int]) -> np.ndarray:
+            return np.array(
+                [minimum + cell[0] * resolution, minimum + cell[1] * resolution],
+                dtype=np.float64,
+            )
+
+        def nearest_free(point: np.ndarray) -> tuple[int, int] | None:
+            raw = np.round((point - minimum) / resolution).astype(int)
+            initial = (
+                int(np.clip(raw[0], 0, columns - 1)),
+                int(np.clip(raw[1], 0, columns - 1)),
+            )
+            queue = [initial]
+            visited = {initial}
+            while queue:
+                cell = queue.pop(0)
+                if not expanded.covers(Point(cell_point(cell))):
+                    return cell
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    neighbour = (cell[0] + dx, cell[1] + dy)
+                    if (
+                        0 <= neighbour[0] < columns
+                        and 0 <= neighbour[1] < columns
+                        and neighbour not in visited
+                    ):
+                        visited.add(neighbour)
+                        queue.append(neighbour)
+            return None
+
+        start_cell = nearest_free(pusher_pose)
+        goal_cell = nearest_free(ready)
+        if start_cell is None or goal_cell is None:
+            return False
+        frontier: list[tuple[float, float, tuple[int, int]]] = []
+        import heapq
+
+        heapq.heappush(frontier, (0.0, 0.0, start_cell))
+        cost_so_far = {start_cell: 0.0}
+        visited_goal = False
+        while frontier:
+            _, current_cost, current = heapq.heappop(frontier)
+            if current == goal_cell:
+                visited_goal = True
+                break
+            if current_cost > cost_so_far[current] + 1e-6:
+                continue
+            current_point = cell_point(current)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    if dx == 0 and dy == 0:
+                        continue
+                    neighbour = (current[0] + dx, current[1] + dy)
+                    if not (
+                        0 <= neighbour[0] < columns
+                        and 0 <= neighbour[1] < columns
+                    ):
+                        continue
+                    neighbour_point = cell_point(neighbour)
+                    if expanded.covers(Point(neighbour_point)):
+                        continue
+                    if LineString([tuple(current_point), tuple(neighbour_point)]).intersects(expanded):
+                        continue
+                    step_cost = float(np.linalg.norm(neighbour_point - current_point))
+                    new_cost = current_cost + step_cost
+                    if new_cost >= cost_so_far.get(neighbour, np.inf):
+                        continue
+                    cost_so_far[neighbour] = new_cost
+                    heuristic = float(np.linalg.norm(cell_point(goal_cell) - neighbour_point))
+                    heapq.heappush(frontier, (new_cost + heuristic, new_cost, neighbour))
+        if not visited_goal:
+            return False
+        return not LineString([tuple(cell_point(goal_cell)), tuple(ready)]).intersects(expanded)
 
     def offset(self, angle: float) -> np.ndarray:
         c, s = np.cos(angle), np.sin(angle)
@@ -493,13 +677,16 @@ class NormalPushPlanner:
         stroke = plan.strokes[number]
         expected = plan.strokes[number - 1].states[-1] if number else plan.path[0]
         row = self.valid.searchsorted(stroke.index)
+        initial_pose = self._feedback_pose(force=True)
         contact = DirectForceContact(
-            self.points[stroke.index], -self.inward[row], env.block.angle, self.config.mode
+            self.points[stroke.index],
+            -self.inward[row],
+            float(initial_pose[2]),
+            self.config.mode,
         )
 
         def measured():
-            b = env.block
-            return self.state(np.array([*b.position, b.angle]))
+            return self.state(self._feedback_pose())
 
         if check_steps < 1:
             raise ValueError("check_steps must be positive")
@@ -532,9 +719,12 @@ class NormalPushPlanner:
             if pusher and env.failure:
                 reason = env.failure
                 break
-            if error > plan.tolerance + 1e-5:
+            # Rollout selection remains constrained by ``self.tolerance``.
+            # Physical execution gets a small independent margin so a
+            # near-threshold tracking error does not abort a valid contact.
+            if error > self.execution_tolerance + 1e-5:
                 reason = "outside_path"
-            elif drift > 0.5 * plan.tolerance:
+            elif drift > 0.5 * self.execution_tolerance:
                 reason = "tracking_error"
             elif ticks > 1 and (ticks - 1) % check_steps == 0:
                 if np.linalg.norm(actual - checkpoint) <= self.config.progress_epsilon:
@@ -560,6 +750,11 @@ class NormalPushPlanner:
             actual = measured()
             if ticks > 1:
                 expected = stroke.states[ticks - 2]
+        # Always finish a stroke with one current visual measurement.  The
+        # intermediate physics substeps can reuse a pose for efficiency, but
+        # the next replan and termination check see the latest RGB frame.
+        if self.pose_provider is not None:
+            actual = self.state(self._feedback_pose(force=True))
         return {
             "status": reason,
             "actuator": "pusher" if pusher else "force",
@@ -582,3 +777,30 @@ class NormalPushPlanner:
             "predicted_pose": self.pose(stroke.states[-1]).tolist(),
             "pose": self.pose(actual).tolist(),
         }
+
+    def _feedback_pose(self, *, force: bool = False) -> np.ndarray:
+        """Read the controller pose from RGB when a provider is configured."""
+
+        if self.pose_provider is None:
+            body = self.env.block
+            pose = np.array(
+                [body.position.x, body.position.y, body.angle],
+                dtype=np.float64,
+            )
+        elif (
+            not force
+            and self._feedback_pose_cache is not None
+            and self._feedback_pose_calls < self.pose_refresh_interval
+        ):
+            pose = self._feedback_pose_cache.copy()
+            self._feedback_pose_calls += 1
+            self.last_feedback_pose = pose.copy()
+            return pose
+        else:
+            pose = np.asarray(self.pose_provider(), dtype=np.float64)
+            if pose.shape != (3,) or not np.isfinite(pose).all():
+                raise ValueError("pose_provider must return a finite [x, y, angle] pose")
+            self._feedback_pose_cache = pose.copy()
+            self._feedback_pose_calls = 1
+        self.last_feedback_pose = pose.copy()
+        return pose

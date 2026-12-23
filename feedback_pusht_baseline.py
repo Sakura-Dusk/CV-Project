@@ -119,14 +119,14 @@ class MPCResult:
 
 
 class PushTFeedbackEnv(PushTContactEnv):
-    """PushT with the requested free 1024-pixel workspace."""
+    """PushT with a free 512-pixel workspace."""
 
     def __init__(self, *args, **kwargs):
-        kwargs.setdefault("world_size", 1024.0)
+        kwargs.setdefault("world_size", 512.0)
         kwargs.setdefault("remove_walls", True)
         kwargs.setdefault(
             "goal_pose",
-            np.array([512.0, 512.0, np.pi / 4.0], dtype=np.float32),
+            np.array([256.0, 256.0, np.pi / 4.0], dtype=np.float32),
         )
         super().__init__(*args, **kwargs)
 

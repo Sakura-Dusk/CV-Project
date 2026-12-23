@@ -1,0 +1,4 @@
+# Optional dependencies for loading the Hugging Face lerobot/pusht dataset.
+datasets>=3.0,<4.0
+huggingface_hub>=0.24
+pyarrow>=15.0,<19.0

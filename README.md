@@ -4,6 +4,45 @@
 
 ## 运行主实验
 
+推荐使用统一入口。任务和输入来源只需要两个参数
+
+```bash
+# PushT，RGB 闭环输入
+.venv-pusht/bin/python flow_contact_viz.py --task pusht --input rgb \
+  --lerobot-root data/lerobot/pusht \
+  --lerobot-endpoints configs/pusht_episode_endpoints.csv \
+  --lerobot-episode 0 --auto-record
+
+# PushT，精确仿真坐标输入
+.venv-pusht/bin/python flow_contact_viz.py --task pusht --input state \
+  --lerobot-root data/lerobot/pusht \
+  --lerobot-endpoints configs/pusht_episode_endpoints.csv \
+  --lerobot-episode 0 --auto-record
+
+# PushAny，只支持精确仿真坐标输入
+.venv-pusht/bin/python flow_contact_viz.py --task pushany --input state \
+  --seed 0 --auto-record
+```
+
+PushT 的 RGB 模式只在初始化阶段使用真实 start、goal 和 pusher 状态来
+建立物理场景。初始化之后，Flow 模型输入、路径误差、replan、goal 判断和
+推动控制都使用 RGB 模块输出的位姿。碰撞和物理积分仍由模拟器执行。
+PushT 的 state 模式以及 PushAny 沿用精确仿真坐标闭环。
+
+旧的 `pusht_flow_contact_viz.py` 和 `pushany_flow_contact_viz.py` 入口仍然
+可用。PushT 中 `--pose-source` 是 `--input` 的兼容别名。
+
+当前目录约定如下
+
+- `checkpoints/pushany/latest/` 保存唯一活动 checkpoint。
+- `configs/` 保存实验配置和 LeRobot endpoint CSV。
+- `training/` 和 `data/lerobot/` 保存当前训练与 RGB 输入数据。
+- `docs/design/` 和 `docs/operations/` 保存设计与运行文档。
+- `archive/` 保存旧 checkpoint、旧数据、历史视频和质检报告。
+
+`runs/flow-contact-final-gpu4567-b16/best.pt` 仅作为旧命令的兼容软链接，
+实际权重文件只有 `checkpoints/pushany/latest/best.pt` 这一份。
+
 在仓库根目录创建并使用独立的 `.venv-pusht` 环境，依赖见 `requirements-pusht.txt`。自动预测、推动并录制 MP4 只需运行
 
 ```bash
@@ -13,21 +52,99 @@
 默认视频写入 `outputs/pusht_normal_seed0_<时间戳>.mp4`。可用 `--video PATH` 指定文件，`--headless` 关闭窗口，`--video-fps 100` 以仿真原速播放。默认录制帧率为 60 fps。
 
 PushT 和 PushAny 现在共用最新的几何感知七字段模型。PushT 命令默认加载
-`runs/flow-contact-final-gpu4567/best.pt`，并使用 `training/assets/pusht.npz`
-以及 `training/samples/pusht/sample_000.npz` 提供完整几何、环偏移、惯量和候选点输入。
+`checkpoints/pushany/latest/best.pt`，并使用 `training/train/assets/pusht.npz`
+以及 `training/train/samples/pusht/sample_000.npz` 提供完整几何、环偏移、惯量和候选点输入。当前数据按 `training/train/` 和 `training/dev/` 分开保存，脚本会自动寻找对应文件。
 
 | 目的 | 命令 |
 |---|---|
-| 手动查看预测和推动 | `.venv-pusht/bin/python pusht_flow_contact_viz.py` |
-| 仅检查模型和规划器 | `.venv-pusht/bin/python pusht_flow_contact_viz.py --headless --once` |
-| 无窗口执行闭环 | `.venv-pusht/bin/python pusht_flow_contact_viz.py --headless --auto-replan` |
-| 直接施力对照 | `.venv-pusht/bin/python pusht_flow_contact_viz.py --headless --auto-replan --push-backend force` |
+| 手动查看 PushT state 预测和推动 | `.venv-pusht/bin/python flow_contact_viz.py --task pusht --input state` |
+| 仅检查 PushT 模型和规划器 | `.venv-pusht/bin/python flow_contact_viz.py --task pusht --input state --headless --once` |
+| 无窗口执行 PushT 闭环 | `.venv-pusht/bin/python flow_contact_viz.py --task pusht --input state --headless --auto-replan` |
+| PushT 直接施力对照 | `.venv-pusht/bin/python flow_contact_viz.py --task pusht --input state --headless --auto-replan --push-backend force` |
 
 手动模式按 `P` 预览计划，`E` 执行，`R` 重置，`Esc` 退出。默认使用 `--env feedback --flow-planner generator --adaptive-policy trajectory --push-backend normal`。推杆预接触安全余量为 4 px，可用 `--push-safety-margin` 调整。
 
+## RGB 位姿前端
+
+`rgb_pose_frontend.py` 提供一个不需要额外训练的 gym-pusht RGB 适配器。它复用 gym-pusht 的 `LightSlateGray`、`LightGreen` 和 `RoyalBlue` 渲染颜色，先提取物体、目标和推杆连通域，再用已知 T 轮廓在二维 `SE(2)` 中配准。输出的 `current_object_pose`、`goal_object_pose` 和 `pusher_pose` 使用仿真器的 512 px 坐标系，`make_flow_contact_inputs` 会生成现有 Flow→Contact 模型需要的 `flow_ref`。
+
+先安装仓库已有的 PushT 环境依赖
+
+```bash
+python -m pip install -r requirements-pusht.txt
+```
+
+评测 100 个随机 reset 的视觉误差
+
+```bash
+.venv-pusht/bin/python tools/evaluate_rgb_pose_frontend.py --episodes 100 --save-overlay /tmp/rgb_pose_overlay.png
+```
+
+在主 viewer 中打开 RGB 规划输入。旧脚本名仍可用，下面的命令用于兼容已有实验记录
+
+```bash
+.venv-pusht/bin/python pusht_flow_contact_viz.py \
+  --env gym --pose-source rgb --flow-planner linear \
+  --headless --once --save-frame /tmp/rgb_flowcontact.png
+```
+
+新实验也可以直接使用统一入口
+
+```bash
+.venv-pusht/bin/python flow_contact_viz.py \
+  --task pusht --input rgb --env gym --flow-planner linear \
+  --headless --once --save-frame /tmp/rgb_flowcontact.png
+```
+
+512px feedback 闭环也可以使用相同开关
+
+```bash
+.venv-pusht/bin/python pusht_flow_contact_viz.py \
+  --env feedback --pose-source rgb --auto-record
+```
+
+LeRobot PushT 数据可以用于设置 512px 无墙环境的精确初始状态。先安装可选依赖并下载数据集
+
+```bash
+.venv-pusht/bin/pip install -r requirements-lerobot-pusht.txt
+.venv-pusht/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('lerobot/pusht', repo_type='dataset', local_dir='data/lerobot/pusht')"
+```
+
+如果同时提供 `configs/pusht_episode_endpoints.csv`，CSV 中的 T 起始位姿和目标位姿作为精确物理标定，LeRobot 第 0 帧的 `observation.state` 提供推杆位置。默认的 `--rgb-initial-frame simulator` 先用这些精确状态初始化 Pymunk，再由仿真器直接渲染原生 512×512 RGB，RGB 模块只接收这张图像，不读取 CSV 坐标。目标被遮挡时，时序目标跟踪器会拒绝低置信度目标更新并保持最近一次有效 RGB 估计。`--rgb-initial-frame dataset` 才会把 LeRobot 的 96×96 第 0 帧交给视觉模块。初始化以后环境由 Pymunk 推进，每次模型调用使用最新仿真 RGB
+
+```bash
+.venv-pusht/bin/python pusht_flow_contact_viz.py \
+  --env feedback --pose-source rgb \
+  --rgb-image-size 512 \
+  --lerobot-root data/lerobot/pusht \
+  --lerobot-endpoints configs/pusht_episode_endpoints.csv \
+  --lerobot-episode 0 \
+  --auto-record
+```
+
+可以用同一 episode 做 oracle 对照。`state` 模式不调用 RGB 前端，CSV 提供 T 起始和目标位姿，LeRobot 第 0 帧状态提供推杆位置
+
+```bash
+.venv-pusht/bin/python pusht_flow_contact_viz.py \
+  --env feedback --pose-source state \
+  --lerobot-root data/lerobot/pusht \
+  --lerobot-endpoints configs/pusht_episode_endpoints.csv \
+  --lerobot-episode 0 \
+  --flow-planner linear --adaptive-policy trajectory \
+  --push-backend normal --auto-record \
+  --checkpoint checkpoints/pushany/latest/best.pt \
+  --device cpu
+```
+
+当前实现支持标准 gym-pusht 和 512px feedback PushT 的 RGB-in-the-loop 仿真。RGB 前端只接收当前 RGB 图像，不读取环境坐标或目标位姿先验。LeRobot 模式先用 CSV 和 `observation.state` 设置精确物理状态，再将仿真器渲染的原生 512×512 帧交给前端。没有 LeRobot 状态时，使用模拟器本次 reset 产生的精确状态建立物理场景，RGB 只在 reset 之后开始提供控制反馈。目标位姿使用 `TemporalGoalPoseTracker` 进行时序门控。每次仍然处理最新 RGB，但只有目标 mask 面积、可见重叠、配准分数和位姿跳变都合理时才更新目标，否则保持最近一次高置信度 RGB 目标。物体和推杆始终使用当前帧估计。之后物理环境只由 Pymunk 实际状态推进，RGB 估计不会覆盖物体位置。每次模型 Flow 评分前都会重新生成最新 RGB 帧并重新估计位姿。若以后改用 SAM2，只需把三个二值 mask 传给 `estimate_from_masks`，轮廓配准和 Flow 接口不变。PushAny 的任意形状视觉识别尚未接入，因为当前前端的已知轮廓是 PushT 的 T 形。
+
+trajectory 模式将候选 rollout 的路径容差保持为 `15 px`，PushT 真实执行的 `outside_path` 判定使用 `16 px`，以避免边界数值误差造成过早中止。
+
 ## PushAny 第一版可视化
 
-PushAny 使用最终七字段模型、1024px 无墙场景和直接法向作用力。控制层沿用 PushT adaptive 的轨迹策略，在一个 adaptive window 内预测全部细粒度 Flow，预演候选点的法向作用力轨迹，执行固定接触点的连续 stroke，并在实测路径偏差、停滞或计划耗尽时重规划。可视化窗口、规划状态面板、Flow/control 进度条、轨迹叠加、暂停和录制流程与 PushT 保持一致，物体轮廓替换为 ShapeAsset。推动过程中不显示候选分数热区。默认支持 `upper-Q`，目标位姿由 `seed` 确定。
+PushAny 使用最终七字段模型、512px 无墙场景和直接法向作用力。控制层沿用 PushT adaptive 的轨迹策略，在一个 adaptive window 内预测全部细粒度 Flow，预演候选点的法向作用力轨迹，执行固定接触点的连续 stroke，并在实测路径偏差、停滞或计划耗尽时重规划。可视化窗口、规划状态面板、Flow/control 进度条、轨迹叠加、暂停和录制流程与 PushT 保持一致，物体轮廓替换为 ShapeAsset。推动过程中不显示候选分数热区。默认支持 `upper-Q`，目标位姿由 `seed` 确定。
+
+512px 场景的默认目标平移距离为 `65–130 px`，可通过 `--goal-distance-min` 和 `--goal-distance-max` 覆盖。目标边界余量为 24 px。
 
 ```bash
 .venv-pusht/bin/python pushany_flow_contact_viz.py --auto-record --seed 0
@@ -37,16 +154,16 @@ PushAny 使用最终七字段模型、1024px 无墙场景和直接法向作用�
 
 ## 环境、数据和权重
 
-- 可视化环境的基础依赖见 [requirements-pusht.txt](requirements-pusht.txt)。默认 generator 规划器还需要编译好的 `object_planner_py`，安装步骤见[远程环境说明](REMOTE_TRAINING.md#6-pusht-可视化)。
-- PushAny 可视化默认权重为 `runs/flow-contact-final-gpu4567/best.pt`，默认数据根目录为 `training/`。这两个目录不随 Git 分发，缺少时可用 `--checkpoint` 和 `--training-root` 指定本地文件。旧版 12 特征权重无法直接加载到现有的 14 特征编码器。
-- `train_flow_contact.py` 读取 `training/` 下的七字段数据。训练和可视化可以使用不同环境。参阅[训练与评测](TRAINING.md)、[远程训练](REMOTE_TRAINING.md)、[数据格式](data_format.md)和[模型结构](model_architecture.md)。
+- 可视化环境的基础依赖见 [requirements-pusht.txt](requirements-pusht.txt)。默认 generator 规划器还需要编译好的 `object_planner_py`，安装步骤见[远程环境说明](docs/operations/REMOTE_TRAINING.md#6-pusht-可视化)。
+- PushAny 可视化默认权重为 `checkpoints/pushany/latest/best.pt`，默认数据根目录为 `training/`。这两个目录不随 Git 分发，缺少时可用 `--checkpoint` 和 `--training-root` 指定本地文件。旧版 12 特征权重无法直接加载到现有的 14 特征编码器。
+- `train_flow_contact.py` 读取 `training/train/` 和 `training/dev/` 下的七字段数据。当前没有 contact-score 测试集，完整推动任务负责最终测试。训练和可视化可以使用不同环境。参阅[训练与评测](docs/operations/TRAINING.md)、[远程训练](docs/operations/REMOTE_TRAINING.md)、[数据格式](docs/design/data_format.md)和[模型结构](docs/design/model_architecture.md)。
 
 ## 代码与实验记录
 
 | 内容 | 入口 |
 |---|---|
-| 模型 Flow 和控制参考步、换点与重规划 | [控制层设计](Project/control-layer-implementation.md) · [实现](adaptive_force_trajectory.py) |
-| 接触筛选、推杆跟踪、直接施力和诊断字段 | [控制层设计](Project/control-layer-implementation.md) · [推杆实现](adaptive_pusher.py) · [候选筛选](adaptive_contact_reachability.py) |
-| 生成器与几何 | [Flow 采样](pusht_generator/pusht_generator/generate.py) · [几何工具](flow_contact_generator/) · [多形状协议](2d-geometry-generation.md) |
-| PushT 与 PushAny 联合训练设计 | [模型输入与数据生成方案](Project/flow-contact-data-generation.md) · [七字段接口详解](Project/flow-contact-data-interface.md) · [DataLoader 组批](Project/flow-contact-data-interface.md#42-只在组批时填充-ring_offset) |
+| 模型 Flow 和控制参考步、换点与重规划 | [控制层设计](docs/design/control-layer-implementation.md) · [实现](adaptive_force_trajectory.py) |
+| 接触筛选、推杆跟踪、直接施力和诊断字段 | [控制层设计](docs/design/control-layer-implementation.md) · [推杆实现](adaptive_pusher.py) · [候选筛选](adaptive_contact_reachability.py) |
+| 生成器与几何 | [Flow 采样](pusht_generator/pusht_generator/generate.py) · [几何工具](flow_contact_generator/) · [多形状协议](docs/design/2d-geometry-generation.md) |
+| PushT 与 PushAny 联合训练设计 | [模型输入与数据生成方案](docs/design/flow-contact-data-generation.md) · [七字段接口详解](docs/design/flow-contact-data-interface.md) · [DataLoader 组批](docs/design/flow-contact-data-interface.md#42-只在组批时填充-ring_offset) |
 | PushAny 多形状可视化 | `pushany_flow_contact_viz.py` · `pushany_generator/` |
