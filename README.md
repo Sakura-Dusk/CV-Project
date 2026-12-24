@@ -62,6 +62,51 @@ PushT 和 PushAny 现在共用最新的几何感知七字段模型。PushT 命�
 | 无窗口执行 PushT 闭环 | `.venv-pusht/bin/python flow_contact_viz.py --task pusht --input state --headless --auto-replan` |
 | PushT 直接施力对照 | `.venv-pusht/bin/python flow_contact_viz.py --task pusht --input state --headless --auto-replan --push-backend force` |
 
+### 512px 无墙无窗口闭环
+
+下面两条命令使用同一个 LeRobot episode。`--headless` 不打开窗口，省略
+`--auto-record` 和 `--video` 后也不会生成 MP4。终端会打印每个 stroke 的
+JSON 结果和最终 `auto final coverage`。RGB 命令在每次模型 Flow 查询前重新
+读取仿真器渲染的 512×512 图像，state 命令直接使用精确仿真坐标。
+
+```bash
+# PushT RGB 输入
+.venv-pusht/bin/python flow_contact_viz.py \
+  --task pusht --input rgb \
+  --env feedback \
+  --rgb-image-size 512 \
+  --rgb-initial-frame simulator \
+  --lerobot-root data/lerobot/pusht \
+  --lerobot-endpoints configs/pusht_episode_endpoints.csv \
+  --lerobot-episode 0 \
+  --flow-planner linear \
+  --adaptive-policy trajectory \
+  --push-backend normal \
+  --headless --auto-replan --max-replans 40 \
+  --checkpoint checkpoints/pushany/latest/best.pt \
+  --device cpu
+
+# PushT state 输入
+.venv-pusht/bin/python flow_contact_viz.py \
+  --task pusht --input state \
+  --env feedback \
+  --lerobot-root data/lerobot/pusht \
+  --lerobot-endpoints configs/pusht_episode_endpoints.csv \
+  --lerobot-episode 0 \
+  --flow-planner linear \
+  --adaptive-policy trajectory \
+  --push-backend normal \
+  --headless --auto-replan --max-replans 40 \
+  --checkpoint checkpoints/pushany/latest/best.pt \
+  --device cpu
+```
+
+如果不使用 LeRobot 数据，可以删除 `--lerobot-root`、
+`--lerobot-endpoints` 和 `--lerobot-episode`，再加入 `--seed 0`。RGB 的
+`--rgb-image-size 96` 可以明显减少 CPU 配准时间，512px 更适合最终精度
+评测。`--rgb-feedback-stride` 只控制物理子步的反馈刷新频率，每次模型调用
+仍会刷新 RGB。
+
 手动模式按 `P` 预览计划，`E` 执行，`R` 重置，`Esc` 退出。默认使用 `--env feedback --flow-planner generator --adaptive-policy trajectory --push-backend normal`。推杆预接触安全余量为 4 px，可用 `--push-safety-margin` 调整。
 
 ## RGB 位姿前端
@@ -72,6 +117,31 @@ PushT 和 PushAny 现在共用最新的几何感知七字段模型。PushT 命�
 
 ```bash
 python -m pip install -r requirements-pusht.txt
+```
+
+`requirements-pusht.txt` 包含当前运行时直接使用的 Gymnasium、Pygame、Pymunk、
+OpenCV、PyTorch、CVXPY、Clarabel、OSQP 和几何依赖。当前文件固定 CPU 版
+`torch==2.5.1+cpu`，适合没有 CUDA 的机器。GPU 机器需要按照 PyTorch 官方
+安装器选择匹配 CUDA 版本的 PyTorch，并替换这个 CPU wheel，否则
+`torch.cuda.is_available()` 会保持为 `False`，模型推理会落到 CPU。
+
+RGB 512px 的位姿注册包含已知 T 轮廓的角度和位移搜索，CPU 上会比 96px 明显
+更慢。可以用下面的基准在不同机器上比较依赖、OpenCV 线程数和 PyTorch 后端
+
+```bash
+.venv-pusht/bin/python tools/benchmark_rgb_pose_frontend.py \
+  --image-size 512 --episodes 10
+```
+
+当前环境的基准约为 512px 单帧 0.50 秒、96px 单帧 0.06 秒，PyTorch 为
+`2.5.1+cpu` 且 CUDA 不可用。若其他机器的结果明显更慢，先检查
+`torch.cuda.is_available()`、`opencv_threads`、Python 版本和 CPU 指令集，
+再比较 `--image-size 96` 与 512 的差异。`pip check` 可用于确认依赖解析完整。
+
+运行仓库测试时可以额外安装开发依赖
+
+```bash
+.venv-pusht/bin/pip install -r requirements-dev.txt
 ```
 
 评测 100 个随机 reset 的视觉误差
@@ -155,7 +225,7 @@ PushAny 使用最终七字段模型、512px 无墙场景和直接法向作用力
 ## 环境、数据和权重
 
 - 可视化环境的基础依赖见 [requirements-pusht.txt](requirements-pusht.txt)。默认 generator 规划器还需要编译好的 `object_planner_py`，安装步骤见[远程环境说明](docs/operations/REMOTE_TRAINING.md#6-pusht-可视化)。
-- PushAny 可视化默认权重为 `checkpoints/pushany/latest/best.pt`，默认数据根目录为 `training/`。这两个目录不随 Git 分发，缺少时可用 `--checkpoint` 和 `--training-root` 指定本地文件。旧版 12 特征权重无法直接加载到现有的 14 特征编码器。
+- PushAny 可视化默认权重为 `checkpoints/pushany/latest/best.pt`，该 checkpoint 已随 Git 分发。默认训练数据根目录为 `training/`，训练数据仍需在本地准备，缺少时可用 `--checkpoint` 和 `--training-root` 指定本地文件。旧版 12 特征权重无法直接加载到现有的 14 特征编码器。
 - `train_flow_contact.py` 读取 `training/train/` 和 `training/dev/` 下的七字段数据。当前没有 contact-score 测试集，完整推动任务负责最终测试。训练和可视化可以使用不同环境。参阅[训练与评测](docs/operations/TRAINING.md)、[远程训练](docs/operations/REMOTE_TRAINING.md)、[数据格式](docs/design/data_format.md)和[模型结构](docs/design/model_architecture.md)。
 
 ## 代码与实验记录

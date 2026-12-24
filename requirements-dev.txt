@@ -1,0 +1,4 @@
+# Development and test environment.
+-r requirements-pusht.txt
+-r requirements-lerobot-pusht.txt
+pytest==7.4.3

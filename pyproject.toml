@@ -11,18 +11,21 @@ requires-python = ">=3.10,<3.13"
 dependencies = [
   "numpy==1.26.4",
   "gym-pusht==0.1.8",
+  "gymnasium>=0.29.1,<2.0",
   "pygame==2.6.1",
   "pymunk==6.11.1",
   "scipy==1.11.4",
   "trimesh==4.6.2",
   "shapely==2.1.1",
   "opencv-python==4.11.0.86",
+  "torch>=2.5,<3",
   "cvxpy==1.6.5",
+  "clarabel>=0.5",
   "osqp==1.0.4",
 ]
 
 [project.optional-dependencies]
-train = ["torch>=2.5,<3"]
+dev = ["pytest>=7.4,<9"]
 lerobot = ["datasets>=3.0", "huggingface_hub>=0.24", "pyarrow>=15.0"]
 
 [project.scripts]

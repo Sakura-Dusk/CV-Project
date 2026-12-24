@@ -2,13 +2,15 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 numpy==1.26.4
 gym-pusht==0.1.8
+gymnasium==1.4.0
 pygame==2.6.1
 pymunk==6.11.1
 scipy==1.11.4
 trimesh==4.6.2
 shapely==2.1.1
 opencv-python==4.11.0.86
+# CPU baseline. Replace this wheel with the matching CUDA build on GPU hosts.
 torch==2.5.1+cpu
 cvxpy==1.6.5
+clarabel==0.11.1
 osqp==1.0.4
-Pillow==13.0.0
