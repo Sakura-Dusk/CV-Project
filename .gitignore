@@ -1,74 +1,76 @@
-# Local environments and editor metadata
-.venv/
-.venv-pusht/
+# Local environments and machine-specific metadata
+/.venv/
+/.venv-pusht/
+/.claude/
+/.agents/
+/.aws/
+/.codex/
+/.env
+/.env.*
+!/.env.example
 
-# Large local assets not required by the current Flow -> Contact training
-data/
-third_party/
-
-# Local experiments, checkpoints, and historical artifacts stay outside the
-# source tree. The README files remain visible as directory documentation.
-runs/
-experiments/*
-!experiments/README.md
-checkpoints/*
-!checkpoints/README.md
-!checkpoints/pushany/
-checkpoints/pushany/*
-!checkpoints/pushany/latest/
-checkpoints/pushany/latest/*
-archive/*
-!archive/README.md
-!runs/
-!runs/README.md
-!runs/flow-contact-final-gpu4567-b16
-.claude/
-.agents/
-.aws/
-.codex/
-=0.1.10
-=1.3.2
-
-# Python caches and build output
+# Python caches, test caches, and build artifacts
 __pycache__/
-**/__pycache__/
 *.py[cod]
-**/build/
 *.egg-info/
 *.egg
-outputs/
-training_example/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Nested upstream repository metadata
+# Local datasets and training products
+/data/
+/training/
+
+# Evaluation recordings and generated experiment outputs
+/outputs/*
+!/outputs/README.md
+/experiments/*
+!/experiments/README.md
+/runs/*
+!/runs/README.md
+!/runs/flow-contact-final-gpu4567-b16
+
+# Historical artifacts are retained locally for reference
+/archive/*
+!/archive/README.md
+!/archive/MANIFEST.md
+
+# The current released checkpoint is part of the repository runtime.
+# Other checkpoint files remain ignored.
+/checkpoints/*
+!/checkpoints/README.md
+!/checkpoints/pushany/
+/checkpoints/pushany/*
+!/checkpoints/pushany/latest/
+/checkpoints/pushany/latest/*
+!/checkpoints/pushany/latest/best.pt
+
+# Generated and unrelated parts of the vendored RHP checkout
 **/.git/
+/third_party/Receding-Horizon-Pushing/Data_generation/
+/third_party/Receding-Horizon-Pushing/third_part/sam2/
+/third_party/Receding-Horizon-Pushing/third_part/chamferdist/
+/third_party/Receding-Horizon-Pushing/.gitignore
+/third_party/Receding-Horizon-Pushing/docs/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/config/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/datasets/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/demos/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/motion_planner/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/pose_estimate/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/script/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/segmentation/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/simulation/
+/third_party/Receding-Horizon-Pushing/RHP_OCP/train.py
+/third_party/Receding-Horizon-Pushing/RHP_OCP/checkpoints.zip
+/third_party/Receding-Horizon-Pushing/RHP_OCP/model_10/
+/third_party/Receding-Horizon-Pushing/third_part/new_object_planner/assets/
+/third_party/Receding-Horizon-Pushing/third_part/new_object_planner/examples/
+/third_party/Receding-Horizon-Pushing/third_part/new_object_planner/tests/
 
-# Third-party data and packages unrelated to the PushT visualizer
-third_party/Receding-Horizon-Pushing/Data_generation/
-third_party/Receding-Horizon-Pushing/third_part/sam2/
-third_party/Receding-Horizon-Pushing/third_part/chamferdist/
-third_party/Receding-Horizon-Pushing/.gitignore
-third_party/Receding-Horizon-Pushing/docs/
-
-# RHP components outside the visualizer runtime
-third_party/Receding-Horizon-Pushing/RHP_OCP/config/
-third_party/Receding-Horizon-Pushing/RHP_OCP/datasets/
-third_party/Receding-Horizon-Pushing/RHP_OCP/demos/
-third_party/Receding-Horizon-Pushing/RHP_OCP/motion_planner/
-third_party/Receding-Horizon-Pushing/RHP_OCP/pose_estimate/
-third_party/Receding-Horizon-Pushing/RHP_OCP/script/
-third_party/Receding-Horizon-Pushing/RHP_OCP/segmentation/
-third_party/Receding-Horizon-Pushing/RHP_OCP/simulation/
-third_party/Receding-Horizon-Pushing/RHP_OCP/train.py
-third_party/Receding-Horizon-Pushing/RHP_OCP/checkpoints.zip
-third_party/Receding-Horizon-Pushing/RHP_OCP/model_10/
-
-# Optional planner examples and tests
-third_party/Receding-Horizon-Pushing/third_part/new_object_planner/assets/
-third_party/Receding-Horizon-Pushing/third_part/new_object_planner/examples/
-third_party/Receding-Horizon-Pushing/third_part/new_object_planner/tests/
-
-# training data
-training/
-!training/
-training/*
-!training/geometry_split_60.json
+# Generic temporary files
+*.log
+*.swp
+.DS_Store
