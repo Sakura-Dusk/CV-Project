@@ -82,6 +82,7 @@ JSON 结果和最终 `auto final coverage`。RGB 命令在每次模型 Flow 查�
   --flow-planner linear \
   --adaptive-policy trajectory \
   --push-backend normal \
+  --rgb-max-runtime-seconds 300 \
   --headless --auto-replan --max-replans 40 \
   --checkpoint checkpoints/pushany/latest/best.pt \
   --device cpu
@@ -104,8 +105,38 @@ JSON 结果和最终 `auto final coverage`。RGB 命令在每次模型 Flow 查�
 如果不使用 LeRobot 数据，可以删除 `--lerobot-root`、
 `--lerobot-endpoints` 和 `--lerobot-episode`，再加入 `--seed 0`。RGB 的
 `--rgb-image-size 96` 可以明显减少 CPU 配准时间，512px 更适合最终精度
-评测。`--rgb-feedback-stride` 只控制物理子步的反馈刷新频率，每次模型调用
+评测。RGB 闭环默认最多运行 300 秒，达到上限后会停止当前 episode 并输出
+最终 coverage。可以用 `--rgb-max-runtime-seconds SECONDS` 调整这个上限，参数
+必须是正数。`--rgb-feedback-stride` 只控制物理子步的反馈刷新频率，每次模型调用
 仍会刷新 RGB。
+
+### LeRobot 全量 RGB 评测
+
+`tools/evaluate_lerobot_pusht_rgb.py` 会读取 endpoint CSV 中的每个
+episode，逐个运行 512×512 RGB 闭环，并将结果写入 CSV。物理场景仍由
+LeRobot 的精确初始状态初始化，控制过程只使用模拟器最新渲染帧的 RGB
+位姿估计。
+
+```bash
+.venv-pusht/bin/python tools/evaluate_lerobot_pusht_rgb.py \
+  --lerobot-root data/lerobot/pusht \
+  --lerobot-endpoints configs/pusht_episode_endpoints.csv \
+  --checkpoint checkpoints/pushany/latest/best.pt \
+  --output outputs/lerobot_pusht_rgb512_results.csv \
+  --workers 2 \
+  --device cpu
+```
+
+默认每个 episode 的 RGB 运行上限为 300 秒。中断后可以加入
+`--resume`，只重跑结果文件中尚未完成的 episode。先做小规模检查时可以
+使用 `--limit 3`，或用 `--start-episode` 和 `--end-episode` 指定范围。
+默认同时运行 2 个 episode，可以用 `--workers` 调整并发数。
+`success` 按最终物理 `final_coverage >= 0.95` 计算。`physics_steps` 是每个
+stroke 的接触步数与推杆 transit 步数之和。输出列包括
+`final_coverage`、`success`、`replans`、`point_changes`、`strokes`、
+`physics_steps`、`elapsed_time`、`failure_reason`、`episode_id`、`seed` 和
+`input_mode`。`elapsed_time` 包含该 episode 的子进程启动、模型加载和闭环
+执行时间。
 
 手动模式按 `P` 预览计划，`E` 执行，`R` 重置，`Esc` 退出。默认使用 `--env feedback --flow-planner generator --adaptive-policy trajectory --push-backend normal`。推杆预接触安全余量为 4 px，可用 `--push-safety-margin` 调整。
 

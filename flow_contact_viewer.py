@@ -289,6 +289,24 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
     stroke_count = 0
     point_changes = 0
     direction_changes = 0
+    rgb_runtime_deadline = (
+        time.monotonic() + float(args.rgb_max_runtime_seconds)
+        if getattr(args, "pose_source", "state") == "rgb"
+        else None
+    )
+    runtime_limit_reported = False
+
+    def check_rgb_runtime() -> None:
+        nonlocal runtime_limit_reported
+        if rgb_runtime_deadline is None or time.monotonic() < rgb_runtime_deadline:
+            return
+        if not runtime_limit_reported:
+            print(
+                "RGB runtime limit reached "
+                f"({float(args.rgb_max_runtime_seconds):.1f}s)"
+            )
+            runtime_limit_reported = True
+        raise VisualizationStopped()
 
     def goal_reached_for_plan(pose):
         return bool(adapter.goal_reached(np.asarray(pose, dtype=np.float64)))
@@ -301,8 +319,10 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
 
     def one_window():
         nonlocal previous_index, window_index, stroke_count, point_changes, direction_changes
+        check_rgb_runtime()
         current = env.current_pose().copy()
         adapter.refresh()
+        check_rgb_runtime()
         started = time.perf_counter()
         renderer.plan = None
         reference_path = adapter.reference_path(current)
@@ -310,6 +330,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
         last_score_frame = 0.0
 
         def score(source, target):
+            check_rgb_runtime()
             values = np.asarray(adapter.score(source, target), dtype=np.float32)
             scores_cache.append(values.copy())
             return values
@@ -321,6 +342,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
             )
 
             def score_batch(sources, targets, *, progress=None):
+                check_rgb_runtime()
                 values = np.asarray(
                     adapter_score_batch(sources, targets, progress=progress)
                     if adapter_supports_progress
@@ -401,6 +423,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
             )
 
             def on_step(_point):
+                check_rgb_runtime()
                 feedback_pose = getattr(
                     adapter.controller, "last_feedback_pose", None
                 )
@@ -434,6 +457,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
                 )
 
             def on_move(phase):
+                check_rgb_runtime()
                 # Physical pusher environments expose the complete planned
                 # transit polyline. Direct-force environments never call this
                 # callback, so the shared loop remains backend agnostic.
@@ -514,6 +538,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
             or getattr(args, "once", False)
         ):
             for _ in range(1 if args.once else int(args.max_replans)):
+                check_rgb_runtime()
                 if goal_reached_from_feedback():
                     break
                 if not one_window():
@@ -529,6 +554,7 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
                 path=path,
             )
             while True:
+                check_rgb_runtime()
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT or (
                         event.type == pygame.KEYDOWN and event.key in (pygame.K_ESCAPE, pygame.K_q)
@@ -545,8 +571,17 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
     except VisualizationStopped:
         pass
     finally:
+        if runtime_limit_reported:
+            # Do not perform a new RGB inference during timeout cleanup.  A
+            # previously accepted estimate can still determine the displayed
+            # success flag, while the physical coverage remains the final
+            # evaluation metric.
+            latest_estimate = getattr(adapter, "latest_rgb_estimate", None)
+            success = bool(adapter.feedback_goal_reached()) if latest_estimate is not None else False
+        else:
+            success = goal_reached_from_feedback()
         renderer.set_final(
-            success=goal_reached_from_feedback(),
+            success=success,
             coverage=adapter.coverage(),
             seed=args.seed,
             plans=window_index,
@@ -567,7 +602,10 @@ def run_shared_trajectory_viewer(adapter, args) -> None:
         close = getattr(env, "close", None)
         if callable(close):
             close()
-    final_success = goal_reached_from_feedback()
+    # Reuse the value computed before closing the environment.  In RGB mode
+    # this also prevents a timeout from triggering one more frame estimation
+    # after the watchdog has already stopped the episode.
+    final_success = success
     print(
         f"trajectory plans={window_index} replans={max(0, window_index - 1)} "
         f"strokes={stroke_count} point_changes={point_changes} "

@@ -312,6 +312,15 @@ def parse_args() -> argparse.Namespace:
         help="maximum P+E iterations in --auto-replan mode",
     )
     parser.add_argument(
+        "--rgb-max-runtime-seconds",
+        type=float,
+        default=300.0,
+        help=(
+            "hard wall-clock limit for PushT RGB runs. The current episode "
+            "stops when this limit is reached"
+        ),
+    )
+    parser.add_argument(
         "--video",
         type=Path,
         default=None,
@@ -3835,6 +3844,25 @@ def run_feedback_viewer(
         )
     )
     use_initial_dataset_frame = initial_dataset_frame is not None
+    rgb_runtime_deadline = (
+        time.monotonic() + float(args.rgb_max_runtime_seconds)
+        if args.pose_source == "rgb"
+        else None
+    )
+    runtime_limit_reported = False
+
+    def check_rgb_runtime() -> None:
+        nonlocal runtime_limit_reported
+        if rgb_runtime_deadline is None or time.monotonic() < rgb_runtime_deadline:
+            return
+        if not runtime_limit_reported:
+            print(
+                "RGB runtime limit reached "
+                f"({float(args.rgb_max_runtime_seconds):.1f}s)"
+            )
+            runtime_limit_reported = True
+        raise VisualizationStopped()
+
     if rgb_pose_estimator is not None:
         if (
             lerobot_episode is not None
@@ -3906,6 +3934,7 @@ def run_feedback_viewer(
         env.goal_pose = initial_rgb_goal
 
     def latest_rgb_poses() -> tuple[np.ndarray, np.ndarray]:
+        check_rgb_runtime()
         if rgb_pose_estimator is None:
             raise RuntimeError("RGB pose estimator is not configured")
         nonlocal use_initial_dataset_frame
@@ -3918,6 +3947,7 @@ def run_feedback_viewer(
         if rgb_goal_tracker is None:
             raise RuntimeError("RGB goal tracker is not configured")
         estimate = rgb_goal_tracker.estimate(frame)
+        check_rgb_runtime()
         print(
             "RGB model state | object="
             f"{np.round(estimate.object_pose, 2).tolist()} "
@@ -4208,6 +4238,7 @@ def run_feedback_viewer(
             env.control_hz, env.k_p, env.k_v = 10.0, 100.0, 20.0
 
         def capture_push(phase: str, point: np.ndarray, path: np.ndarray | None = None) -> None:
+            check_rgb_runtime()
             if visualizer.surface is None:
                 return
             visualizer.capture(
@@ -4982,6 +5013,7 @@ def run_feedback_viewer(
         if args.auto_replan:
             plan_label = "plan" if trajectory_controller is not None else "replan"
             for replan in range(1, max(1, args.max_replans) + 1):
+                check_rgb_runtime()
                 coverage = float(coverage_for_pose(env, env.goal_pose))
                 if coverage >= env.success_threshold:
                     print(
@@ -5123,6 +5155,8 @@ def main() -> None:
         raise SystemExit("--rgb-feedback-stride must be positive")
     if args.adaptive_min_flow_steps <= 0:
         raise SystemExit("--adaptive-min-flow-steps must be positive")
+    if not np.isfinite(args.rgb_max_runtime_seconds) or args.rgb_max_runtime_seconds <= 0:
+        raise SystemExit("--rgb-max-runtime-seconds must be positive and finite")
     if args.auto_replan and args.env != "feedback":
         raise SystemExit("--auto-replan requires --env feedback")
     if args.push_backend == "force" and args.env != "feedback":

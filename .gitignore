@@ -48,7 +48,19 @@ dist/
 /checkpoints/pushany/latest/*
 !/checkpoints/pushany/latest/best.pt
 
+# Large external baseline weights are local evaluation assets.
+/external_weights/
+
+# Local evaluation and analysis helpers are kept outside version control.
+/tools/evaluate_*.py
+/tools/benchmark_*.py
+/tools/plot_*.py
+/pusht_flow_contact_push_test.py
+/training_curves_*.png
+
 # Generated and unrelated parts of the vendored RHP checkout
+# All third-party source trees are external dependencies, not repository code.
+/third_party/
 **/.git/
 /third_party/Receding-Horizon-Pushing/Data_generation/
 /third_party/Receding-Horizon-Pushing/third_part/sam2/
